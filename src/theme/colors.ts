@@ -22,6 +22,8 @@ export interface AppColors {
   divider: string;
   actionHover: string;
   actionSelected: string;
+  scrollbarThumb: string;
+  scrollbarThumbHover: string;
   pill: PillPalette;
 }
 
@@ -39,6 +41,8 @@ export const colors: Record<'light' | 'dark', AppColors> = {
     divider: 'rgba(22, 22, 31, 0.1)',
     actionHover: 'rgba(22, 22, 31, 0.04)',
     actionSelected: 'rgba(22, 22, 31, 0.08)',
+    scrollbarThumb: 'rgba(22, 22, 31, 0.26)',
+    scrollbarThumbHover: 'rgba(22, 22, 31, 0.42)',
     pill: {
       duration: { bg: '#7c3aed', fg: '#ffffff' },
       synced: { bg: '#16a34a', fg: '#ffffff' },
@@ -58,6 +62,8 @@ export const colors: Record<'light' | 'dark', AppColors> = {
     divider: 'rgba(255, 255, 255, 0.11)',
     actionHover: 'rgba(255, 255, 255, 0.06)',
     actionSelected: 'rgba(255, 255, 255, 0.13)',
+    scrollbarThumb: 'rgba(255, 255, 255, 0.2)',
+    scrollbarThumbHover: 'rgba(255, 255, 255, 0.32)',
     pill: {
       duration: { bg: '#a78bfa', fg: '#17101f' },
       synced: { bg: '#4ade80', fg: '#0c2013' },
