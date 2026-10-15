@@ -70,6 +70,27 @@ for (const filePath of walk(outDir)) {
   writeFileSync(filePath, content);
 }
 
+// Inline the render-blocking stylesheet so the first paint is already themed.
+const siteCss = readFileSync(path.join(outDir, 'assets', 'site.css'), 'utf8');
+const styleLinkRe =
+  /^([ \t]*)<link rel="stylesheet" href="(?:\.\/|(?:\.\.\/)+)assets\/site\.css" \/>$/m;
+for (const filePath of walk(outDir)) {
+  if (path.extname(filePath) !== '.html') {
+    continue;
+  }
+  const html = readFileSync(filePath, 'utf8');
+  const depth = path.relative(outDir, filePath).split(path.sep).length - 1;
+  const prefix = depth === 0 ? './' : '../'.repeat(depth);
+  // Inlined font urls resolve against the page, not /assets/.
+  const css = siteCss.replace(/url\('\.\/fonts\//g, `url('${prefix}assets/fonts/`);
+  const inlined = html.replace(styleLinkRe, `$1<style>\n${css.trimEnd()}\n$1</style>`);
+  if (inlined === html) {
+    console.warn(`site.css link not found in ${path.relative(root, filePath)}, skipping`);
+    continue;
+  }
+  writeFileSync(filePath, inlined);
+}
+
 // Generate sitemap.xml: one entry per built .html page.
 const pageUrls = walk(outDir)
   .filter((filePath) => path.extname(filePath) === '.html')
