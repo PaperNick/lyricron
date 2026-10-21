@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Privacy - Lyricron</title>
+    <title>Privacy: Your Files Never Leave Your Device</title>
     <meta
       name="description"
-      content="Lyricron never uploads your audio, lyrics, or timestamps. Everything decodes and runs in your browser, with no analytics and local-only project storage."
+      content="Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser with no analytics and local-only storage."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -17,26 +17,26 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Lyricron" />
-    <meta property="og:title" content="Privacy - Lyricron" />
+    <meta property="og:title" content="Privacy: Your Files Never Leave Your Device" />
     <meta
       property="og:description"
-      content="Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser, with no analytics and local-only storage."
+      content="Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser with no analytics and local-only storage."
     />
     <meta property="og:url" content="__SITE_URL__/privacy/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/privacy.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="Your Files Stay on Your Device" />
+    <meta property="og:image:alt" content="Privacy: Your Files Never Leave Your Device" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Privacy - Lyricron" />
+    <meta name="twitter:title" content="Privacy: Your Files Never Leave Your Device" />
     <meta
       name="twitter:description"
-      content="Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser, with no analytics and local-only storage."
+      content="Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser with no analytics and local-only storage."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/privacy.webp" />
-    <meta name="twitter:image:alt" content="Your Files Stay on Your Device" />
+    <meta name="twitter:image:alt" content="Privacy: Your Files Never Leave Your Device" />
 
     <link
       rel="icon"
@@ -49,7 +49,7 @@
         "@context": "https://schema.org",
         "@type": "WebPage",
         "name": "Privacy - Lyricron",
-        "description": "Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser, with no analytics and local-only storage.",
+        "description": "Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser with no analytics and local-only storage.",
         "url": "__SITE_URL__/privacy/"
       }
     </script>
@@ -224,9 +224,10 @@
           </p>
 
           <div class="prose-note">
-            <strong>A note on decoding.</strong> If your browser can't decode a particular audio format
-            natively, Lyricron falls back to a bundled decoder that also runs entirely on your device.
-            The fallback never changes the privacy model: the file still isn't uploaded anywhere.
+            <strong>A note on decoding.</strong> If your browser cannot decode a particular audio format natively, Lyricron falls
+            back to the browser's built-in media player for that file. The fallback still
+            uses a local object URL, so the file is never uploaded. Timing may be less
+            precise on variable-bitrate files in this mode.
           </div>
 
           <h2>Where your project lives</h2>

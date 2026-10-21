@@ -6,7 +6,7 @@
     <title>LRC vs SRT: Which Format Do You Need? - Lyricron</title>
     <meta
       name="description"
-      content="LRC vs SRT, side by side. What each format is for, the syntax differences, and when to choose synced lyrics over subtitles (and how to convert between them)."
+      content="LRC vs SRT: what each format is for, how their timing and metadata differ, and when to use synced lyrics or subtitles."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -16,29 +16,29 @@
 
     <meta property="og:type" content="article" />
     <meta property="article:published_time" content="2026-09-18" />
-    <meta property="article:modified_time" content="2026-09-18" />
+    <meta property="article:modified_time" content="2026-10-22" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Lyricron" />
     <meta property="og:title" content="LRC vs SRT: Which Format Do You Need? - Lyricron" />
     <meta
       property="og:description"
-      content="LRC vs SRT, side by side. What each format is for, the syntax differences, and when to choose synced lyrics over subtitles."
+      content="LRC vs SRT: what each format is for, how their timing and metadata differ, and when to use synced lyrics or subtitles."
     />
     <meta property="og:url" content="__SITE_URL__/blog/lrc-vs-srt/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/lrc-vs-srt.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="LRC vs SRT: Which Format Do You Need?" />
+    <meta property="og:image:alt" content="LRC vs SRT: Which Format Do You Need? - Lyricron" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="LRC vs SRT: Which Format Do You Need? - Lyricron" />
     <meta
       name="twitter:description"
-      content="LRC vs SRT, side by side. What each format is for, the syntax differences, and when to choose synced lyrics over subtitles."
+      content="LRC vs SRT: what each format is for, how their timing and metadata differ, and when to use synced lyrics or subtitles."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/lrc-vs-srt.webp" />
-    <meta name="twitter:image:alt" content="LRC vs SRT: Which Format Do You Need?" />
+    <meta name="twitter:image:alt" content="LRC vs SRT: Which Format Do You Need? - Lyricron" />
 
     <link
       rel="icon"
@@ -50,11 +50,13 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "LRC vs SRT: Which Format Do You Need?",
-        "description": "LRC vs SRT, side by side. What each format is for, the syntax differences, and when to choose synced lyrics over subtitles.",
+        "headline": "LRC vs SRT: Which Format Do You Need? - Lyricron",
+        "description": "LRC vs SRT: what each format is for, how their timing and metadata differ, and when to use synced lyrics or subtitles.",
+        "image": "__SITE_URL__/assets/cards/lrc-vs-srt.webp",
         "author": { "@type": "Organization", "name": "Lyricron" },
         "publisher": { "@type": "Organization", "name": "Lyricron" },
         "datePublished": "2026-09-18",
+        "dateModified": "2026-10-22",
         "mainEntityOfPage": "__SITE_URL__/blog/lrc-vs-srt/"
       }
     </script>
@@ -186,6 +188,8 @@
         <div class="article-meta">
           <span>Sep 18, 2026</span>
           <span class="dot" aria-hidden="true"></span>
+          <span>Updated Oct 22, 2026</span>
+          <span class="dot" aria-hidden="true"></span>
           <span>5 min read</span>
         </div>
 
@@ -222,7 +226,7 @@
           <h2>When to use which</h2>
           <ul>
             <li><strong>Karaoke</strong> - you want LRC. Karaoke apps highlight the line as it's sung, which is exactly what LRC does.</li>
-            <li><strong>Synced lyrics in a music player</strong> - LRC. Musicolet, VLC, foobar2000, and Poweramp all read it.</li>
+            <li><strong>Synced lyrics in a music player</strong> - LRC. Musicolet, Poweramp, MusicBee, and foobar2000 (with a lyrics component) read it. VLC does not read LRC natively; see <a href="../vlc-lyrics-lrc/">the VLC workarounds</a>.</li>
             <li><strong>Subtitles on a video</strong> - SRT. Video players expect start and end times.</li>
             <li><strong>Captions for a lyric video</strong> - SRT, so the text appears and disappears with each line.</li>
           </ul>

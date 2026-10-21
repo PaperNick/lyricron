@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>foobar2000 Lyrics: Setting Up LRC Files - Lyricron</title>
+    <title>foobar2000 Lyrics: Set Up LRC with OpenLyrics</title>
     <meta
       name="description"
-      content="How to set up synced lyrics in foobar2000: the lyrics panel components, loading .lrc files, honoring the [offset:] tag, and syncing unsynced lyrics with Lyricron."
+      content="Set up synced lyrics in foobar2000 with OpenLyrics: install the component, add the panel, load local .lrc files, and fix files that do not appear."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -16,29 +16,29 @@
 
     <meta property="og:type" content="article" />
     <meta property="article:published_time" content="2026-10-03" />
-    <meta property="article:modified_time" content="2026-10-03" />
+    <meta property="article:modified_time" content="2026-10-22" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Lyricron" />
-    <meta property="og:title" content="foobar2000 Lyrics: Setting Up LRC Files - Lyricron" />
+    <meta property="og:title" content="foobar2000 Lyrics: Set Up LRC with OpenLyrics" />
     <meta
       property="og:description"
-      content="How to set up synced lyrics in foobar2000: the lyrics panel components, loading .lrc files, honoring the [offset:] tag, and syncing unsynced lyrics with Lyricron."
+      content="Set up synced lyrics in foobar2000 with OpenLyrics: install the component, add the panel, load local .lrc files, and fix files that do not appear."
     />
     <meta property="og:url" content="__SITE_URL__/blog/foobar2000-lyrics-lrc/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/foobar2000-lyrics-lrc.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="foobar2000 Lyrics: Setting Up LRC Files" />
+    <meta property="og:image:alt" content="foobar2000 Lyrics: Set Up LRC with OpenLyrics" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="foobar2000 Lyrics: Setting Up LRC Files - Lyricron" />
+    <meta name="twitter:title" content="foobar2000 Lyrics: Set Up LRC with OpenLyrics" />
     <meta
       name="twitter:description"
-      content="How to set up synced lyrics in foobar2000: the lyrics panel components, loading .lrc files, honoring the [offset:] tag, and syncing unsynced lyrics with Lyricron."
+      content="Set up synced lyrics in foobar2000 with OpenLyrics: install the component, add the panel, load local .lrc files, and fix files that do not appear."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/foobar2000-lyrics-lrc.webp" />
-    <meta name="twitter:image:alt" content="foobar2000 Lyrics: Setting Up LRC Files" />
+    <meta name="twitter:image:alt" content="foobar2000 Lyrics: Set Up LRC with OpenLyrics" />
 
     <link
       rel="icon"
@@ -50,11 +50,13 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "foobar2000 Lyrics: Setting Up LRC Files",
-        "description": "How to set up synced lyrics in foobar2000: the lyrics panel components, loading .lrc files, honoring the [offset:] tag, and syncing unsynced lyrics with Lyricron.",
+        "headline": "foobar2000 Lyrics: Set Up LRC with OpenLyrics",
+        "description": "Set up synced lyrics in foobar2000 with OpenLyrics: install the component, add the panel, load local .lrc files, and fix files that do not appear.",
+        "image": "__SITE_URL__/assets/cards/foobar2000-lyrics-lrc.webp",
         "author": { "@type": "Organization", "name": "Lyricron" },
         "publisher": { "@type": "Organization", "name": "Lyricron" },
         "datePublished": "2026-10-03",
+        "dateModified": "2026-10-22",
         "mainEntityOfPage": "__SITE_URL__/blog/foobar2000-lyrics-lrc/"
       }
     </script>
@@ -175,66 +177,173 @@
         </nav>
 
         <div class="page-head">
-          <span class="kicker">Blog</span>
-          <h1>foobar2000 Lyrics: Setting Up LRC Files</h1>
-          <p>
-            foobar2000 shows synced lyrics through add-on components. Here's how to set the panel up,
-            load an .lrc file, and sync lyrics that aren't timed yet.
-          </p>
-        </div>
+  <span class="kicker">Blog</span>
+  <h1>foobar2000 Lyrics: Setting Up LRC Files with OpenLyrics</h1>
+  <p>
+    foobar2000 has no built-in lyrics panel. OpenLyrics adds one, with support for
+    local <code>.lrc</code> files, embedded lyrics, and online sources. Here is the
+    current setup.
+  </p>
+</div>
 
-        <div class="article-meta">
-          <span>Oct 3, 2026</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span>5 min read</span>
-        </div>
+<div class="article-meta">
+  <span>Oct 3, 2026</span>
+  <span class="dot" aria-hidden="true"></span>
+  <span>Updated Oct 22, 2026</span>
+  <span class="dot" aria-hidden="true"></span>
+  <span>7 min read</span>
+</div>
 
-        <div class="prose">
-          <h2>The lyrics panel components</h2>
-          <p>
-            foobar2000 doesn't ship a lyrics view in the base install; you add one via a component like
-            <strong>foo_lyrics</strong> (or a similar lyrics panel). Install the component, then add the
-            panel to your layout from <strong>View &gt; Layout</strong>. Once it's in place, it will
-            display synced lyrics for the playing track when an <code>.lrc</code> is available.
-          </p>
+<div class="prose">
+  <h2>Which foobar2000 lyrics component to use</h2>
+  <p>
+    foobar2000 does not ship a lyrics view in the base install. The maintained
+    option is <strong>OpenLyrics</strong> (<code>foo_openlyrics</code>), an
+    open-source component with its own panel, local file support, embedded tag
+    support, and online lyrics sources. It works with both the default UI and
+    Columns UI.
+  </p>
+  <p>
+    Older guides mention <code>foo_lyrics</code> or LyricShowPanel3. Those
+    components are outdated or unmaintained; use OpenLyrics unless you have a
+    specific reason to run an older setup.
+  </p>
 
-          <h2>Loading .lrc files</h2>
-          <p>
-            The lyrics panel looks for an <code>.lrc</code> file with the same base name as the audio,
-            typically in the same folder. If the file isn't picked up, check the panel's settings for
-            its lyric search paths and make sure the filename matches. foobar2000's lyrics components
-            generally honor the <code>[offset:]</code> tag, so a file with a correct offset will play
-            in sync out of the box.
-          </p>
+  <h2>Install OpenLyrics</h2>
+  <ol>
+    <li>
+      Download the latest <code>.fb2k-component</code> from the
+      <a href="https://www.foobar2000.org/components/view/foo_openlyrics" target="_blank" rel="noreferrer">official foobar2000 components page</a>
+      or the
+      <a href="https://github.com/jacquesh/foo_openlyrics/releases" target="_blank" rel="noreferrer">GitHub releases</a>.
+    </li>
+    <li>
+      Double-click the downloaded file. foobar2000 should open its component
+      installation dialog.
+    </li>
+    <li>Restart foobar2000 when prompted.</li>
+    <li>
+      Add the <strong>OpenLyrics Panel</strong> to your layout. In the default UI,
+      use the layout editing mode; in Columns UI, add it as a panel.
+    </li>
+  </ol>
 
-          <h2>Syncing unsynced lyrics</h2>
-          <p>
-            A lot of lyrics floating around are plain text with no timing at all. foobar2000 will show
-            them, but they won't scroll in time. To turn plain lyrics into synced lyrics, time them
-            yourself: load the audio and the plain text into Lyricron, tap through the song once, and
-            export the timed <code>.lrc</code>. The step-by-step is in
-            <a href="../../how-it-works/">how to sync lyrics to a song</a>.
-          </p>
+  <h2>Make foobar2000 find your .lrc files</h2>
+  <p>
+    OpenLyrics can use local files, embedded lyrics, or online sources. If your
+    lyrics are sidecar <code>.lrc</code> files, configure the local file source
+    so the names match.
+  </p>
+  <ol>
+    <li>Open <strong>Preferences &gt; Tools &gt; OpenLyrics</strong>.</li>
+    <li>Open the <strong>Saving</strong> settings.</li>
+    <li>Set the save method to <strong>Save to text file</strong>.</li>
+    <li>
+      Set the file name format to <code>%filename%</code> if you want
+      <code>Song.mp3</code> to pair with <code>Song.lrc</code>.
+    </li>
+    <li>
+      Set the storage directory to <strong>Same directory as the track</strong>
+      if you keep lyrics next to the audio.
+    </li>
+    <li>
+      Add the same directory as a local source in the OpenLyrics search settings.
+    </li>
+  </ol>
+  <p>
+    The default naming convention is often <code>Artist - Title</code>. If your
+    files use the track filename instead, OpenLyrics will not find them until you
+    change the format. This is the most common reason a perfectly valid
+    <code>.lrc</code> file appears to be ignored.
+  </p>
 
-          <h2>Fixing drift</h2>
-          <p>
-            If the highlight runs early or late, use the panel's offset control for a uniform fix, or
-            edit the file for anything more subtle. <a href="../fix-out-of-sync-lyrics/">How to fix
-            out-of-sync lyrics</a> walks through both approaches.
-          </p>
+  <h2>Why your .lrc file is not showing</h2>
+  <ul>
+    <li>
+      <strong>Filename mismatch.</strong> Check the base name character by
+      character, including spaces and punctuation.
+    </li>
+    <li>
+      <strong>Wrong folder.</strong> Put the file next to the track, or point
+      OpenLyrics at the folder where your lyrics live.
+    </li>
+    <li>
+      <strong>Wrong filename format.</strong> Switch from
+      <code>Artist - Title</code> to <code>%filename%</code> if your files use
+      the track name.
+    </li>
+    <li>
+      <strong>Hidden extension.</strong> A file named <code>Song.lrc.txt</code>
+      is a text file, not an LRC file.
+    </li>
+    <li>
+      <strong>Encoding problems.</strong> Save as UTF-8 if the lyrics contain
+      accented or non-Latin characters.
+    </li>
+    <li>
+      <strong>Panel not added.</strong> Installing the component does not
+      automatically place the panel in your layout.
+    </li>
+  </ul>
 
-          <p>
-            For the file format itself, see <a href="../../lrc-format/">what an LRC file is</a>.
-          </p>
-        </div>
+  <h2>Create a synced .lrc for foobar2000</h2>
+  <p>
+    If you only have plain lyrics, load the audio and the text into Lyricron, tap
+    through the song once, and export the timed <code>.lrc</code>. Put it next to
+    the track with a matching name and OpenLyrics will pick it up. The full flow
+    is in <a href="../../how-it-works/">how to sync lyrics to a song</a>.
+  </p>
 
-        <div class="cta-panel">
-          <div>
-            <h2>Make an .lrc for foobar2000</h2>
-            <p>Time unsynced lyrics and export a synced file your panel will scroll.</p>
-          </div>
-          <a class="btn btn-primary" href="../../app/">Open Lyricron</a>
-        </div>
+  <h2>Fixing drift in foobar2000</h2>
+  <p>
+    If the highlight runs early or late by the same amount across the whole song,
+    you have a consistent offset. OpenLyrics supports the <code>[offset:]</code>
+    tag, but the sign convention can differ from other players. Test the file
+    after editing, or shift the timestamps directly in Lyricron and re-export.
+    For drift that grows through the song, nudge the affected lines instead. See
+    <a href="../fix-out-of-sync-lyrics/">how to fix out-of-sync lyrics</a>.
+  </p>
+
+  <h2>FAQ</h2>
+  <h3>Does foobar2000 support LRC files without a plugin?</h3>
+  <p>
+    No. The base install has no lyrics panel. OpenLyrics is the current
+    open-source component for local LRC and embedded lyrics.
+  </p>
+  <h3>Why does OpenLyrics save lyrics as Artist - Title?</h3>
+  <p>
+    That is the default filename format. Change it to <code>%filename%</code> in
+    the Saving settings if you want to match your audio filenames.
+  </p>
+  <h3>Can OpenLyrics show embedded lyrics?</h3>
+  <p>
+    Yes. It can read lyrics from local files, embedded tags, and online sources.
+  </p>
+
+  <h2>Related guides</h2>
+  <ul>
+    <li><a href="../musicolet-synced-lyrics-lrc/">Synced lyrics in Musicolet</a></li>
+    <li><a href="../poweramp-lyrics-lrc/">Synced lyrics in Poweramp</a></li>
+    <li><a href="../vlc-lyrics-lrc/">VLC lyrics workarounds</a></li>
+    <li><a href="../lrc-metadata-tags/">LRC metadata tags</a></li>
+    <li><a href="../../lrc-format/">What is an LRC file?</a></li>
+  </ul>
+
+  <p>
+    Sources checked:
+    <a href="https://www.foobar2000.org/components/view/foo_openlyrics" target="_blank" rel="noreferrer">foobar2000 OpenLyrics component</a>
+    and
+    <a href="https://github.com/jacquesh/foo_openlyrics" target="_blank" rel="noreferrer">foo_openlyrics on GitHub</a>.
+  </p>
+</div>
+
+<div class="cta-panel">
+  <div>
+    <h2>Make an .lrc for foobar2000</h2>
+    <p>Time unsynced lyrics and export a file OpenLyrics can scroll.</p>
+  </div>
+  <a class="btn btn-primary" href="../../app/">Open Lyricron</a>
+</div>
       </div>
     </main>
 

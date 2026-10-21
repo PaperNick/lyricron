@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>How Lyricron Decodes Audio in the Browser - Lyricron</title>
+    <title>How Lyricron Decodes Audio in Your Browser</title>
     <meta
       name="description"
-      content="How Lyricron uses the Web Audio API to decode audio locally, why variable-bitrate files drift, and how offline-first storage keeps everything on your device."
+      content="How Lyricron uses the Web Audio API to decode audio locally, why the buffer clock stays stable, and what changes when a file falls back to the media element."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -16,29 +16,29 @@
 
     <meta property="og:type" content="article" />
     <meta property="article:published_time" content="2026-09-27" />
-    <meta property="article:modified_time" content="2026-09-27" />
+    <meta property="article:modified_time" content="2026-10-22" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Lyricron" />
-    <meta property="og:title" content="How Lyricron Decodes Audio in the Browser - Lyricron" />
+    <meta property="og:title" content="How Lyricron Decodes Audio in Your Browser" />
     <meta
       property="og:description"
-      content="How Lyricron uses the Web Audio API to decode audio locally, why VBR files drift, and how offline-first storage keeps everything on your device."
+      content="How Lyricron uses the Web Audio API to decode audio locally, why the buffer clock stays stable, and what changes when a file falls back to the media element."
     />
     <meta property="og:url" content="__SITE_URL__/blog/how-lyricron-decodes-audio-browser/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/how-lyricron-decodes-audio-browser.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="How Lyricron Decodes Audio in the Browser" />
+    <meta property="og:image:alt" content="How Lyricron Decodes Audio in Your Browser" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="How Lyricron Decodes Audio in the Browser - Lyricron" />
+    <meta name="twitter:title" content="How Lyricron Decodes Audio in Your Browser" />
     <meta
       name="twitter:description"
-      content="How Lyricron uses the Web Audio API to decode audio locally, why VBR files drift, and how offline-first storage keeps everything on your device."
+      content="How Lyricron uses the Web Audio API to decode audio locally, why the buffer clock stays stable, and what changes when a file falls back to the media element."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/how-lyricron-decodes-audio-browser.webp" />
-    <meta name="twitter:image:alt" content="How Lyricron Decodes Audio in the Browser" />
+    <meta name="twitter:image:alt" content="How Lyricron Decodes Audio in Your Browser" />
 
     <link
       rel="icon"
@@ -50,11 +50,13 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "How Lyricron Decodes Audio in the Browser",
-        "description": "How Lyricron uses the Web Audio API to decode audio locally, why VBR files drift, and how offline-first storage keeps everything on your device.",
+        "headline": "How Lyricron Decodes Audio in Your Browser",
+        "description": "How Lyricron uses the Web Audio API to decode audio locally, why the buffer clock stays stable, and what changes when a file falls back to the media element.",
+        "image": "__SITE_URL__/assets/cards/how-lyricron-decodes-audio-browser.webp",
         "author": { "@type": "Organization", "name": "Lyricron" },
         "publisher": { "@type": "Organization", "name": "Lyricron" },
         "datePublished": "2026-09-27",
+        "dateModified": "2026-10-22",
         "mainEntityOfPage": "__SITE_URL__/blog/how-lyricron-decodes-audio-browser/"
       }
     </script>
@@ -175,75 +177,146 @@
         </nav>
 
         <div class="page-head">
-          <span class="kicker">Blog</span>
-          <h1>How Lyricron Decodes Audio in the Browser</h1>
-          <p>
-            A quick look under the hood: how a lyrics tool plays your audio without ever sending it
-            anywhere, and why some files drift.
-          </p>
-        </div>
+  <span class="kicker">Blog</span>
+  <h1>How Lyricron Decodes Audio in Your Browser</h1>
+  <p>
+    Lyricron reads and decodes your audio locally with the Web Audio API, then
+    plays it from memory on a precise clock. Here is what happens under the hood,
+    including what changes when a file falls back to the browser’s media player.
+  </p>
+</div>
 
-        <div class="article-meta">
-          <span>Sep 27, 2026</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span>5 min read</span>
-        </div>
+<div class="article-meta">
+  <span>Sep 27, 2026</span>
+  <span class="dot" aria-hidden="true"></span>
+  <span>Updated Oct 22, 2026</span>
+  <span class="dot" aria-hidden="true"></span>
+  <span>7 min read</span>
+</div>
 
-        <div class="prose">
-          <h2>The Web Audio API, in brief</h2>
-          <p>
-            When you drop a file in, Lyricron reads the raw bytes in memory and hands them to the
-            browser's Web Audio API, which decodes them into an <code>AudioBuffer</code> of
-            sample data. From that point on, playback is just the browser reading samples out of memory
-            on a precise clock. The file never leaves the page.
-          </p>
+<div class="prose">
+  <h2>The short version</h2>
+  <p>
+    When you drop a file in, the browser reads the raw bytes into memory.
+    Lyricron hands the audio to <code>decodeAudioData</code>, which produces an
+    <code>AudioBuffer</code> of sample data. Playback then reads samples from
+    that buffer using the Web Audio clock. The file never leaves the page.
+  </p>
 
-          <h2>Why the clock matters for timing</h2>
-          <p>
-            The Web Audio API exposes a high-resolution clock (<code>AudioContext.currentTime</code>)
-            that's far more accurate than JavaScript's <code>Date.now()</code> or
-            <code>setTimeout</code>. Lyricron stamps each lyric using that audio clock, which is how a
-            tap gets turned into a millisecond-accurate timestamp rather than an approximate one. This
-            is the difference between "roughly on beat" and "indistinguishable from a studio sync".
-          </p>
+  <h2>File loading, step by step</h2>
+  <ol>
+    <li>
+      The file input or drag-and-drop handler gives Lyricron a <code>File</code>
+      object.
+    </li>
+    <li>
+      Lyricron reads it into an <code>ArrayBuffer</code> with the File API.
+    </li>
+    <li>
+      For audio files, it calls <code>decodeAudioData</code> on an
+      <code>AudioContext</code> to decode the compressed file into raw PCM
+      samples.
+    </li>
+    <li>
+      The decoded samples live in an <code>AudioBuffer</code> in memory, and
+      playback uses an <code>AudioBufferSourceNode</code>.
+    </li>
+    <li>
+      For video files, or when decoding fails, Lyricron uses the browser’s
+      built-in media element instead.
+    </li>
+  </ol>
 
-          <h2>Where VBR drift comes from</h2>
-          <p>
-            Variable-bitrate (VBR) files store audio in uneven chunks, and some decoders report time in
-            a way that doesn't map perfectly to real playback time. The result is the familiar
-            "starts fine, drifts by the end" behavior. It isn't a bug in your lyrics, it's a property of
-            the file. The fix is to nudge the affected lines or retime the drifting section, covered in
-            <a href="../fix-out-of-sync-lyrics/">how to fix out-of-sync lyrics</a>.
-          </p>
+  <h2>Why the clock matters for timing</h2>
+  <p>
+    The Web Audio API exposes a high-resolution clock,
+    <code>AudioContext.currentTime</code>, which is tied to the audio hardware.
+    Lyricron stamps each lyric using that clock, so a tap becomes a precise
+    timestamp instead of an approximate one based on
+    <code>Date.now()</code> or <code>setTimeout</code>.
+  </p>
+  <p>
+    That accuracy matters most when you are working at the edge of a syllable.
+    A timestamp that is 30-50 ms off is often invisible in a casual player but
+    obvious when you are trying to land exactly on the first consonant.
+  </p>
 
-          <h2>Offline-first storage</h2>
-          <p>
-            Your in-progress project auto-saves to the browser's local storage, so a refresh doesn't
-            cost you work. There's no server to sync to, no account to resume, and nothing stored
-            anywhere but your own device. The tradeoff is that clearing your browser data clears the
-            project, which is a feature if privacy is the point. The full rationale is in
-            <a href="../why-lyrics-tool-shouldnt-need-song-files/">why your lyrics tool shouldn't need your song files</a>.
-          </p>
+  <h2>What happens with VBR files</h2>
+  <p>
+    Variable-bitrate files store audio in uneven chunks. Some players estimate
+    playback position from the compressed stream and drift over time. Lyricron’s
+    main audio path avoids that problem because the whole file is decoded first;
+    playback then runs from the decoded samples, not from a bitrate estimate.
+  </p>
+  <p>
+    Drift can still appear if the lyrics were timed against a different master,
+    a different edit, or a live version. It can also appear in the fallback media
+    player path. The fix is the same either way: nudge the affected lines or
+    retime the section. See <a href="../fix-out-of-sync-lyrics/">how to fix
+    out-of-sync lyrics</a>.
+  </p>
 
-          <h2>A fallback for stubborn formats</h2>
-          <p>
-            If the browser can't decode a particular format natively, Lyricron falls back to a bundled
-            decoder. The fallback runs in the same in-memory, on-device way as the native path, so the
-            privacy model never changes. It's just there to widen the set of files you can throw at it.
-          </p>
-          <p>
-            The code is open source. If you want to see exactly how the decoding and timing work, the
-            <a href="https://github.com/PaperNick/lyricron" target="_blank" rel="noreferrer">repository is on GitHub</a>.
-          </p>
-        </div>
+  <h2>Video files and stubborn formats</h2>
+  <p>
+    Video files are handled by the browser’s media element; Lyricron uses the
+    audio track and does not render the video. If an audio format cannot be
+    decoded with <code>decodeAudioData</code>, Lyricron falls back to the same
+    media-element path.
+  </p>
+  <p>
+    That fallback is <strong>not a bundled decoder</strong>. It is the browser’s
+    native media player reading a local object URL. It keeps the privacy model
+    intact, because nothing is uploaded, but timing may be less precise on
+    variable-bitrate files. Lyricron shows a notice when this happens.
+  </p>
 
-        <div class="cta-panel">
-          <div>
-            <h2>See it in action</h2>
-            <p>Load a track and watch the millisecond-accurate timing for yourself.</p>
-          </div>
-          <a class="btn btn-primary" href="../../app/">Open Lyricron</a>
-        </div>
+  <h2>Offline-first storage</h2>
+  <p>
+    Your in-progress project auto-saves to the browser’s local storage, so a
+    refresh does not cost you work. There is no server to sync to, no account to
+    resume, and nothing stored anywhere but your device. The tradeoff is that
+    clearing your browser data clears the project.
+  </p>
+
+  <h2>What never leaves your device</h2>
+  <p>
+    The audio file, the lyrics, and the timestamps stay local. There is no
+    backend and no analytics. The only network request Lyricron makes is one you
+    start yourself, such as an optional LRCLIB search for lyrics. The full
+    rationale is in
+    <a href="../why-lyrics-tool-shouldnt-need-song-files/">why a lyrics tool
+    shouldn’t need your song files</a>.
+  </p>
+
+  <h2>FAQ</h2>
+  <h3>Does Lyricron upload my audio?</h3>
+  <p>No. The file is read and decoded in the browser.</p>
+  <h3>Why does Lyricron use Web Audio instead of a normal audio element?</h3>
+  <p>
+    The Web Audio clock is more precise, which makes tap-to-time lyrics more
+    accurate. Video and undecodable audio use the media element fallback.
+  </p>
+  <h3>Does the fallback use a different decoder?</h3>
+  <p>
+    No. It uses the browser’s built-in media player, not a bundled decoder.
+  </p>
+
+  <h2>Related guides</h2>
+  <ul>
+    <li><a href="../keyboard-first-lyric-timing/">The keyboard-first timing workflow</a></li>
+    <li><a href="../fix-out-of-sync-lyrics/">How to fix out-of-sync lyrics</a></li>
+    <li><a href="../why-lyrics-tool-shouldnt-need-song-files/">Why a lyrics tool shouldn’t need your song files</a></li>
+    <li><a href="../../privacy/">Privacy</a></li>
+  </ul>
+</div>
+
+<div class="cta-panel">
+  <div>
+    <h2>Time a track locally</h2>
+    <p>Open Lyricron and see the decoded-audio workflow for yourself.</p>
+  </div>
+  <a class="btn btn-primary" href="../../app/">Open Lyricron</a>
+</div>
       </div>
     </main>
 
