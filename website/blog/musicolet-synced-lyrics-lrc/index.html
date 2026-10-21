@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>How to Get Synced Lyrics in Musicolet (LRC Setup Guide) - Lyricron</title>
+    <title>Synced Lyrics in Musicolet: LRC Setup Guide</title>
     <meta
       name="description"
-      content="How to get synced lyrics in Musicolet: where LRC files go, how Musicolet finds them, fixing wrong timings, and making your own .lrc with Lyricron."
+      content="Where to put LRC files for Musicolet, how to match filenames, fix lyrics that do not appear, and make your own synced lyrics."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -16,29 +16,29 @@
 
     <meta property="og:type" content="article" />
     <meta property="article:published_time" content="2026-10-02" />
-    <meta property="article:modified_time" content="2026-10-02" />
+    <meta property="article:modified_time" content="2026-10-22" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Lyricron" />
-    <meta property="og:title" content="How to Get Synced Lyrics in Musicolet (LRC Setup Guide) - Lyricron" />
+    <meta property="og:title" content="Synced Lyrics in Musicolet: LRC Setup Guide" />
     <meta
       property="og:description"
-      content="How to get synced lyrics in Musicolet: where LRC files go, how Musicolet finds them, fixing wrong timings, and making your own .lrc with Lyricron."
+      content="Where to put LRC files for Musicolet, how to match filenames, fix lyrics that do not appear, and make your own synced lyrics."
     />
     <meta property="og:url" content="__SITE_URL__/blog/musicolet-synced-lyrics-lrc/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/musicolet-synced-lyrics-lrc.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="How to Get Synced Lyrics in Musicolet (LRC Setup Guide)" />
+    <meta property="og:image:alt" content="Synced Lyrics in Musicolet: LRC Setup Guide" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="How to Get Synced Lyrics in Musicolet (LRC Setup Guide) - Lyricron" />
+    <meta name="twitter:title" content="Synced Lyrics in Musicolet: LRC Setup Guide" />
     <meta
       name="twitter:description"
-      content="How to get synced lyrics in Musicolet: where LRC files go, how Musicolet finds them, fixing wrong timings, and making your own .lrc with Lyricron."
+      content="Where to put LRC files for Musicolet, how to match filenames, fix lyrics that do not appear, and make your own synced lyrics."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/musicolet-synced-lyrics-lrc.webp" />
-    <meta name="twitter:image:alt" content="How to Get Synced Lyrics in Musicolet (LRC Setup Guide)" />
+    <meta name="twitter:image:alt" content="Synced Lyrics in Musicolet: LRC Setup Guide" />
 
     <link
       rel="icon"
@@ -50,11 +50,13 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "How to Get Synced Lyrics in Musicolet (LRC Setup Guide)",
-        "description": "How to get synced lyrics in Musicolet: where LRC files go, how Musicolet finds them, fixing wrong timings, and making your own .lrc with Lyricron.",
+        "headline": "Synced Lyrics in Musicolet: LRC Setup Guide",
+        "description": "Where to put LRC files for Musicolet, how to match filenames, fix lyrics that do not appear, and make your own synced lyrics.",
+        "image": "__SITE_URL__/assets/cards/musicolet-synced-lyrics-lrc.webp",
         "author": { "@type": "Organization", "name": "Lyricron" },
         "publisher": { "@type": "Organization", "name": "Lyricron" },
         "datePublished": "2026-10-02",
+        "dateModified": "2026-10-22",
         "mainEntityOfPage": "__SITE_URL__/blog/musicolet-synced-lyrics-lrc/"
       }
     </script>
@@ -175,72 +177,140 @@
         </nav>
 
         <div class="page-head">
-          <span class="kicker">Blog</span>
-          <h1>How to Get Synced Lyrics in Musicolet (LRC Setup Guide)</h1>
-          <p>
-            Musicolet is one of the best offline Android players for synced lyrics. Here's how its LRC
-            support works, where to put your files, and how to make your own.
-          </p>
-        </div>
+  <span class="kicker">Blog</span>
+  <h1>How to Get Synced Lyrics in Musicolet (LRC Setup Guide)</h1>
+  <p>
+    Musicolet reads standard <code>.lrc</code> files offline. Here is where the
+    file goes, how the filename has to match, what to do when lyrics do not
+    appear, and how to make your own synced file.
+  </p>
+</div>
 
-        <div class="article-meta">
-          <span>Oct 2, 2026</span>
-          <span class="dot" aria-hidden="true"></span>
-          <span>5 min read</span>
-        </div>
+<div class="article-meta">
+  <span>Oct 2, 2026</span>
+  <span class="dot" aria-hidden="true"></span>
+  <span>Updated Oct 22, 2026</span>
+  <span class="dot" aria-hidden="true"></span>
+  <span>7 min read</span>
+</div>
 
-        <div class="prose">
-          <h2>How Musicolet handles LRC</h2>
-          <p>
-            Musicolet reads standard <code>.lrc</code> files and highlights the current line as the
-            song plays, with no internet required. It looks for a lyrics file next to the audio file
-            with the <strong>same base name</strong> (for example, <code>Song.mp3</code> and
-            <code>Song.lrc</code> in the same folder). If a synced file isn't present, it can show
-            plain lyrics instead, but those won't scroll in time.
-          </p>
+<div class="prose">
+  <h2>How Musicolet handles lyrics</h2>
+  <p>
+    Musicolet is an offline Android music player with support for embedded
+    lyrics and sidecar <code>.lrc</code> files. It highlights the current line as
+    the song plays, with no internet connection required. It does not fetch
+    lyrics automatically from the internet; you provide the file.
+  </p>
+  <p>
+    For synced lyrics, Musicolet looks for a lyrics file next to the audio file
+    with the same base name. For example, <code>Song.mp3</code> pairs with
+    <code>Song.lrc</code>.
+  </p>
 
-          <h2>Where to put the .lrc file</h2>
-          <ul>
-            <li>Place the <code>.lrc</code> in the <strong>same folder</strong> as the audio file.</li>
-            <li>Match the filename exactly, apart from the extension.</li>
-            <li>If it doesn't appear, rescan the folder or restart Musicolet so it picks up the new file.</li>
-          </ul>
-          <p>
-            Musicolet also reads the <code>[ar:]</code> and <code>[ti:]</code> metadata tags, and it
-            honors the <code>[offset:]</code> tag, so a file with correct tags will slot in cleanly.
-          </p>
+  <h2>Where to put the .lrc file</h2>
+  <ol>
+    <li>Put the <code>.lrc</code> in the same folder as the audio file.</li>
+    <li>
+      Match the filename exactly, apart from the extension. Keep spaces,
+      punctuation, and capitalization consistent.
+    </li>
+    <li>
+      If the lyrics do not appear, rescan the folder or restart Musicolet so it
+      picks up the new file.
+    </li>
+    <li>
+      On newer Android versions, make sure Musicolet can still access the folder
+      after you move files into it through a file manager or USB.
+    </li>
+  </ol>
+  <p>
+    A common mistake is a hidden extension: <code>Song.lrc.txt</code> is a text
+    file, not an LRC file. Another is a different base name, such as
+    <code>Song (1).lrc</code> for <code>Song.mp3</code>.
+  </p>
 
-          <h2>Fixing wrong timings in Musicolet</h2>
-          <p>
-            If the highlight is off, the fix is in the file, not the player. Musicolet lets you adjust a
-            per-track offset in its lyrics settings, which is handy for a quick, uniform shift. For
-            anything more than a consistent offset, edit the file itself: import it, nudge the offending
-            lines, and re-export. See <a href="../fix-out-of-sync-lyrics/">how to fix out-of-sync lyrics</a>
-            for the full approach.
-          </p>
+  <h2>If Musicolet does not show the lyrics</h2>
+  <ul>
+    <li>Check the folder: the lyrics file must be next to the track.</li>
+    <li>Check the base name character by character.</li>
+    <li>Check the extension is <code>.lrc</code>, not <code>.txt</code>.</li>
+    <li>Rescan the library or restart Musicolet.</li>
+    <li>Save the file as UTF-8 if it contains accented or non-Latin text.</li>
+    <li>
+      If you edited the file on a computer, eject the phone cleanly before
+      unplugging it so the file is fully written.
+    </li>
+  </ul>
 
-          <h2>Making your own LRC for Musicolet</h2>
-          <p>
-            When a synced file doesn't exist for your track (the usual case for niche songs, covers, and
-            live versions), make one. Load the audio in Lyricron, add the lyrics, tap through the song
-            once, and download the <code>.lrc</code>. Drop it next to the audio file with a matching
-            name and Musicolet will pick it up. The step-by-step is in
-            <a href="../../how-it-works/">how to sync lyrics to a song</a>.
-          </p>
+  <h2>Fixing wrong timings in Musicolet</h2>
+  <p>
+    If the highlight is consistently off, the fix is usually in the file, not the
+    player. Musicolet can respect the LRC <code>[offset:]</code> tag in many
+    builds, but the sign convention for offsets is not consistent across players.
+    Test the file after editing, or shift the timestamps directly in Lyricron and
+    re-export.
+  </p>
+  <p>
+    For drift that grows through the song, do not use a global offset. Nudge the
+    affected lines or retime that section. See
+    <a href="../fix-out-of-sync-lyrics/">how to fix out-of-sync lyrics</a>.
+  </p>
 
-          <p>
-            Want to understand the file itself first?
-            <a href="../../lrc-format/">What is an LRC file?</a> covers the syntax Musicolet reads.
-          </p>
-        </div>
+  <h2>Making your own LRC for Musicolet</h2>
+  <p>
+    When a synced file does not exist for your track, which is the usual case for
+    niche songs, covers, and live versions, make one. Load the audio in Lyricron, add
+    the lyrics, tap through the song once, and download the <code>.lrc</code>.
+    Drop it next to the audio file with a matching name and Musicolet will pick
+    it up. The step-by-step is in
+    <a href="../../how-it-works/">how to sync lyrics to a song</a>.
+  </p>
 
-        <div class="cta-panel">
-          <div>
-            <h2>Make an .lrc for Musicolet</h2>
-            <p>Time your track, export the .lrc, and drop it next to the audio.</p>
-          </div>
-          <a class="btn btn-primary" href="../../app/">Open Lyricron</a>
-        </div>
+  <h2>Embedded lyrics vs sidecar .lrc</h2>
+  <p>
+    Musicolet can also show lyrics embedded in the audio file’s tags. Embedded
+    lyrics are convenient because there is only one file to move around, but they
+    are harder to edit and support varies by tag type. A sidecar <code>.lrc</code>
+    is the safer choice for synced lyrics: it is plain text, easy to fix, and
+    easy to replace.
+  </p>
+
+  <h2>FAQ</h2>
+  <h3>Does Musicolet download lyrics automatically?</h3>
+  <p>
+    No. It displays lyrics you provide, either embedded in the file or as a
+    matching <code>.lrc</code> file.
+  </p>
+  <h3>Where do I put .lrc files for Musicolet?</h3>
+  <p>
+    In the same folder as the audio file, with the same base name:
+    <code>Song.mp3</code> and <code>Song.lrc</code>.
+  </p>
+  <h3>Why are my Musicolet lyrics not synced?</h3>
+  <p>
+    The file may be plain text rather than timed LRC, the timestamps may be
+    wrong, or the player may not be reading the file you think it is. Check the
+    extension, filename, and timestamps.
+  </p>
+
+  <h2>Related guides</h2>
+  <ul>
+    <li><a href="../poweramp-lyrics-lrc/">Synced lyrics in Poweramp</a></li>
+    <li><a href="../foobar2000-lyrics-lrc/">foobar2000 lyrics with OpenLyrics</a></li>
+    <li><a href="../vlc-lyrics-lrc/">VLC lyrics workarounds</a></li>
+    <li><a href="../lrc-metadata-tags/">LRC metadata tags</a></li>
+    <li><a href="../../lrc-format/">What is an LRC file?</a></li>
+  </ul>
+</div>
+
+<div class="cta-panel">
+  <div>
+    <h2>Make an .lrc for Musicolet</h2>
+    <p>Time your track, export the .lrc, and drop it next to the audio.</p>
+  </div>
+  <a class="btn btn-primary" href="../../app/">Open Lyricron</a>
+</div>
       </div>
     </main>
 

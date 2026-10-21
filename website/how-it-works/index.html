@@ -6,7 +6,7 @@
     <title>How to Sync Lyrics to a Song - Lyricron</title>
     <meta
       name="description"
-      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap to stamp each line as it starts, then export a millisecond-accurate .lrc file. No upload, no account."
+      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -20,23 +20,23 @@
     <meta property="og:title" content="How to Sync Lyrics to a Song - Lyricron" />
     <meta
       property="og:description"
-      content="Sync lyrics to a song by ear in one pass: load a track, add lyrics, tap to stamp each line, then export a millisecond-accurate .lrc file."
+      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
     />
     <meta property="og:url" content="__SITE_URL__/how-it-works/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/how-it-works.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="How to Sync Lyrics to a Song" />
+    <meta property="og:image:alt" content="How to Sync Lyrics to a Song - Lyricron" />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="How to Sync Lyrics to a Song - Lyricron" />
     <meta
       name="twitter:description"
-      content="Sync lyrics to a song by ear in one pass: load, tap, and export a millisecond-accurate .lrc file. No upload, no account."
+      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/how-it-works.webp" />
-    <meta name="twitter:image:alt" content="How to Sync Lyrics to a Song" />
+    <meta name="twitter:image:alt" content="How to Sync Lyrics to a Song - Lyricron" />
 
     <link
       rel="icon"
@@ -49,7 +49,7 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to Sync Lyrics to a Song",
-        "description": "Sync lyrics to a song by ear in one pass: load a track, add lyrics, tap to stamp each line as it starts, then export a millisecond-accurate .lrc file.",
+        "description": "Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file.",
         "totalTime": "PT5M",
         "step": [
           {
@@ -266,9 +266,8 @@
             <span class="step-num">Step 1 - Load a track</span>
             <h2>Load a track</h2>
             <p>
-              Drag the file anywhere on the page, or click to open the file picker. The waveform
-              loads instantly and playback starts from the top. If you drop a video, only its audio
-              track is used.
+              Drag the file anywhere on the page, or click to open the file picker. Lyricron decodes the audio locally and is ready to play. If you drop a video, only its
+              audio track is used.
             </p>
             <div class="howto-shot">
               <img src="../screenshots/step-01-load.webp" alt="Lyricron's upload screen with a dropzone for an audio or video file" loading="lazy" />
@@ -361,7 +360,7 @@
 
           <h2>Common mistakes (and how to avoid them)</h2>
           <ul>
-            <li><strong>Starting late</strong> - hit Annotate on the first beat of the line, not the first word. The waveform makes the downbeat easy to spot.</li>
+            <li><strong>Starting late</strong> - hit Annotate on the first sung syllable of the line, not the breath before it. You can nudge the timestamp afterward if it lands slightly off.</li>
             <li><strong>Wrong offset</strong> - if every line is consistently early or late, fix it once with shift-all instead of nudging line by line.</li>
             <li><strong>VBR drift</strong> - variable-bitrate files can make timestamps wander late in the song. Keep your preview pass tight and nudge where it drifts.</li>
             <li><strong>Missing gaps</strong> - stamp a blank line for instrumental sections so the next lyric doesn't highlight too early.</li>

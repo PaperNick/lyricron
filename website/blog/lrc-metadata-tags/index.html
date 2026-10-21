@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LRC Metadata Tags, Explained: [ar:], [ti:], [offset:] and Friends - Lyricron</title>
+    <title>LRC Metadata Tags Explained: [ar:], [ti:], [offset:]</title>
     <meta
       name="description"
-      content="A reference for every metadata tag in the LRC format: [ar:], [ti:], [al:], [by:], [offset:], and [length:]. What each one does, which players honor them, and when to use them."
+      content="What every LRC metadata tag does: artist, title, album, creator, offset, and length. Which players honor them and when to use them."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#17171d" />
@@ -16,29 +16,29 @@
 
     <meta property="og:type" content="article" />
     <meta property="article:published_time" content="2026-09-12" />
-    <meta property="article:modified_time" content="2026-09-12" />
+    <meta property="article:modified_time" content="2026-10-22" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Lyricron" />
-    <meta property="og:title" content="LRC Metadata Tags, Explained: [ar:], [ti:], [offset:] and Friends - Lyricron" />
+    <meta property="og:title" content="LRC Metadata Tags Explained: [ar:], [ti:], [offset:]" />
     <meta
       property="og:description"
-      content="A reference for every metadata tag in the LRC format, what each one does, which players honor them, and when to use them."
+      content="What every LRC metadata tag does: artist, title, album, creator, offset, and length. Which players honor them and when to use them."
     />
     <meta property="og:url" content="__SITE_URL__/blog/lrc-metadata-tags/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/lrc-metadata-tags.webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/webp" />
-    <meta property="og:image:alt" content="LRC Metadata Tags, Explained: [ar:], [ti:], [offset:] and Friends" />
+    <meta property="og:image:alt" content="LRC Metadata Tags Explained: [ar:], [ti:], [offset:]" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LRC Metadata Tags, Explained: [ar:], [ti:], [offset:] and Friends - Lyricron" />
+    <meta name="twitter:title" content="LRC Metadata Tags Explained: [ar:], [ti:], [offset:]" />
     <meta
       name="twitter:description"
-      content="A reference for every metadata tag in the LRC format, what each one does, which players honor them, and when to use them."
+      content="What every LRC metadata tag does: artist, title, album, creator, offset, and length. Which players honor them and when to use them."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/lrc-metadata-tags.webp" />
-    <meta name="twitter:image:alt" content="LRC Metadata Tags, Explained: [ar:], [ti:], [offset:] and Friends" />
+    <meta name="twitter:image:alt" content="LRC Metadata Tags Explained: [ar:], [ti:], [offset:]" />
 
     <link
       rel="icon"
@@ -50,11 +50,13 @@
       {
         "@context": "https://schema.org",
         "@type": "Article",
-        "headline": "LRC Metadata Tags, Explained: [ar:], [ti:], [offset:] and Friends",
-        "description": "A reference for every metadata tag in the LRC format, what each one does, which players honor them, and when to use them.",
+        "headline": "LRC Metadata Tags Explained: [ar:], [ti:], [offset:]",
+        "description": "What every LRC metadata tag does: artist, title, album, creator, offset, and length. Which players honor them and when to use them.",
+        "image": "__SITE_URL__/assets/cards/lrc-metadata-tags.webp",
         "author": { "@type": "Organization", "name": "Lyricron" },
         "publisher": { "@type": "Organization", "name": "Lyricron" },
         "datePublished": "2026-09-12",
+        "dateModified": "2026-10-22",
         "mainEntityOfPage": "__SITE_URL__/blog/lrc-metadata-tags/"
       }
     </script>
@@ -186,6 +188,8 @@
         <div class="article-meta">
           <span>Sep 12, 2026</span>
           <span class="dot" aria-hidden="true"></span>
+          <span>Updated Oct 22, 2026</span>
+          <span class="dot" aria-hidden="true"></span>
           <span>6 min read</span>
         </div>
 
@@ -217,7 +221,7 @@
             <li><code>[ar:]</code> is the artist. Some players show it as a fallback if the audio file's own tags are missing.</li>
             <li><code>[ti:]</code> is the song title, used the same way.</li>
             <li><code>[al:]</code> is the album name, mostly informational.</li>
-            <li><code>[by:]</code> credits who wrote the LRC file, not the song. Think of it as the lyricist credit.</li>
+            <li><code>[by:]</code> credits who wrote the LRC file, not the song. It is not the songwriter credit.</li>
           </ul>
           <p>
             In practice, most players ignore these and read artist/title from the audio file's own ID3
@@ -227,10 +231,12 @@
 
           <h2>[offset:] and drift</h2>
           <p>
-            The <code>[offset:]</code> tag shifts every timestamp in the file by a fixed amount, in
-            milliseconds. A positive value means the lyrics are late relative to the audio and should
-            be moved earlier, a negative value the opposite. It's a blunt instrument: it moves
-            everything together, so it's only right when the whole file is off by the same amount.
+            The <code>[offset:]</code> tag shifts every timestamp in the file by a fixed
+            amount, in milliseconds. The sign convention is not consistent across players:
+            Wikipedia defines a positive value as lyrics appearing sooner, while some
+            players and components treat a positive value as a delay. Treat it as
+            player-dependent, test the file after editing, and prefer shifting the
+            timestamps directly when compatibility matters.
           </p>
           <p>
             That's exactly the "consistent drift" case, and it's what the shift-all feature in
@@ -252,10 +258,10 @@
             Support is inconsistent, which is the honest answer to "should I include these tags?":
           </p>
           <ul>
-            <li><strong>Musicolet</strong> reads <code>[ar:]</code> and <code>[ti:]</code> and honors <code>[offset:]</code>.</li>
-            <li><strong>foobar2000</strong> honors <code>[offset:]</code> through its lyrics components.</li>
-            <li><strong>VLC</strong> reads synced LRC but largely ignores metadata tags in favor of the file's own tags.</li>
-            <li><strong>Poweramp</strong> reads the identity tags and applies <code>[offset:]</code>.</li>
+            <li><strong>Musicolet</strong> reads standard LRC and respects <code>[offset:]</code> in many builds, but behavior can vary by version.</li>
+            <li><strong>foobar2000</strong> supports <code>[offset:]</code> through OpenLyrics; check the sign against your setup.</li>
+            <li><strong>VLC</strong> does not read LRC natively; metadata tags only matter if you use an extension or an SRT workaround.</li>
+            <li><strong>Poweramp</strong> reads sidecar LRC files, but offset handling has varied across builds. Test the file after adding <code>[offset:]</code>.</li>
             <li><strong>LRCLIB</strong> and similar lyrics databases rely on <code>[ar:]</code> and <code>[ti:]</code> heavily.</li>
           </ul>
           <p>
