@@ -21,6 +21,8 @@ export interface SavedProject {
 
 export type MobileTab = 'lyrics' | 'timed';
 
+export type AppScreen = 'upload' | 'choose' | 'editor';
+
 export type ExportFormat = 'lrc' | 'srt';
 
 /** Availability of lyrics embedded in the loaded audio file's ID3 tags. */

@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CssBaseline, Snackbar, ThemeProvider, useMediaQuery } from '@mui/material';
-import type { LinePulse, LinePulseDirection, LyricLine, MobileTab, PendingConfirm } from './types';
+import type {
+  AppScreen,
+  LinePulse,
+  LinePulseDirection,
+  LyricLine,
+  MobileTab,
+  PendingConfirm,
+} from './types';
 import { useAudioPlayer } from './modules/player/useAudioPlayer';
 import { useAnnotationStore } from './modules/editor/useAnnotationStore';
 import { useLineSelection } from './modules/editor/useLineSelection';
@@ -46,6 +53,22 @@ function lastTimedIndex(lines: LyricLine[]): number {
   });
   return index;
 }
+
+function getScreen(hasAudio: boolean, lyricsReady: boolean): AppScreen {
+  if (!hasAudio) {
+    return 'upload';
+  }
+  if (!lyricsReady) {
+    return 'choose';
+  }
+  return 'editor';
+}
+
+const DROP_TITLES: Record<AppScreen, string> = {
+  upload: 'Drop the file to load it',
+  choose: 'Drop the lyrics file to import it',
+  editor: 'Drop media for a new project, or lyrics to replace them',
+};
 
 export default function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
@@ -313,6 +336,8 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
 
   useE2eHandle(player);
 
+  const screen = getScreen(player.fileName !== null, lyricsReady);
+
   const {
     importFile,
     openImport,
@@ -325,11 +350,13 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     reset,
     newProject,
     loadDroppedFile,
+    handleDroppedFile,
     embeddedLyricsStatus,
     importEmbeddedLyrics,
   } = useProjectActions({
     store,
     player,
+    screen,
     hasContent,
     isMobile,
     importInputRef,
@@ -340,19 +367,17 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     setHoveredIndex,
   });
 
-  const dragActive = useFileDrop(loadDroppedFile);
+  const dragActive = useFileDrop(handleDroppedFile);
+  const dropTitle = DROP_TITLES[screen];
 
-  const hasAudio = player.fileName !== null;
-  const inEditor = hasAudio && lyricsReady;
-
-  useBeforeUnload(inEditor);
+  useBeforeUnload(screen === 'editor');
 
   const renderScreen = () => {
-    if (!hasAudio) {
+    if (screen === 'upload') {
       return <UploadScreen fileName={player.fileName} onFile={loadDroppedFile} />;
     }
 
-    if (!lyricsReady) {
+    if (screen === 'choose') {
       return (
         <ChooseScreen
           onManual={() => setLyricsReady(true)}
@@ -369,7 +394,6 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         isMobile={isMobile}
         mobileTab={mobileTab}
         onMobileTabChange={setMobileTab}
-        hasAudio={hasAudio}
         lines={lines}
         timedLines={timedLines}
         hoveredIndex={hoveredIndex}
@@ -404,9 +428,8 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
       <TopBar
         isMobile={isMobile}
         themeMode={themeMode}
-        hasAudio={hasAudio}
+        screen={screen}
         hasContent={hasContent}
-        inEditor={inEditor}
         hasTimedLines={timedLines.length > 0}
         canUndo={store.canUndo}
         canRedo={store.canRedo}
@@ -492,7 +515,7 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         <DropOverlay>
           <OverlayContent spacing={1.5}>
             <OverlayIcon color="primary" />
-            <OverlayTitle variant="h6">Drop the file to load it</OverlayTitle>
+            <OverlayTitle variant="h6">{dropTitle}</OverlayTitle>
           </OverlayContent>
         </DropOverlay>
       )}

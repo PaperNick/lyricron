@@ -18,7 +18,6 @@ interface Props {
   isMobile: boolean;
   mobileTab: MobileTab;
   onMobileTabChange: (tab: MobileTab) => void;
-  hasAudio: boolean;
   lines: LyricLine[];
   timedLines: LyricLine[];
   hoveredIndex: number | null;
@@ -49,7 +48,6 @@ export function EditorScreen({
   isMobile,
   mobileTab,
   onMobileTabChange,
-  hasAudio,
   lines,
   timedLines,
   hoveredIndex,
@@ -134,7 +132,7 @@ export function EditorScreen({
       )}
       <TransportBar
         isPlaying={player.isPlaying}
-        disabled={!hasAudio || isDecoding}
+        disabled={isDecoding}
         canAnnotate={canAnnotate}
         annotateHint={annotateHint}
         isDecoding={isDecoding}
