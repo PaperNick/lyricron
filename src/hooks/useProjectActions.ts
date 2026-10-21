@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import type {
+  AppScreen,
   EmbeddedLyricsStatus,
   ExportFormat,
   LyricLine,
@@ -13,12 +14,13 @@ import type { LrclibSelection } from '../lib/lrclib';
 import { hasLyrics, linesToText, textToLines } from '../lib/plain';
 import { lrcToPlainText, parseLrc, serializeLrc } from '../lib/lrc';
 import { parseSrt, serializeSrt } from '../lib/srt';
-import { isMp3, isPlayableMedia } from '../lib/media';
+import { isLyricsFile, isMp3, isPlayableMedia, LYRICS_FORMATS } from '../lib/media';
 import { embeddedLyricsToLines, extractEmbeddedLyrics } from '../lib/embeddedLyrics';
 
 interface ProjectActionsOptions {
   store: AnnotationStore;
   player: AudioPlayer;
+  screen: AppScreen;
   hasContent: boolean;
   isMobile: boolean;
   importInputRef: RefObject<HTMLInputElement | null>;
@@ -30,7 +32,7 @@ interface ProjectActionsOptions {
 }
 
 export interface ProjectActions {
-  importFile: (file: File | undefined) => void;
+  importFile: (file?: File) => Promise<void>;
   openImport: () => void;
   selectLrclib: (selection: LrclibSelection) => void;
   exportLyrics: (format: ExportFormat) => void;
@@ -41,6 +43,7 @@ export interface ProjectActions {
   reset: () => void;
   newProject: () => void;
   loadDroppedFile: (file: File) => void;
+  handleDroppedFile: (file: File) => void;
   embeddedLyricsStatus: EmbeddedLyricsStatus;
   importEmbeddedLyrics: () => void;
 }
@@ -55,6 +58,7 @@ function describeLines(lines: LyricLine[]): string {
 export function useProjectActions({
   store,
   player,
+  screen,
   hasContent,
   isMobile,
   importInputRef,
@@ -80,6 +84,20 @@ export function useProjectActions({
   const clearLines = () => {
     store.replaceLines([]);
     setLyricsReady(false);
+  };
+
+  /** Skips the prompt when there are no lyrics to replace. */
+  const confirmReplaceLyrics = (message: string, action: () => void) => {
+    if (!hasContent) {
+      action();
+      return;
+    }
+    setConfirmState({
+      title: 'Replace existing lyrics?',
+      message,
+      confirmLabel: 'Replace',
+      action,
+    });
   };
 
   /**
@@ -119,11 +137,17 @@ export function useProjectActions({
     );
   };
 
-  const importFile = async (file: File | undefined) => {
+  const importFile = async (file?: File) => {
     if (!file) {
       return;
     }
-    const text = await file.text();
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setSnackbar('Could not read that file');
+      return;
+    }
     const lrc = parseLrc(text);
     const timed = lrc.length > 0 ? lrc : parseSrt(text);
     const imported = timed.length > 0 ? timed : textToLines(text.trim());
@@ -131,19 +155,10 @@ export function useProjectActions({
       setSnackbar('No lyrics found in that file');
       return;
     }
-    const message = `Imported ${describeLines(imported)} lines`;
-    const apply = () => applyImportedLines(imported, message);
-    if (hasContent) {
-      setConfirmState({
-        title: 'Replace existing lyrics?',
-        message:
-          'This will discard your current lyrics and timestamps and load the imported file instead.',
-        confirmLabel: 'Replace',
-        action: apply,
-      });
-    } else {
-      apply();
-    }
+    confirmReplaceLyrics(
+      'This will discard your current lyrics and timestamps and load the imported file instead.',
+      () => applyImportedLines(imported, `Imported ${describeLines(imported)} lines`),
+    );
   };
 
   const openImport = () => importInputRef.current?.click();
@@ -151,12 +166,7 @@ export function useProjectActions({
   const applyLrclibSelection = (selection: LrclibSelection) => {
     const synced = selection.synced ? parseLrc(selection.synced) : [];
     if (synced.length > 0) {
-      store.replaceLines(synced);
-      setLyricsReady(true);
-      if (isMobile) {
-        setMobileTab('timed');
-      }
-      setSnackbar(`Loaded synced lyrics for ${selection.title}`);
+      applyImportedLines(synced, `Loaded synced lyrics for ${selection.title}`);
       return;
     }
     if (selection.plain) {
@@ -168,19 +178,11 @@ export function useProjectActions({
     setSnackbar('No lyrics available for that track');
   };
 
-  const selectLrclib = (selection: LrclibSelection) => {
-    if (hasContent) {
-      setConfirmState({
-        title: 'Replace existing lyrics?',
-        message:
-          'This will discard your current lyrics and timestamps and load the selected lyrics instead.',
-        confirmLabel: 'Replace',
-        action: () => applyLrclibSelection(selection),
-      });
-      return;
-    }
-    applyLrclibSelection(selection);
-  };
+  const selectLrclib = (selection: LrclibSelection) =>
+    confirmReplaceLyrics(
+      'This will discard your current lyrics and timestamps and load the selected lyrics instead.',
+      () => applyLrclibSelection(selection),
+    );
 
   const download = (content: string, extension: string) => {
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
@@ -220,12 +222,7 @@ export function useProjectActions({
 
   const applyPastedLrc = (text: string) => {
     const timed = parseLrc(text);
-    store.replaceLines(timed);
-    setLyricsReady(true);
-    if (isMobile) {
-      setMobileTab('timed');
-    }
-    setSnackbar(`Loaded ${timed.length} timed lines`);
+    applyImportedLines(timed, `Loaded ${timed.length} timed lines`);
   };
 
   const convertPastedLrc = (text: string) => {
@@ -254,57 +251,103 @@ export function useProjectActions({
     });
   };
 
-  const newProject = () =>
+  const resetLyricsState = () => {
+    clearLines();
+    setHoveredIndex(null);
+    setMobileTab('lyrics');
+  };
+
+  const clearProject = () => {
+    player.reset();
+    resetLyricsState();
+    setEmbeddedLines(null);
+    setEmbeddedStatus('checking');
+  };
+
+  const confirmNewProject = (message: string, action: () => void) =>
     setConfirmState({
       title: 'Start a new project?',
-      message:
-        'This will remove the current audio, lyrics and timestamps so you can upload a new MP3.',
+      message,
       confirmLabel: 'New project',
-      action: () => {
-        player.reset();
-        clearLines();
-        setHoveredIndex(null);
-        setMobileTab('lyrics');
-        setEmbeddedLines(null);
-        setEmbeddedStatus('checking');
-      },
+      action,
     });
+
+  const newProject = () =>
+    confirmNewProject(
+      'This will remove the current audio, lyrics and timestamps so you can upload a new MP3.',
+      clearProject,
+    );
+
+  /** Also cancels a tag scan still running for the previous file. */
+  const beginEmbeddedLyricsScan = (file: File) => {
+    const token = ++loadTokenRef.current;
+    setEmbeddedLines(null);
+    if (!isMp3(file)) {
+      setEmbeddedStatus('unsupported');
+      return;
+    }
+    setEmbeddedStatus('checking');
+    void detectEmbeddedLyrics(file, token);
+  };
+
+  const adoptFile = (file: File) => {
+    beginEmbeddedLyricsScan(file);
+    resetLyricsState();
+    player.loadFile(file);
+  };
+
+  const adoptFileKeepingLyrics = (file: File) => {
+    beginEmbeddedLyricsScan(file);
+    player.loadFile(file);
+  };
+
+  const startNewProjectWithFile = (file: File) => {
+    if (!isPlayableMedia(file)) {
+      setSnackbar(
+        `Drop audio or video to start a new project, or ${LYRICS_FORMATS} to replace the lyrics`,
+      );
+      return;
+    }
+    confirmNewProject(
+      `This will remove the current audio, lyrics and timestamps and start a new project with "${file.name}".`,
+      () => adoptFile(file),
+    );
+  };
 
   const loadDroppedFile = (file: File) => {
     if (!isPlayableMedia(file)) {
       setSnackbar('That file type cannot be played');
       return;
     }
-    const adopt = (resetLyrics: boolean) => {
-      // Any new load invalidates a tag scan still in flight for a previous file.
-      const token = ++loadTokenRef.current;
-      setEmbeddedLines(null);
-      if (isMp3(file)) {
-        setEmbeddedStatus('checking');
-        void detectEmbeddedLyrics(file, token);
-      } else {
-        setEmbeddedStatus('unsupported');
-      }
-      if (resetLyrics) {
-        clearLines();
-        setHoveredIndex(null);
-        setMobileTab('lyrics');
-      }
-      player.loadFile(file);
-    };
-    if (hasContent) {
-      setConfirmState({
-        title: 'Replace current project?',
-        message:
-          'This will discard the current audio, lyrics and timestamps and load the dropped file instead.',
-        confirmLabel: 'Replace',
-        secondaryLabel: 'Use existing',
-        secondaryAction: () => adopt(false),
-        action: () => adopt(true),
-      });
+    if (!hasContent) {
+      adoptFile(file);
       return;
     }
-    adopt(true);
+    setConfirmState({
+      title: 'Replace current project?',
+      message:
+        'This will discard the current audio, lyrics and timestamps and load the dropped file instead.',
+      confirmLabel: 'Replace',
+      secondaryLabel: 'Use existing',
+      secondaryAction: () => adoptFileKeepingLyrics(file),
+      action: () => adoptFile(file),
+    });
+  };
+
+  const handleDroppedFile = (file: File) => {
+    if (screen === 'upload') {
+      loadDroppedFile(file);
+      return;
+    }
+    if (isLyricsFile(file)) {
+      void importFile(file);
+      return;
+    }
+    if (screen === 'choose') {
+      setSnackbar(`Only ${LYRICS_FORMATS} files can be imported here`);
+      return;
+    }
+    startNewProjectWithFile(file);
   };
 
   return {
@@ -319,6 +362,7 @@ export function useProjectActions({
     reset,
     newProject,
     loadDroppedFile,
+    handleDroppedFile,
     embeddedLyricsStatus: embeddedStatus,
     importEmbeddedLyrics,
   };

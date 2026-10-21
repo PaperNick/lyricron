@@ -1,4 +1,5 @@
 import type { EmbeddedLyricsStatus } from '../../types';
+import { LYRICS_FORMATS } from '../../lib/media';
 import { ActionCard } from './ActionCard';
 import {
   ActionCards,
@@ -45,7 +46,7 @@ export function ChooseScreen({
           <ActionCard
             icon={<ImportCardIcon color="primary" />}
             title="Import File"
-            description="Load lyrics from an .lrc, .srt or .txt file."
+            description={`Load lyrics from ${LYRICS_FORMATS} files.`}
             onClick={onImport}
           />
           <ActionCard

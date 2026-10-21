@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isMp3, isPlayableMedia } from './media';
+import { isLyricsFile, isMp3, isPlayableMedia } from './media';
 
 function file(name: string, type = ''): File {
   return new File([new Uint8Array(1)], name, { type });
@@ -21,6 +21,27 @@ describe('isPlayableMedia', () => {
     expect(isPlayableMedia(file('notes.txt', 'text/plain'))).toBe(false);
     expect(isPlayableMedia(file('image.png', 'image/png'))).toBe(false);
     expect(isPlayableMedia(file('lyrics.lrc'))).toBe(false);
+  });
+});
+
+describe('isLyricsFile', () => {
+  it('accepts the supported lyric text extensions', () => {
+    expect(isLyricsFile(file('lyrics.lrc'))).toBe(true);
+    expect(isLyricsFile(file('lyrics.txt'))).toBe(true);
+    expect(isLyricsFile(file('lyrics.srt'))).toBe(true);
+    expect(isLyricsFile(file('LYRICS.LRC'))).toBe(true);
+  });
+
+  it('accepts lyric files identified only by MIME type', () => {
+    expect(isLyricsFile(file('lyrics', 'text/plain'))).toBe(true);
+    expect(isLyricsFile(file('lyrics', 'application/x-subrip'))).toBe(true);
+  });
+
+  it('rejects media and other files', () => {
+    expect(isLyricsFile(file('song.mp3', 'audio/mpeg'))).toBe(false);
+    expect(isLyricsFile(file('clip.mp4', 'video/mp4'))).toBe(false);
+    expect(isLyricsFile(file('cover.png', 'image/png'))).toBe(false);
+    expect(isLyricsFile(file('notes.md'))).toBe(false);
   });
 });
 

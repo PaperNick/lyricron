@@ -20,7 +20,9 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import LightModeIcon from '@mui/icons-material/LightMode';
 import DarkModeIcon from '@mui/icons-material/DarkMode';
 import BrightnessAutoIcon from '@mui/icons-material/BrightnessAuto';
+import type { AppScreen } from '../../types';
 import type { ThemeMode } from '../../theme';
+import { LYRICS_ACCEPT } from '../../lib/media';
 import { TooltipTarget } from '../../components/TooltipTarget';
 import {
   Brand,
@@ -52,9 +54,8 @@ function ThemeIcon({ mode }: { mode: ThemeMode }) {
 interface Props {
   isMobile: boolean;
   themeMode: ThemeMode;
-  hasAudio: boolean;
+  screen: AppScreen;
   hasContent: boolean;
-  inEditor: boolean;
   hasTimedLines: boolean;
   canUndo: boolean;
   canRedo: boolean;
@@ -72,9 +73,8 @@ interface Props {
 export function TopBar({
   isMobile,
   themeMode,
-  hasAudio,
+  screen,
   hasContent,
-  inEditor,
   hasTimedLines,
   canUndo,
   canRedo,
@@ -106,7 +106,11 @@ export function TopBar({
         </BrandRow>
         <Tooltip title="Start over with a new MP3">
           <TooltipTarget>
-            <NewButton startIcon={<AddIcon />} disabled={!hasAudio && !hasContent} onClick={onNew}>
+            <NewButton
+              startIcon={<AddIcon />}
+              disabled={screen === 'upload' && !hasContent}
+              onClick={onNew}
+            >
               New
             </NewButton>
           </TooltipTarget>
@@ -153,7 +157,7 @@ export function TopBar({
               </MenuItem>
               <Divider />
               <MenuItem
-                disabled={!inEditor || !hasTimedLines}
+                disabled={screen !== 'editor' || !hasTimedLines}
                 onClick={() => runMenuAction(onExport)}
               >
                 <ListItemIcon>
@@ -162,7 +166,7 @@ export function TopBar({
                 <ListItemText>Export</ListItemText>
               </MenuItem>
               <Divider />
-              <MenuItem disabled={!inEditor} onClick={() => runMenuAction(onReset)}>
+              <MenuItem disabled={screen !== 'editor'} onClick={() => runMenuAction(onReset)}>
                 <ListItemIcon>
                   <DeleteSweepIcon fontSize="small" />
                 </ListItemIcon>
@@ -202,7 +206,7 @@ export function TopBar({
               <TooltipTarget>
                 <Button
                   startIcon={<FileDownloadIcon />}
-                  disabled={!inEditor || !hasTimedLines}
+                  disabled={screen !== 'editor' || !hasTimedLines}
                   onClick={onExport}
                 >
                   Export
@@ -211,7 +215,11 @@ export function TopBar({
             </Tooltip>
             <Tooltip title="Clear everything">
               <TooltipTarget>
-                <Button startIcon={<DeleteSweepIcon />} disabled={!inEditor} onClick={onReset}>
+                <Button
+                  startIcon={<DeleteSweepIcon />}
+                  disabled={screen !== 'editor'}
+                  onClick={onReset}
+                >
                   Clear
                 </Button>
               </TooltipTarget>
@@ -222,7 +230,7 @@ export function TopBar({
         <input
           ref={importInputRef}
           type="file"
-          accept=".lrc,.txt,.srt,text/plain"
+          accept={LYRICS_ACCEPT}
           hidden
           onChange={(event) => {
             onImportFile(event.target.files?.[0]);
