@@ -36,8 +36,8 @@ export interface ProjectActions {
   openImport: () => void;
   selectLrclib: (selection: LrclibSelection) => void;
   exportLyrics: (format: ExportFormat) => void;
-  copyPlain: () => void;
-  copyTimed: () => void;
+  copyPlain: () => Promise<boolean>;
+  copyTimed: () => Promise<boolean>;
   applyPastedLrc: (text: string) => void;
   convertPastedLrc: (text: string) => void;
   reset: () => void;
@@ -202,23 +202,22 @@ export function useProjectActions({
     }
   };
 
-  const copyPlain = async () => {
+  const copyToClipboard = async (text: string, successMessage: string) => {
     try {
-      await navigator.clipboard.writeText(linesToText(store.lines));
-      setSnackbar('Plain lyrics copied to clipboard');
+      await navigator.clipboard.writeText(text);
+      setSnackbar(successMessage);
+      return true;
     } catch {
       setSnackbar('Could not copy to clipboard');
+      return false;
     }
   };
 
-  const copyTimed = async () => {
-    try {
-      await navigator.clipboard.writeText(serializeLrc(store.lines));
-      setSnackbar('Timed lyrics copied to clipboard');
-    } catch {
-      setSnackbar('Could not copy to clipboard');
-    }
-  };
+  const copyPlain = () =>
+    copyToClipboard(linesToText(store.lines), 'Plain lyrics copied to clipboard');
+
+  const copyTimed = () =>
+    copyToClipboard(serializeLrc(store.lines), 'Timed lyrics copied to clipboard');
 
   const applyPastedLrc = (text: string) => {
     const timed = parseLrc(text);

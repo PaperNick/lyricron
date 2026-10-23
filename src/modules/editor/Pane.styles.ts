@@ -1,5 +1,6 @@
 import { IconButton, Paper, Typography, styled } from '@mui/material';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckIcon from '@mui/icons-material/Check';
 import { fontSizes } from '../../theme/typography';
 
 export const LINE_HEIGHT = 36;
@@ -50,3 +51,8 @@ export const HeaderIconButton = styled(IconButton)({
 export const CopyIcon = styled(ContentCopyIcon)({
   fontSize: fontSizes.iconSm,
 });
+
+export const CopiedIcon = styled(CheckIcon)(({ theme }) => ({
+  fontSize: fontSizes.iconSm,
+  color: theme.palette.success.main,
+}));

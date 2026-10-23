@@ -19,7 +19,7 @@ interface Props {
   hoveredIndex: number | null;
   activeIndex: number;
   onChange: (value: string) => void;
-  onCopy: () => void;
+  onCopy: () => Promise<boolean>;
   onPasteLrc: (text: string) => void;
 }
 
