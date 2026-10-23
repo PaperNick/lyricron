@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
 import { Tooltip } from '@mui/material';
 import { TooltipTarget } from '../../components/TooltipTarget';
-import { CopyIcon, Header, HeaderIconButton, Title } from './Pane.styles';
+import { useCopiedFeedback } from '../../hooks/useCopiedFeedback';
+import { CopiedIcon, CopyIcon, Header, HeaderIconButton, Title } from './Pane.styles';
 
 interface Props {
   title: string;
   copyLabel: string;
   copyTooltip: string;
   copyDisabled: boolean;
-  onCopy: () => void;
+  onCopy: () => Promise<boolean>;
   inset?: number;
   children?: ReactNode;
 }
@@ -22,18 +23,28 @@ export function PaneHeader({
   inset,
   children,
 }: Props) {
+  const { copied, markCopied } = useCopiedFeedback();
+
+  const handleCopy = async () => {
+    const succeeded = await onCopy();
+    if (!succeeded) {
+      return;
+    }
+    markCopied();
+  };
+
   return (
     <Header $inset={inset}>
       <Title variant="subtitle1">{title}</Title>
-      <Tooltip title={copyTooltip}>
+      <Tooltip title={copied ? 'Copied' : copyTooltip}>
         <TooltipTarget>
           <HeaderIconButton
             size="small"
-            onClick={onCopy}
+            onClick={handleCopy}
             disabled={copyDisabled}
             aria-label={copyLabel}
           >
-            <CopyIcon />
+            {copied ? <CopiedIcon /> : <CopyIcon />}
           </HeaderIconButton>
         </TooltipTarget>
       </Tooltip>

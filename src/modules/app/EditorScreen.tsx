@@ -37,8 +37,8 @@ interface Props {
   onAlignSelection: () => void;
   onClearSelectionTimes: () => void;
   onHoverLine: (index: number | null) => void;
-  onCopyPlain: () => void;
-  onCopyTimed: () => void;
+  onCopyPlain: () => Promise<boolean>;
+  onCopyTimed: () => Promise<boolean>;
   onPasteLrc: (text: string) => void;
   onAnnotate: () => void;
   onJumpLine: (direction: 1 | -1) => void;

@@ -31,7 +31,7 @@ interface Props {
   onClearSelectionTimes: () => void;
   onSeek: (time: number) => void;
   onHoverLine: (index: number | null) => void;
-  onCopy: () => void;
+  onCopy: () => Promise<boolean>;
 }
 
 export function TimedLyricsPane({
