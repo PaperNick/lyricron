@@ -19,6 +19,7 @@ import { useBeforeUnload } from './hooks/useBeforeUnload';
 import { useProjectPersistence } from './hooks/useProjectPersistence';
 import { useProjectActions } from './hooks/useProjectActions';
 import { useE2eHandle } from './hooks/useE2eHandle';
+import { usePlaybackActiveIndex, usePlaybackReached } from './hooks/usePlaybackClock';
 import { hasLyrics } from './lib/plain';
 import { formatClock } from './lib/time';
 import { loadSavedLines, loadThemeMode, saveThemeMode } from './lib/storage';
@@ -45,13 +46,7 @@ import type { ThemeMode } from './theme';
 const RESTART_THRESHOLD_SECONDS = 1;
 
 function lastTimedIndex(lines: LyricLine[]): number {
-  let index = -1;
-  lines.forEach((line, lineIndex) => {
-    if (line.time !== null) {
-      index = lineIndex;
-    }
-  });
-  return index;
+  return lines.findLastIndex((line) => line.time !== null);
 }
 
 function getScreen(hasAudio: boolean, lyricsReady: boolean): AppScreen {
@@ -109,6 +104,7 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     );
   }, [setSnackbar]);
   const player = useAudioPlayer(audioRef, handleFallback);
+  const { getTime, subscribeTime, seek, hasStarted } = player;
   const store = useAnnotationStore(initialLines);
 
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -162,61 +158,62 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     return max;
   }, [lines, nextIndex]);
 
-  const activeIndex = useMemo(() => {
-    let index = -1;
-    lines.forEach((line, lineIndex) => {
-      if (line.time !== null && line.time <= player.currentTime) {
-        index = lineIndex;
-      }
-    });
-    return index;
-  }, [lines, player.currentTime]);
+  const activeIndex = usePlaybackActiveIndex(lines, getTime, subscribeTime);
 
   const selectionActions = useSelectionActions({
     selection,
     store,
     activeIndex,
-    currentTime: player.currentTime,
-    hasStarted: player.hasStarted,
-    seek: player.seek,
+    getCurrentTime: getTime,
+    hasStarted,
+    seek,
     triggerPulse,
     notify: setSnackbar,
   });
 
-  const canAnnotate = player.hasStarted && nextIndex !== -1 && player.currentTime > previousTime;
+  const canAnnotate = usePlaybackReached(
+    getTime,
+    subscribeTime,
+    previousTime,
+    hasStarted && nextIndex !== -1,
+  );
 
   const annotateHint = useMemo(() => {
     if (nextIndex === -1) {
       return 'All lines are annotated';
     }
-    if (!player.hasStarted) {
+    if (!hasStarted) {
       return 'Press Play to start annotating';
     }
-    if (player.currentTime <= previousTime) {
+    if (!canAnnotate) {
       return `Play past ${formatClock(previousTime)} to annotate the next line`;
     }
     return '';
-  }, [nextIndex, player.hasStarted, player.currentTime, previousTime]);
+  }, [nextIndex, hasStarted, canAnnotate, previousTime]);
 
   const annotate = useCallback(() => {
-    if (nextIndex === -1 || !player.hasStarted || player.currentTime <= previousTime) {
+    if (nextIndex === -1 || !hasStarted) {
       return;
     }
-    store.setTime(nextIndex, player.currentTime);
+    const time = getTime();
+    if (time <= previousTime) {
+      return;
+    }
+    store.setTime(nextIndex, time);
     if (isMobile) {
       setMobileTab('timed');
     }
-  }, [nextIndex, player.hasStarted, player.currentTime, previousTime, store, isMobile]);
+  }, [nextIndex, hasStarted, getTime, previousTime, store, isMobile]);
 
   const setTimeToNow = useCallback(
     (index: number) => {
-      if (!player.hasStarted) {
+      if (!hasStarted) {
         return;
       }
-      store.setTime(index, player.currentTime);
+      store.setTime(index, getTime());
       triggerPulse([index], 'now');
     },
-    [player.hasStarted, player.currentTime, store, triggerPulse],
+    [hasStarted, getTime, store, triggerPulse],
   );
 
   const shiftLine = useCallback(
@@ -232,12 +229,12 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
       store.setTime(index, next);
       triggerPulse([index], delta < 0 ? 'earlier' : 'later');
       // Keep the playhead on the line when a nudge pushes it past it.
-      const current = player.currentTime;
+      const current = getTime();
       if (time <= current && next > current) {
-        player.seek(next);
+        seek(next);
       }
     },
-    [store, player, triggerPulse],
+    [store, getTime, seek, triggerPulse],
   );
 
   const shiftLast = useCallback(
@@ -267,12 +264,12 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
       }
 
       const epsilon = 0.05;
-      const current = player.currentTime;
+      const current = getTime();
 
       if (direction > 0) {
         const next = times.find((time) => time > current + epsilon);
         if (next !== undefined) {
-          player.seek(next);
+          seek(next);
         }
         return;
       }
@@ -288,26 +285,26 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
       }
 
       if (currentLineIndex < 0) {
-        player.seek(0);
+        seek(0);
         return;
       }
 
       // Just after a line started -> go to the previous line; otherwise restart it.
       const nearLineStart = current - times[currentLineIndex] < RESTART_THRESHOLD_SECONDS;
       const targetIndex = nearLineStart ? currentLineIndex - 1 : currentLineIndex;
-      player.seek(targetIndex >= 0 ? times[targetIndex] : 0);
+      seek(targetIndex >= 0 ? times[targetIndex] : 0);
     },
-    [store.lines, player],
+    [store.lines, getTime, seek],
   );
 
   const seekToLine = useCallback(
     (index: number) => {
       const time = store.lines[index]?.time;
       if (time !== null && time !== undefined) {
-        player.seek(time);
+        seek(time);
       }
     },
-    [store.lines, player],
+    [store.lines, seek],
   );
 
   useKeyboardShortcuts({
@@ -318,8 +315,8 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     shiftLast,
     deleteLast: deleteLastTime,
     jumpTimedLine,
-    seek: player.seek,
-    currentTime: player.currentTime,
+    seek,
+    getCurrentTime: getTime,
     showHelp: () => setShortcutsOpen(true),
     activeIndex,
     shiftLine,

@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import type { LinePulse, LyricLine, MobileTab } from '../../types';
 import type { AnnotationStore } from '../editor/useAnnotationStore';
 import type { LineSelection } from '../editor/useLineSelection';
@@ -88,7 +89,6 @@ export function EditorScreen({
     <TimedLyricsPane
       lines={lines}
       timedLines={timedLines}
-      currentTime={player.currentTime}
       nextIndex={nextIndex}
       activeIndex={activeIndex}
       pulse={pulse}
@@ -103,12 +103,15 @@ export function EditorScreen({
       onAlignSelection={onAlignSelection}
       onClearSelectionTimes={onClearSelectionTimes}
       onSeek={player.seek}
+      getTime={player.getTime}
+      subscribeTime={player.subscribeTime}
       onHoverLine={onHoverLine}
       onCopy={onCopyTimed}
     />
   );
 
   const nextLineText = nextIndex === -1 ? null : lines[nextIndex].text.trim() || 'Blank line';
+  const markers = useMemo(() => timedLines.map((line) => line.time as number), [timedLines]);
 
   return (
     <ContentInner>
@@ -137,9 +140,10 @@ export function EditorScreen({
         annotateHint={annotateHint}
         isDecoding={isDecoding}
         nextLineText={nextLineText}
-        currentTime={player.currentTime}
+        getTime={player.getTime}
+        subscribeTime={player.subscribeTime}
         duration={player.duration}
-        markers={timedLines.map((line) => line.time as number)}
+        markers={markers}
         playbackRate={player.playbackRate}
         onToggle={player.toggle}
         onAnnotate={onAnnotate}

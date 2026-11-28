@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
+import { usePlaybackClockStore } from '../../hooks/usePlaybackClock';
+import type { PlaybackClock } from '../../hooks/usePlaybackClock';
 import { useLatest } from '../../hooks/useLatest';
 
-export interface AudioPlayer {
+export interface AudioPlayer extends PlaybackClock {
   fileName: string | null;
   isPlaying: boolean;
   hasStarted: boolean;
-  currentTime: number;
   duration: number;
   playbackRate: number;
   isDecoding: boolean;
@@ -107,9 +108,12 @@ export function useAudioPlayer(
   const [fileName, setFileName] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playbackRate, setPlaybackRateState] = useState(1);
+
+  // Keep the clock out of React state: it changes every frame, so publishing it
+  // would re-render the whole app at ~60 Hz. Subscribers read it on demand.
+  const { notifyTime, subscribeTime } = usePlaybackClockStore();
 
   const {
     isDecoding,
@@ -160,6 +164,17 @@ export function useAudioPlayer(
     return pausedOffsetRef.current;
   }, []);
 
+  const getTime = useCallback((): number => {
+    if (modeRef.current === 'buffer') {
+      return getPosition();
+    }
+    const audio = audioRef.current;
+    if (audio && audio.src) {
+      return audio.currentTime;
+    }
+    return pausedOffsetRef.current;
+  }, [audioRef, getPosition]);
+
   const loadIntoElement = useCallback(
     (file: File, token: number) => {
       if (token !== loadTokenRef.current) {
@@ -206,7 +221,7 @@ export function useAudioPlayer(
     };
     const handlePause = () => setIsPlaying(false);
     const handleEnded = () => setIsPlaying(false);
-    const handleSeeked = () => setCurrentTime(audio.currentTime);
+    const handleSeeked = () => notifyTime();
 
     audio.addEventListener('loadedmetadata', handleLoaded);
     audio.addEventListener('durationchange', handleLoaded);
@@ -224,33 +239,21 @@ export function useAudioPlayer(
       audio.removeEventListener('ended', handleEnded);
       audio.removeEventListener('seeked', handleSeeked);
     };
-  }, [audioRef]);
+  }, [audioRef, notifyTime]);
 
-  // Smooth time updates while playing (native `timeupdate` is only ~4 Hz, and
-  // Web Audio emits no `timeupdate` at all).
+  // Wake clock subscribers once per frame; they decide whether to re-render.
   useEffect(() => {
     if (!isPlaying) {
       return;
     }
     let raf = 0;
     const tick = () => {
-      if (modeRef.current === 'buffer') {
-        const context = contextRef.current;
-        const source = sourceRef.current;
-        if (context && source) {
-          setCurrentTime(
-            startOffsetRef.current +
-              (context.currentTime - startContextTimeRef.current) * rateRef.current,
-          );
-        }
-      } else if (audioRef.current) {
-        setCurrentTime(audioRef.current.currentTime);
-      }
+      notifyTime();
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isPlaying, audioRef]);
+  }, [isPlaying, notifyTime]);
 
   const loadFile = useCallback(
     async (file: File) => {
@@ -267,12 +270,12 @@ export function useAudioPlayer(
       }
 
       setFileName(file.name);
-      setCurrentTime(0);
       setDuration(0);
       setHasStarted(false);
       setIsPlaying(false);
       resetDecoding();
       pausedOffsetRef.current = 0;
+      notifyTime();
 
       if (isVideoFile(file)) {
         loadIntoElement(file, token);
@@ -312,6 +315,7 @@ export function useAudioPlayer(
       beginDecoding,
       endDecoding,
       onFallbackRef,
+      notifyTime,
     ],
   );
 
@@ -340,14 +344,15 @@ export function useAudioPlayer(
         return; // Stopped manually (pause/seek/reset).
       }
       sourceRef.current = null;
-      pausedOffsetRef.current = 0;
-      setCurrentTime(buffer.duration);
+      pausedOffsetRef.current = buffer.duration;
+      notifyTime();
       setIsPlaying(false);
     };
     source.start(0, offset);
     setIsPlaying(true);
     setHasStarted(true);
-  }, [getContext, stopSource]);
+    notifyTime();
+  }, [getContext, stopSource, notifyTime]);
 
   const pauseBuffer = useCallback(() => {
     const context = contextRef.current;
@@ -359,7 +364,8 @@ export function useAudioPlayer(
     }
     stopSource();
     setIsPlaying(false);
-  }, [stopSource]);
+    notifyTime();
+  }, [stopSource, notifyTime]);
 
   const reset = useCallback(() => {
     loadTokenRef.current += 1;
@@ -374,13 +380,13 @@ export function useAudioPlayer(
     }
     modeRef.current = 'element';
     setFileName(null);
-    setCurrentTime(0);
     setDuration(0);
     setHasStarted(false);
     setIsPlaying(false);
     resetDecoding();
     pausedOffsetRef.current = 0;
-  }, [audioRef, pauseBuffer, releaseObjectUrl, resetDecoding]);
+    notifyTime();
+  }, [audioRef, pauseBuffer, releaseObjectUrl, resetDecoding, notifyTime]);
 
   const toggle = useCallback(() => {
     if (modeRef.current === 'buffer') {
@@ -423,7 +429,7 @@ export function useAudioPlayer(
           void playBuffer();
         } else {
           pausedOffsetRef.current = clamped;
-          setCurrentTime(clamped);
+          notifyTime();
         }
         return;
       }
@@ -433,9 +439,9 @@ export function useAudioPlayer(
       }
       const max = Number.isFinite(audio.duration) ? audio.duration : Math.max(time, 0);
       audio.currentTime = Math.min(Math.max(time, 0), max);
-      setCurrentTime(audio.currentTime);
+      notifyTime();
     },
-    [audioRef, playBuffer],
+    [audioRef, playBuffer, notifyTime],
   );
 
   const shift = useCallback(
@@ -480,21 +486,42 @@ export function useAudioPlayer(
     [audioRef, playBuffer],
   );
 
-  return {
-    fileName,
-    isPlaying,
-    hasStarted,
-    currentTime,
-    duration,
-    playbackRate,
-    isDecoding,
-    decodingVisible,
-    loadFile,
-    reset,
-    toggle,
-    pause,
-    seek,
-    shift,
-    setPlaybackRate,
-  };
+  return useMemo(
+    () => ({
+      fileName,
+      isPlaying,
+      hasStarted,
+      duration,
+      playbackRate,
+      isDecoding,
+      decodingVisible,
+      getTime,
+      subscribeTime,
+      loadFile,
+      reset,
+      toggle,
+      pause,
+      seek,
+      shift,
+      setPlaybackRate,
+    }),
+    [
+      fileName,
+      isPlaying,
+      hasStarted,
+      duration,
+      playbackRate,
+      isDecoding,
+      decodingVisible,
+      getTime,
+      subscribeTime,
+      loadFile,
+      reset,
+      toggle,
+      pause,
+      seek,
+      shift,
+      setPlaybackRate,
+    ],
+  );
 }

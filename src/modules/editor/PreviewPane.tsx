@@ -1,27 +1,18 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Typography } from '@mui/material';
 import type { LyricLine } from '../../types';
+import { usePlaybackActiveIndex } from '../../hooks/usePlaybackClock';
+import type { PlaybackClock } from '../../hooks/usePlaybackClock';
 import { Empty, Line, Pane } from './PreviewPane.styles';
 
-interface Props {
+interface Props extends PlaybackClock {
   lines: LyricLine[];
-  currentTime: number;
   onSeek: (time: number) => void;
 }
 
-export function PreviewPane({ lines, currentTime, onSeek }: Props) {
+export function PreviewPane({ lines, getTime, subscribeTime, onSeek }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-
-  const activeIndex = useMemo(() => {
-    let index = -1;
-    for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
-      const time = lines[lineIndex].time;
-      if (time !== null && time <= currentTime) {
-        index = lineIndex;
-      }
-    }
-    return index;
-  }, [lines, currentTime]);
+  const activeIndex = usePlaybackActiveIndex(lines, getTime, subscribeTime);
 
   useEffect(() => {
     const container = containerRef.current;

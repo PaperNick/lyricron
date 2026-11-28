@@ -7,7 +7,7 @@ interface SelectionActionsOptions {
   selection: LineSelection;
   store: AnnotationStore;
   activeIndex: number;
-  currentTime: number;
+  getCurrentTime: () => number;
   hasStarted: boolean;
   seek: (time: number) => void;
   triggerPulse: (indices: number[], direction: LinePulseDirection) => void;
@@ -29,7 +29,7 @@ export function useSelectionActions({
   selection,
   store,
   activeIndex,
-  currentTime,
+  getCurrentTime,
   hasStarted,
   seek,
   triggerPulse,
@@ -52,12 +52,13 @@ export function useSelectionActions({
       if (activeTime === null) {
         return;
       }
+      const currentTime = getCurrentTime();
       const next = Math.max(0, activeTime + delta);
       if (activeTime <= currentTime && next > currentTime) {
         seek(next);
       }
     },
-    [selection, store, activeIndex, currentTime, seek, triggerPulse],
+    [selection, store, activeIndex, getCurrentTime, seek, triggerPulse],
   );
 
   /** Moves the whole selection so its first timed line starts at the playhead. */
@@ -71,13 +72,13 @@ export function useSelectionActions({
     }
     const firstTime = store.lines[timed[0]].time as number;
     // Clamp so the first line never moves before zero.
-    const delta = Math.max(currentTime - firstTime, -firstTime);
+    const delta = Math.max(getCurrentTime() - firstTime, -firstTime);
     if (delta === 0) {
       return;
     }
     store.shiftLines(timed, delta);
     triggerPulse(timed, 'now');
-  }, [hasStarted, selection, store, currentTime, triggerPulse]);
+  }, [hasStarted, selection, store, getCurrentTime, triggerPulse]);
 
   const clearTimes = useCallback(() => {
     const timed = selection.timedIndices;
