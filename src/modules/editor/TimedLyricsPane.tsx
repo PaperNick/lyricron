@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ToggleButton } from '@mui/material';
 import type { LinePulse, LyricLine } from '../../types';
 import type { LineSelection } from './useLineSelection';
+import type { PlaybackClock } from '../../hooks/usePlaybackClock';
 import { RawLyricsList } from './RawLyricsList';
 import { PreviewPane } from './PreviewPane';
 import { PaneRoot } from './Pane.styles';
@@ -12,10 +13,9 @@ import { Spacer, ToggleGroup } from './TimedLyricsPane.styles';
 
 type TabValue = 'edit' | 'preview';
 
-interface Props {
+interface Props extends PlaybackClock {
   lines: LyricLine[];
   timedLines: LyricLine[];
-  currentTime: number;
   nextIndex: number;
   activeIndex: number;
   pulse: LinePulse | null;
@@ -37,7 +37,6 @@ interface Props {
 export function TimedLyricsPane({
   lines,
   timedLines,
-  currentTime,
   nextIndex,
   activeIndex,
   pulse,
@@ -52,6 +51,8 @@ export function TimedLyricsPane({
   onAlignSelection,
   onClearSelectionTimes,
   onSeek,
+  getTime,
+  subscribeTime,
   onHoverLine,
   onCopy,
 }: Props) {
@@ -119,7 +120,12 @@ export function TimedLyricsPane({
           onHoverLine={onHoverLine}
         />
       ) : (
-        <PreviewPane lines={timedLines} currentTime={currentTime} onSeek={onSeek} />
+        <PreviewPane
+          lines={timedLines}
+          getTime={getTime}
+          subscribeTime={subscribeTime}
+          onSeek={onSeek}
+        />
       )}
     </PaneRoot>
   );

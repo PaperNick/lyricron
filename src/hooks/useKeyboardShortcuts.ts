@@ -15,7 +15,7 @@ export interface ShortcutHandlers {
   deleteLast: () => void;
   jumpTimedLine: (direction: 1 | -1) => void;
   seek: (time: number) => void;
-  currentTime: number;
+  getCurrentTime: () => number;
   showHelp: () => void;
   /** Index of the highlighted line, or -1 when none is active. */
   activeIndex: number;
@@ -151,7 +151,7 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
           activeHandlers.jumpTimedLine(-1);
         } else {
           const step = event.shiftKey ? FINE_SEEK_STEP : SEEK_STEP;
-          activeHandlers.seek(activeHandlers.currentTime - step);
+          activeHandlers.seek(activeHandlers.getCurrentTime() - step);
         }
         return;
       }
@@ -161,7 +161,7 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers) {
           activeHandlers.jumpTimedLine(1);
         } else {
           const step = event.shiftKey ? FINE_SEEK_STEP : SEEK_STEP;
-          activeHandlers.seek(activeHandlers.currentTime + step);
+          activeHandlers.seek(activeHandlers.getCurrentTime() + step);
         }
         return;
       }

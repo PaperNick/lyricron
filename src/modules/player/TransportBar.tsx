@@ -9,6 +9,7 @@ import RemoveIcon from '@mui/icons-material/Remove';
 import AddIcon from '@mui/icons-material/Add';
 import { ProgressBar } from './ProgressBar';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import type { PlaybackClock } from '../../hooks/usePlaybackClock';
 import { SHORTCUTS, shortcutLabel } from '../../config/shortcuts';
 import { TooltipTarget } from '../../components/TooltipTarget';
 import {
@@ -51,13 +52,12 @@ function changeRate(rate: number, delta: number): number {
   return Math.min(Math.max(next, MIN_RATE), MAX_RATE);
 }
 
-interface Props {
+interface Props extends PlaybackClock {
   isPlaying: boolean;
   disabled: boolean;
   canAnnotate: boolean;
   annotateHint: string;
   nextLineText: string | null;
-  currentTime: number;
   duration: number;
   isDecoding: boolean;
   markers: number[];
@@ -77,7 +77,8 @@ export function TransportBar({
   canAnnotate,
   annotateHint,
   nextLineText,
-  currentTime,
+  getTime,
+  subscribeTime,
   duration,
   isDecoding,
   markers,
@@ -174,7 +175,8 @@ export function TransportBar({
         {nextBanner}
         <MobileBody>
           <ProgressBar
-            currentTime={currentTime}
+            getTime={getTime}
+            subscribeTime={subscribeTime}
             duration={duration}
             isDecoding={isDecoding}
             disabled={disabled}
@@ -292,7 +294,8 @@ export function TransportBar({
 
         <ProgressWrapper>
           <ProgressBar
-            currentTime={currentTime}
+            getTime={getTime}
+            subscribeTime={subscribeTime}
             duration={duration}
             isDecoding={isDecoding}
             disabled={disabled}

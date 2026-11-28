@@ -19,9 +19,9 @@ export function useE2eHandle(player: AudioPlayer) {
     }
     const target = window as unknown as { __lyricron?: E2eHandle };
     target.__lyricron = {
-      seek: (time) => player.seek(time),
-      pause: () => player.pause(),
-      getTime: () => player.currentTime,
+      seek: player.seek,
+      pause: player.pause,
+      getTime: player.getTime,
       isPlaying: () => player.isPlaying,
     };
     return () => {
