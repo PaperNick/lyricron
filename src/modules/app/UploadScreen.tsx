@@ -11,16 +11,26 @@ import {
   HeroDescription,
   PrivacyIcon,
   PrivacyNote,
+  SavedProjectNotice,
   Tagline,
   UploadScreen as UploadScreenRoot,
 } from '../../App.styles';
 
 interface Props {
   fileName: string | null;
+  savedAudioName: string | null;
+  hasSavedContent: boolean;
   onFile: (file: File) => void;
 }
 
-export function UploadScreen({ fileName, onFile }: Props) {
+function savedProjectMessage(audioName: string | null): string {
+  if (audioName === null) {
+    return 'Drop or choose the audio file again to reopen your saved lyrics and timestamps.';
+  }
+  return `Drop or choose "${audioName}" again to reopen your saved lyrics and timestamps.`;
+}
+
+export function UploadScreen({ fileName, savedAudioName, hasSavedContent, onFile }: Props) {
   return (
     <UploadScreenRoot>
       <Hero>
@@ -38,6 +48,16 @@ export function UploadScreen({ fileName, onFile }: Props) {
         <HowItWorks />
       </CenterRow>
       <DropzoneArea>
+        {hasSavedContent && (
+          <SavedProjectNotice>
+            <Typography variant="subtitle2" gutterBottom>
+              Saved project found
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {savedProjectMessage(savedAudioName)}
+            </Typography>
+          </SavedProjectNotice>
+        )}
         <Dropzone fileName={fileName} onFile={onFile} />
         <PrivacyNote>
           <PrivacyIcon />

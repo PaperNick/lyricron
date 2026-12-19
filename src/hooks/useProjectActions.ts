@@ -16,6 +16,14 @@ import { lrcToPlainText, parseLrc, serializeLrc } from '../lib/lrc';
 import { parseSrt, serializeSrt } from '../lib/srt';
 import { isLyricsFile, isMp3, isPlayableMedia, LYRICS_FORMATS } from '../lib/media';
 import { embeddedLyricsToLines, extractEmbeddedLyrics } from '../lib/embeddedLyrics';
+import { clearStoredAudio, saveStoredAudio } from '../lib/audioStorage';
+import type { SaveStoredAudioResult } from '../lib/audioStorage';
+
+const AUDIO_STORAGE_WARNINGS: Record<Exclude<SaveStoredAudioResult, 'stored'>, string> = {
+  'too-large': 'This file is too large to auto-save; your lyrics are still saved',
+  'insufficient-space':
+    'Not enough browser storage to auto-save this file; your lyrics are still saved',
+};
 
 interface ProjectActionsOptions {
   store: AnnotationStore;
@@ -42,6 +50,7 @@ export interface ProjectActions {
   convertPastedLrc: (text: string) => void;
   reset: () => void;
   newProject: () => void;
+  restoreAudio: (file: File) => void;
   loadDroppedFile: (file: File) => void;
   handleDroppedFile: (file: File) => void;
   embeddedLyricsStatus: EmbeddedLyricsStatus;
@@ -256,11 +265,28 @@ export function useProjectActions({
     setMobileTab('lyrics');
   };
 
+  const rememberAudio = (file: File) => {
+    const token = loadTokenRef.current;
+    void (async () => {
+      try {
+        const result = await saveStoredAudio(file);
+        if (result === 'stored' || token !== loadTokenRef.current) {
+          return;
+        }
+        setSnackbar(AUDIO_STORAGE_WARNINGS[result]);
+      } catch {
+        // Storage can be unavailable or full; the lyrics are still persisted.
+      }
+    })();
+  };
+
   const clearProject = () => {
+    loadTokenRef.current += 1;
     player.reset();
     resetLyricsState();
     setEmbeddedLines(null);
     setEmbeddedStatus('checking');
+    void clearStoredAudio();
   };
 
   const confirmNewProject = (message: string, action: () => void) =>
@@ -289,16 +315,26 @@ export function useProjectActions({
     void detectEmbeddedLyrics(file, token);
   };
 
-  const adoptFile = (file: File) => {
+  const loadAudioFile = (
+    file: File,
+    { keepLyrics = false, storeAudio = true }: { keepLyrics?: boolean; storeAudio?: boolean } = {},
+  ) => {
     beginEmbeddedLyricsScan(file);
-    resetLyricsState();
+    if (!keepLyrics) {
+      resetLyricsState();
+    }
+    if (storeAudio) {
+      rememberAudio(file);
+    }
     player.loadFile(file);
   };
 
-  const adoptFileKeepingLyrics = (file: File) => {
-    beginEmbeddedLyricsScan(file);
-    player.loadFile(file);
-  };
+  const adoptFile = (file: File) => loadAudioFile(file);
+
+  const adoptFileKeepingLyrics = (file: File) => loadAudioFile(file, { keepLyrics: true });
+
+  // The restored file is already stored in IndexedDB, so avoid writing it again.
+  const restoreAudio = (file: File) => loadAudioFile(file, { keepLyrics: true, storeAudio: false });
 
   const startNewProjectWithFile = (file: File) => {
     if (!isPlayableMedia(file)) {
@@ -320,6 +356,12 @@ export function useProjectActions({
     }
     if (!hasContent) {
       adoptFile(file);
+      return;
+    }
+    // On the landing screen existing content can only come from a saved
+    // project whose audio could not be restored. Dropping audio resumes it.
+    if (screen === 'upload') {
+      adoptFileKeepingLyrics(file);
       return;
     }
     setConfirmState({
@@ -360,6 +402,7 @@ export function useProjectActions({
     convertPastedLrc,
     reset,
     newProject,
+    restoreAudio,
     loadDroppedFile,
     handleDroppedFile,
     embeddedLyricsStatus: embeddedStatus,

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CssBaseline, Snackbar, ThemeProvider, useMediaQuery } from '@mui/material';
+import {
+  CircularProgress,
+  CssBaseline,
+  Snackbar,
+  ThemeProvider,
+  Typography,
+  useMediaQuery,
+} from '@mui/material';
 import type {
   AppScreen,
   LinePulse,
@@ -19,10 +26,11 @@ import { useBeforeUnload } from './hooks/useBeforeUnload';
 import { useProjectPersistence } from './hooks/useProjectPersistence';
 import { useProjectActions } from './hooks/useProjectActions';
 import { useE2eHandle } from './hooks/useE2eHandle';
+import { useRestoreProjectAudio } from './hooks/useRestoreProjectAudio';
 import { usePlaybackActiveIndex, usePlaybackReached } from './hooks/usePlaybackClock';
 import { hasLyrics } from './lib/plain';
 import { formatClock } from './lib/time';
-import { loadSavedLines, loadThemeMode, saveThemeMode } from './lib/storage';
+import { loadThemeMode, loadSavedProject, saveThemeMode } from './lib/storage';
 import { LrclibSearchDialog } from './modules/import/LrclibSearchDialog';
 import { ConfirmDialog } from './modules/app/ConfirmDialog';
 import { LrcPasteDialog } from './modules/import/LrcPasteDialog';
@@ -35,6 +43,7 @@ import { EditorScreen } from './modules/app/EditorScreen';
 import {
   Content,
   DropOverlay,
+  LoadingScreen,
   OverlayContent,
   OverlayIcon,
   OverlayTitle,
@@ -95,7 +104,8 @@ interface AppShellProps {
 
 function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
   const isMobile = useIsMobile();
-  const [initialLines] = useState(loadSavedLines);
+  const [initialProject] = useState(loadSavedProject);
+  const { lines: initialLines, audioName: initialAudioName } = initialProject;
   const audioRef = useRef<HTMLAudioElement>(null);
   const [snackbar, setSnackbar] = useState<string | null>(null);
   const handleFallback = useCallback(() => {
@@ -329,8 +339,6 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     clearSelectionTimes: selectionActions.clearTimes,
   });
 
-  useProjectPersistence(lines, player.fileName);
-
   useE2eHandle(player);
 
   const screen = getScreen(player.fileName !== null, lyricsReady);
@@ -346,6 +354,7 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     convertPastedLrc,
     reset,
     newProject,
+    restoreAudio,
     loadDroppedFile,
     handleDroppedFile,
     embeddedLyricsStatus,
@@ -364,14 +373,44 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     setHoveredIndex,
   });
 
-  const dragActive = useFileDrop(handleDroppedFile);
+  const isRestoringAudio = useRestoreProjectAudio(initialAudioName, restoreAudio);
+
+  // Keep the saved audio name while its file is missing so the upload notice
+  // still names it; clear it once the project no longer has content.
+  const savedAudioName = player.fileName ?? (hasContent ? initialAudioName : null);
+  useProjectPersistence(lines, savedAudioName, !isRestoringAudio);
+
+  const dragActive = useFileDrop((file) => {
+    if (isRestoringAudio) {
+      return;
+    }
+    handleDroppedFile(file);
+  });
   const dropTitle = DROP_TITLES[screen];
 
   useBeforeUnload(screen === 'editor');
 
   const renderScreen = () => {
+    if (isRestoringAudio) {
+      return (
+        <LoadingScreen>
+          <CircularProgress size={28} />
+          <Typography variant="body2" color="text.secondary">
+            Restoring project…
+          </Typography>
+        </LoadingScreen>
+      );
+    }
+
     if (screen === 'upload') {
-      return <UploadScreen fileName={player.fileName} onFile={loadDroppedFile} />;
+      return (
+        <UploadScreen
+          fileName={player.fileName}
+          savedAudioName={initialAudioName}
+          hasSavedContent={hasContent}
+          onFile={loadDroppedFile}
+        />
+      );
     }
 
     if (screen === 'choose') {
@@ -426,6 +465,7 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         isMobile={isMobile}
         themeMode={themeMode}
         screen={screen}
+        busy={isRestoringAudio}
         hasContent={hasContent}
         hasTimedLines={timedLines.length > 0}
         canUndo={store.canUndo}

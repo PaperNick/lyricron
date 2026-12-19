@@ -55,6 +55,7 @@ interface Props {
   isMobile: boolean;
   themeMode: ThemeMode;
   screen: AppScreen;
+  busy: boolean;
   hasContent: boolean;
   hasTimedLines: boolean;
   canUndo: boolean;
@@ -74,6 +75,7 @@ export function TopBar({
   isMobile,
   themeMode,
   screen,
+  busy,
   hasContent,
   hasTimedLines,
   canUndo,
@@ -108,7 +110,7 @@ export function TopBar({
           <TooltipTarget>
             <NewButton
               startIcon={<AddIcon />}
-              disabled={screen === 'upload' && !hasContent}
+              disabled={busy || (screen === 'upload' && !hasContent)}
               onClick={onNew}
             >
               New
@@ -130,13 +132,13 @@ export function TopBar({
               open={Boolean(menuAnchor)}
               onClose={() => setMenuAnchor(null)}
             >
-              <MenuItem disabled={!canUndo} onClick={() => runMenuAction(onUndo)}>
+              <MenuItem disabled={busy || !canUndo} onClick={() => runMenuAction(onUndo)}>
                 <ListItemIcon>
                   <UndoIcon fontSize="small" />
                 </ListItemIcon>
                 <ListItemText>Undo</ListItemText>
               </MenuItem>
-              <MenuItem disabled={!canRedo} onClick={() => runMenuAction(onRedo)}>
+              <MenuItem disabled={busy || !canRedo} onClick={() => runMenuAction(onRedo)}>
                 <ListItemIcon>
                   <RedoIcon fontSize="small" />
                 </ListItemIcon>
@@ -157,7 +159,7 @@ export function TopBar({
               </MenuItem>
               <Divider />
               <MenuItem
-                disabled={screen !== 'editor' || !hasTimedLines}
+                disabled={busy || screen !== 'editor' || !hasTimedLines}
                 onClick={() => runMenuAction(onExport)}
               >
                 <ListItemIcon>
@@ -166,7 +168,10 @@ export function TopBar({
                 <ListItemText>Export</ListItemText>
               </MenuItem>
               <Divider />
-              <MenuItem disabled={screen !== 'editor'} onClick={() => runMenuAction(onReset)}>
+              <MenuItem
+                disabled={busy || screen !== 'editor'}
+                onClick={() => runMenuAction(onReset)}
+              >
                 <ListItemIcon>
                   <DeleteSweepIcon fontSize="small" />
                 </ListItemIcon>
@@ -178,14 +183,14 @@ export function TopBar({
           <>
             <Tooltip title="Undo (Ctrl+Z)">
               <TooltipTarget>
-                <IconButton onClick={onUndo} disabled={!canUndo} aria-label="Undo">
+                <IconButton onClick={onUndo} disabled={busy || !canUndo} aria-label="Undo">
                   <UndoIcon />
                 </IconButton>
               </TooltipTarget>
             </Tooltip>
             <Tooltip title="Redo (Ctrl+Shift+Z)">
               <TooltipTarget>
-                <IconButton onClick={onRedo} disabled={!canRedo} aria-label="Redo">
+                <IconButton onClick={onRedo} disabled={busy || !canRedo} aria-label="Redo">
                   <RedoIcon />
                 </IconButton>
               </TooltipTarget>
@@ -206,7 +211,7 @@ export function TopBar({
               <TooltipTarget>
                 <Button
                   startIcon={<FileDownloadIcon />}
-                  disabled={screen !== 'editor' || !hasTimedLines}
+                  disabled={busy || screen !== 'editor' || !hasTimedLines}
                   onClick={onExport}
                 >
                   Export
@@ -217,7 +222,7 @@ export function TopBar({
               <TooltipTarget>
                 <Button
                   startIcon={<DeleteSweepIcon />}
-                  disabled={screen !== 'editor'}
+                  disabled={busy || screen !== 'editor'}
                   onClick={onReset}
                 >
                   Clear

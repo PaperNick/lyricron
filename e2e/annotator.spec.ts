@@ -270,6 +270,54 @@ test.describe('lyricron', () => {
     await expect(stamps.nth(2)).toHaveText('00:25.00');
   });
 
+  test('reopens the saved editor and audio after a refresh', async ({ page }) => {
+    await loadAudio(page);
+    await pasteLyrics(page, ['Line one', 'Line two']);
+    await play(page);
+    await pausePlayback(page);
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const raw = localStorage.getItem('lyricron-v1');
+          if (!raw) {
+            return null;
+          }
+          const project = JSON.parse(raw) as { lines: { text: string }[] };
+          return project.lines.map((line) => line.text);
+        }),
+      )
+      .toEqual(['Line one', 'Line two']);
+
+    page.once('dialog', (dialog) => void dialog.accept());
+    await page.reload();
+
+    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(page.getByTestId('raw-list').getByText('Line one')).toBeVisible();
+    await expect(page.getByTestId('raw-list').getByText('Line two')).toBeVisible();
+    await expect(page.getByText('0:30')).toBeVisible();
+  });
+
+  test('offers to resume saved lyrics when the audio is missing', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'lyricron-v1',
+        JSON.stringify({
+          audioName: 'sample.wav',
+          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
+        }),
+      );
+    });
+    await page.goto('/');
+
+    await expect(page.getByText('Saved project found')).toBeVisible();
+    await expect(page.getByText(/sample\.wav/)).toBeVisible();
+
+    await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
+    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(page.getByTestId('raw-list').getByText('Saved line')).toBeVisible();
+    await expect(page.getByRole('button', { name: '00:05.00' })).toBeVisible();
+  });
+
   test('starts a new project and returns to the upload screen', async ({ page }) => {
     await loadAudio(page);
     await pasteLyrics(page, ['Line one']);

@@ -86,6 +86,26 @@ export const Content = styled('div')({
   overflow: 'hidden',
 });
 
+export const LoadingScreen = styled('div')(({ theme }) => ({
+  flex: 1,
+  minHeight: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: theme.spacing(1.5),
+  color: theme.palette.text.secondary,
+}));
+
+export const SavedProjectNotice = styled('div')(({ theme }) => ({
+  maxWidth: 520,
+  padding: theme.spacing(1.5, 2),
+  borderRadius: theme.shape.borderRadius,
+  border: `1px solid ${theme.palette.divider}`,
+  backgroundColor: theme.palette.background.paper,
+  textAlign: 'center',
+}));
+
 export const ContentInner = styled('div')(({ theme }) => ({
   flex: 1,
   minHeight: 0,
