@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import type { LrclibResult } from '../src/lib/lrclib';
+import { formatLrcTime } from '../src/lib/time';
 
 const SAMPLE_RATE = 8000;
 
@@ -108,6 +109,19 @@ async function seekTo(page: Page, time: number) {
       .__lyricron;
     handle?.seek(value);
   }, time);
+}
+
+/** Whether a row is fully inside its nearest scroll viewport. */
+async function isRowFullyVisible(row: Locator): Promise<boolean> {
+  return row.evaluate((element) => {
+    const viewport = element.closest('[data-testid]');
+    if (!viewport) {
+      return false;
+    }
+    const rowRect = element.getBoundingClientRect();
+    const viewportRect = viewport.getBoundingClientRect();
+    return rowRect.top >= viewportRect.top && rowRect.bottom <= viewportRect.bottom;
+  });
 }
 
 /** Types a timestamp into a row's inline editor and commits it. */
@@ -792,6 +806,29 @@ test.describe('lyricron', () => {
     await preview.getByText('Line one').click();
     await page.waitForTimeout(200);
     expect(await currentTime(page)).toBeLessThan(5);
+  });
+
+  test('follows the active line in both lyric panes', async ({ page }) => {
+    await loadAudio(page);
+    const lrc = Array.from(
+      { length: 40 },
+      (_, index) => `[${formatLrcTime(1 + index * 0.5)}]Line ${index + 1}`,
+    ).join('\n');
+    await pasteIntoPlainField(page, lrc);
+    await page.getByRole('button', { name: 'Use timed' }).click();
+
+    const rawList = page.getByTestId('raw-list');
+    const plainScroll = page.getByTestId('plain-scroll');
+    await rawList.locator('[data-index="2"]').hover();
+
+    await seekTo(page, 11.2);
+    const activeRow = rawList.locator('[data-index="20"]');
+    const plainRow = plainScroll.locator('[data-line="20"]');
+
+    await expect.poll(() => isRowFullyVisible(activeRow)).toBe(true);
+    await expect.poll(() => isRowFullyVisible(plainRow)).toBe(true);
+    expect(await rawList.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+    expect(await plainScroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   });
 
   test('copies the generated LRC to the clipboard', async ({ page }) => {

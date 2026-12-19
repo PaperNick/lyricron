@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LyricLine } from '../../types';
 import { linesToText } from '../../lib/plain';
 import { isLrcText } from '../../lib/lrc';
 import { PaneRoot, PaneScrollArea } from './Pane.styles';
 import { PaneHeader } from './PaneHeader';
+import { useFollowedLine } from './useFollowedLine';
 import {
   AccentBar,
   Editor,
@@ -18,6 +19,7 @@ interface Props {
   lines: LyricLine[];
   hoveredIndex: number | null;
   activeIndex: number;
+  nextIndex: number;
   onChange: (value: string) => void;
   onCopy: () => Promise<boolean>;
   onPasteLrc: (text: string) => void;
@@ -27,6 +29,7 @@ export function PlainLyricsPane({
   lines,
   hoveredIndex,
   activeIndex,
+  nextIndex,
   onChange,
   onCopy,
   onPasteLrc,
@@ -34,6 +37,12 @@ export function PlainLyricsPane({
   const value = useMemo(() => linesToText(lines), [lines]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [focused, setFocused] = useState(false);
+
+  const scrollToLine = useCallback((index: number) => {
+    const row = scrollRef.current?.querySelector<HTMLElement>(`[data-line="${index}"]`);
+    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, []);
+  useFollowedLine(nextIndex, activeIndex, scrollToLine);
 
   useEffect(() => {
     const container = scrollRef.current;

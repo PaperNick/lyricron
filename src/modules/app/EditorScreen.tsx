@@ -79,6 +79,7 @@ export function EditorScreen({
       lines={lines}
       hoveredIndex={hoveredIndex}
       activeIndex={activeIndex}
+      nextIndex={nextIndex}
       onChange={store.setText}
       onCopy={onCopyPlain}
       onPasteLrc={onPasteLrc}

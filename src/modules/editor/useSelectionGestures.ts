@@ -8,7 +8,6 @@ const LONG_PRESS_SLOP_PX = 10;
 interface SelectionGesturesOptions {
   selection: LineSelection;
   isMobile: boolean;
-  onHoverLine: (index: number | null) => void;
 }
 
 export interface SelectionGestures {
@@ -30,7 +29,6 @@ export interface SelectionGestures {
 export function useSelectionGestures({
   selection,
   isMobile,
-  onHoverLine,
 }: SelectionGesturesOptions): SelectionGestures {
   const dragRef = useRef<{ start: number } | null>(null);
   const sweptRef = useRef(false);
@@ -54,9 +52,8 @@ export function useSelectionGestures({
 
   useEffect(() => cancelLongPress, [cancelLongPress]);
 
-  /** Hover tracking doubles as the drag-sweep cursor on desktop. */
+  /** Extends an active drag sweep to the newly entered row on desktop. */
   const rowMouseEnter = (index: number) => {
-    onHoverLine(index);
     const drag = dragRef.current;
     if (drag !== null && index !== drag.start) {
       sweptRef.current = true;

@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useCallback, useRef } from 'react';
 import type { ReactElement } from 'react';
 import { Tooltip } from '@mui/material';
 import MyLocationIcon from '@mui/icons-material/MyLocation';
@@ -12,6 +12,7 @@ import { TimestampInput } from './TimestampInput';
 import { LineActionsMenu } from './LineActionsMenu';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { useSelectionGestures } from './useSelectionGestures';
+import { useFollowedLine } from './useFollowedLine';
 import { TooltipTarget } from '../../components/TooltipTarget';
 import {
   LineText,
@@ -63,15 +64,13 @@ export const RawLyricsList = memo(function RawLyricsList({
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
-  const gestures = useSelectionGestures({ selection, isMobile, onHoverLine });
+  const gestures = useSelectionGestures({ selection, isMobile });
 
-  useEffect(() => {
-    if (nextIndex < 0) {
-      return;
-    }
-    const element = containerRef.current?.querySelector<HTMLElement>(`[data-index="${nextIndex}"]`);
+  const scrollToLine = useCallback((index: number) => {
+    const element = containerRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
     element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [nextIndex]);
+  }, []);
+  useFollowedLine(nextIndex, activeIndex, scrollToLine);
 
   return (
     <ListRoot ref={containerRef} data-testid="raw-list" onMouseLeave={() => onHoverLine(null)}>
@@ -91,6 +90,7 @@ export const RawLyricsList = memo(function RawLyricsList({
             data-index={index}
             data-selected={isSelected || undefined}
             onMouseEnter={() => gestures.rowMouseEnter(index)}
+            onMouseMove={() => onHoverLine(index)}
             onMouseLeave={() => onHoverLine(null)}
             onMouseDown={(event) => gestures.rowMouseDown(event, index)}
             onPointerDown={(event) => gestures.pointerDown(event, index)}
