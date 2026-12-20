@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LyricLine } from '../types';
-import { hasLyrics, linesToText, textToLines } from './plain';
+import { hasLyrics, linesToText, textToLines, withoutTrailingBlankLines } from './plain';
 
 let counter = 0;
 
@@ -20,6 +20,26 @@ describe('hasLyrics', () => {
     expect(hasLyrics([line('A')])).toBe(true);
     expect(hasLyrics([line('')])).toBe(false);
     expect(hasLyrics([line('   ')])).toBe(false);
+  });
+});
+
+describe('withoutTrailingBlankLines', () => {
+  it('returns the original list when there are no trailing blank lines', () => {
+    const lines = [line('A'), line('B')];
+    expect(withoutTrailingBlankLines(lines)).toBe(lines);
+  });
+
+  it('keeps middle blank lines and drops trailing blank ones', () => {
+    const result = withoutTrailingBlankLines([line('A'), line(''), line('B'), line('   ')]);
+    expect(result.map((entry) => entry.text)).toEqual(['A', '', 'B']);
+  });
+
+  it('keeps empty and blank-only lists intact', () => {
+    const empty: LyricLine[] = [];
+    expect(withoutTrailingBlankLines(empty)).toBe(empty);
+
+    const blankOnly = [line('')];
+    expect(withoutTrailingBlankLines(blankOnly)).toBe(blankOnly);
   });
 });
 

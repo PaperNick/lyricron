@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { EmptyState } from '../../components/EmptyState';
 import type { LyricLine } from '../../types';
 import { usePlaybackActiveIndex } from '../../hooks/usePlaybackClock';
 import type { PlaybackClock } from '../../hooks/usePlaybackClock';
+import { withoutTrailingBlankLines } from '../../lib/plain';
 import { Line, Pane } from './PreviewPane.styles';
 
 interface Props extends PlaybackClock {
@@ -27,7 +28,9 @@ function centerLineInPane(container: HTMLElement, index: number): void {
 
 export function PreviewPane({ lines, getTime, subscribeTime, onSeek, onAddLyrics }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Use all lines here so a trailing end marker still dims the last visible lyric.
   const activeIndex = usePlaybackActiveIndex(lines, getTime, subscribeTime);
+  const visibleLines = useMemo(() => withoutTrailingBlankLines(lines), [lines]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -51,7 +54,7 @@ export function PreviewPane({ lines, getTime, subscribeTime, onSeek, onAddLyrics
 
   return (
     <Pane ref={containerRef} data-testid="preview-pane">
-      {lines.map((line, index) => {
+      {visibleLines.map((line, index) => {
         const isBlank = line.text.trim() === '';
         return (
           <Line

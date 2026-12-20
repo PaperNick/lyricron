@@ -207,3 +207,15 @@ export function linesToText(lines: LyricLine[]): string {
 export function hasLyrics(lines: ReadonlyArray<{ text: string }>): boolean {
   return lines.some((line) => line.text.trim() !== '');
 }
+
+/**
+ * Drops blank lines after the last non-blank lyric. Returns the original array
+ * when there is nothing to drop.
+ */
+export function withoutTrailingBlankLines(lines: LyricLine[]): LyricLine[] {
+  const lastLyricIndex = lines.findLastIndex((line) => line.text.trim() !== '');
+  if (lastLyricIndex === -1 || lastLyricIndex === lines.length - 1) {
+    return lines;
+  }
+  return lines.slice(0, lastLyricIndex + 1);
+}

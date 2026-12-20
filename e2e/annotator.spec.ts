@@ -1016,6 +1016,25 @@ test.describe('lyricron', () => {
     expect(await currentTime(page)).toBeLessThan(5);
   });
 
+  test('preview omits trailing blank lines', async ({ page }) => {
+    await loadAudio(page);
+    const lrc = ['[00:01.00]Line one', '[00:04.00]', '[00:08.00]Line two', '[00:12.00]'].join('\n');
+    await pasteIntoPlainField(page, lrc);
+    await page.getByRole('button', { name: 'Use timed' }).click();
+    await page.getByRole('button', { name: 'Preview view' }).click();
+
+    const preview = page.getByTestId('preview-pane');
+    const breaks = preview.getByRole('img', { name: 'Instrumental break' });
+    await expect(preview.getByText('Line one')).toBeVisible();
+    await expect(preview.getByText('Line two')).toBeVisible();
+    // The middle break stays visible; the trailing end marker is omitted.
+    await expect(breaks).toHaveCount(1);
+
+    // The trailing marker still stops the last lyric from highlighting after it ends.
+    await seekTo(page, 13);
+    await expect(preview.getByText('Line two')).toHaveCSS('opacity', '0.45');
+  });
+
   test('follows the active line in both lyric panes', async ({ page }) => {
     await loadAudio(page);
     const lrc = Array.from(
