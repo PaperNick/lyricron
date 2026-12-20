@@ -82,14 +82,13 @@ export const StepButton = styled(IconButton)({
 
 export const NextBox = styled('div', {
   shouldForwardProp: (prop) => prop !== '$compact',
-})<NextBoxProps>(({ theme, $compact }) => ({
+})<NextBoxProps>(({ $compact }) => ({
   gridArea: 'next',
   minWidth: 0,
   ...($compact && {
     display: 'flex',
-    gap: theme.spacing(1.25),
-    alignItems: 'baseline',
-    justifyContent: 'center',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
   }),
 }));
 
@@ -108,6 +107,7 @@ export const NextText = styled('div', {
   shouldForwardProp: (prop) => prop !== '$blank' && prop !== '$done',
 })<NextTextProps>(({ theme, $blank, $done }) => ({
   minWidth: 0,
+  maxWidth: '100%',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
