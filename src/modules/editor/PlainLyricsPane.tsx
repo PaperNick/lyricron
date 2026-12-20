@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@mui/material';
 import type { LyricLine } from '../../types';
 import { Icon } from '../../components/icons/Icon';
@@ -8,6 +8,7 @@ import { isLrcText } from '../../lib/lrc';
 import { PaneRoot, PaneScrollArea } from './Pane.styles';
 import { Spacer } from './TimedLyricsPane.styles';
 import { PaneHeader } from './PaneHeader';
+import { useAutoHideScrollbar } from '../../hooks/useAutoHideScrollbar';
 import { useFollowedLine } from './useFollowedLine';
 import {
   BreakHint,
@@ -37,18 +38,19 @@ function lineCountLabel(count: number): string | undefined {
   return `${count} ${count === 1 ? 'line' : 'lines'}`;
 }
 
-function keepRowInView(container: HTMLElement, row: HTMLElement): void {
+/** Scroll target that brings a clipped row into view with a small margin, or null when visible. */
+function rowScrollTop(container: HTMLElement, row: HTMLElement): number | null {
   const top = row.offsetTop;
   const bottom = top + row.offsetHeight;
   const viewTop = container.scrollTop;
   const viewBottom = viewTop + container.clientHeight;
   if (top < viewTop) {
-    container.scrollTo({ top: Math.max(top - 8, 0), behavior: 'smooth' });
-    return;
+    return Math.max(top - 8, 0);
   }
   if (bottom > viewBottom) {
-    container.scrollTo({ top: bottom - container.clientHeight + 8, behavior: 'smooth' });
+    return bottom - container.clientHeight + 8;
   }
+  return null;
 }
 
 export function PlainLyricsPane({
@@ -61,13 +63,20 @@ export function PlainLyricsPane({
   onAddLyrics,
 }: Props) {
   const value = useMemo(() => linesToText(lines), [lines]);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const { ref: scrollRef, hideScrollbar } = useAutoHideScrollbar<HTMLDivElement>();
   const [focused, setFocused] = useState(false);
 
-  const scrollToLine = useCallback((index: number) => {
-    const row = scrollRef.current?.querySelector<HTMLElement>(`[data-line="${index}"]`);
-    row?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, []);
+  const scrollToLine = useCallback(
+    (index: number) => {
+      const row = scrollRef.current?.querySelector<HTMLElement>(`[data-line="${index}"]`);
+      if (!row) {
+        return;
+      }
+      hideScrollbar();
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    [hideScrollbar, scrollRef],
+  );
   useFollowedLine(nextIndex, activeIndex, scrollToLine);
 
   useEffect(() => {
@@ -76,10 +85,16 @@ export function PlainLyricsPane({
       return;
     }
     const row = container.querySelector<HTMLElement>(`[data-line="${hoveredIndex}"]`);
-    if (row) {
-      keepRowInView(container, row);
+    if (!row) {
+      return;
     }
-  }, [hoveredIndex]);
+    const top = rowScrollTop(container, row);
+    if (top === null) {
+      return;
+    }
+    hideScrollbar();
+    container.scrollTo({ top, behavior: 'smooth' });
+  }, [hideScrollbar, hoveredIndex, scrollRef]);
 
   return (
     <PaneRoot>

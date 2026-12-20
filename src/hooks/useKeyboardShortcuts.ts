@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { SHORTCUTS } from '../config/shortcuts';
+import { isEditableTarget } from '../lib/dom';
 import { useLatest } from './useLatest';
 
 const SHIFT_STEP = 0.05;
@@ -31,13 +32,6 @@ export interface ShortcutHandlers {
   shiftSelection: (delta: number) => void;
   clearSelectionTimes: () => void;
 }
-
-const isEditableTarget = (target: EventTarget | null): boolean => {
-  if (!(target instanceof HTMLElement)) {
-    return false;
-  }
-  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
-};
 
 /** Binds the global keyboard shortcuts, ignoring keystrokes in form fields. */
 export function useKeyboardShortcuts(handlers: ShortcutHandlers) {

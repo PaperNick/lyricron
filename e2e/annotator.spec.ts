@@ -117,6 +117,15 @@ async function seekTo(page: Page, time: number) {
   }, time);
 }
 
+async function wheelOver(page: Page, locator: Locator, deltaY: number) {
+  const box = await locator.boundingBox();
+  if (!box) {
+    throw new Error('Scroll container is not visible');
+  }
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, deltaY);
+}
+
 /** Whether a row is fully inside its nearest scroll viewport. */
 async function isRowFullyVisible(row: Locator): Promise<boolean> {
   return row.evaluate((element) => {
@@ -1028,6 +1037,36 @@ test.describe('lyricron', () => {
     await expect.poll(() => isRowFullyVisible(plainRow)).toBe(true);
     expect(await rawList.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
     expect(await plainScroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  });
+
+  test('reveals lyric scrollbars only for manual scrolling', async ({ page }) => {
+    await loadAudio(page);
+    const lrc = Array.from(
+      { length: 40 },
+      (_, index) => `[${formatLrcTime(1 + index * 0.5)}]Line ${index + 1}`,
+    ).join('\n');
+    await pasteIntoPlainField(page, lrc);
+    await page.getByRole('button', { name: 'Use timed' }).click();
+
+    const rawList = page.getByTestId('raw-list');
+    const plainScroll = page.getByTestId('plain-scroll');
+    await seekTo(page, 11.2);
+    await expect.poll(() => isRowFullyVisible(rawList.locator('[data-index="20"]'))).toBe(true);
+    await expect.poll(() => isRowFullyVisible(plainScroll.locator('[data-line="20"]'))).toBe(true);
+    await expect(rawList).not.toHaveAttribute('data-scrollbar-visible', '');
+    await expect(plainScroll).not.toHaveAttribute('data-scrollbar-visible', '');
+
+    // Typing keys in the editor don't count as manual pane scrolling.
+    await page.locator('textarea:not([readonly])').first().focus();
+    await page.keyboard.press('End');
+    await expect(plainScroll).not.toHaveAttribute('data-scrollbar-visible', '');
+
+    // Manual wheel scrolling reveals the scrollbar, which then hides again after idle.
+    for (const list of [rawList, plainScroll]) {
+      await wheelOver(page, list, 200);
+      await expect(list).toHaveAttribute('data-scrollbar-visible', '');
+      await expect(list).not.toHaveAttribute('data-scrollbar-visible', '', { timeout: 3000 });
+    }
   });
 
   test('copies the generated LRC to the clipboard', async ({ page }) => {

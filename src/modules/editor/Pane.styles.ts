@@ -68,16 +68,41 @@ export const Meta = styled('span')(({ theme }) => ({
   whiteSpace: 'nowrap',
 }));
 
-export const PaneScrollArea = styled('div')(({ theme }) => ({
-  flex: 1,
-  minHeight: 0,
-  overflowY: 'auto',
-  position: 'relative',
-  paddingTop: theme.spacing(0.75),
-  paddingBottom: theme.spacing(1.5),
-  paddingLeft: theme.spacing(PANE_PADDING),
-  paddingRight: theme.spacing(PANE_PADDING),
-}));
+/**
+ * The scrollbar keeps its layout gutter but stays transparent until the user scrolls manually, so
+ * playback auto-scrolling doesn't make it flicker into view.
+ */
+export const PaneScrollArea = styled('div')(({ theme }) => {
+  const { scrollbarThumb, scrollbarThumbHover } = theme.palette.adw;
+  return {
+    flex: 1,
+    minHeight: 0,
+    overflowY: 'auto',
+    position: 'relative',
+    paddingTop: theme.spacing(0.75),
+    paddingBottom: theme.spacing(1.5),
+    paddingLeft: theme.spacing(PANE_PADDING),
+    paddingRight: theme.spacing(PANE_PADDING),
+    '&::-webkit-scrollbar-thumb': {
+      backgroundColor: 'transparent',
+    },
+    '&::-webkit-scrollbar-thumb:hover': {
+      backgroundColor: 'transparent',
+    },
+    '&[data-scrollbar-visible]::-webkit-scrollbar-thumb': {
+      backgroundColor: scrollbarThumb,
+    },
+    '&[data-scrollbar-visible]::-webkit-scrollbar-thumb:hover': {
+      backgroundColor: scrollbarThumbHover,
+    },
+    '@supports (-moz-appearance: none)': {
+      scrollbarColor: 'transparent transparent',
+      '&[data-scrollbar-visible]': {
+        scrollbarColor: `${scrollbarThumb} transparent`,
+      },
+    },
+  };
+});
 
 export const RowSurface = styled('div')({
   minHeight: LINE_HEIGHT,

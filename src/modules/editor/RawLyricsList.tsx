@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef } from 'react';
+import { memo, useCallback } from 'react';
 import type { MouseEvent, ReactElement } from 'react';
 import { Tooltip } from '@mui/material';
 import type { LinePulse, LyricLine } from '../../types';
@@ -6,6 +6,7 @@ import type { LineSelection } from './useLineSelection';
 import type { SelectionGestures } from './useSelectionGestures';
 import { TimestampInput } from './TimestampInput';
 import { useIsMobile } from '../../hooks/useIsMobile';
+import { useAutoHideScrollbar } from '../../hooks/useAutoHideScrollbar';
 import { useSelectionGestures } from './useSelectionGestures';
 import { useFollowedLine } from './useFollowedLine';
 import { TooltipTarget } from '../../components/TooltipTarget';
@@ -219,14 +220,21 @@ export const RawLyricsList = memo(function RawLyricsList({
   onOpenLine,
   onHoverLine,
 }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const { ref: containerRef, hideScrollbar } = useAutoHideScrollbar<HTMLDivElement>();
   const isMobile = useIsMobile();
   const gestures = useSelectionGestures({ selection, isMobile });
 
-  const scrollToLine = useCallback((index: number) => {
-    const element = containerRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
-    element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, []);
+  const scrollToLine = useCallback(
+    (index: number) => {
+      const element = containerRef.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
+      if (!element) {
+        return;
+      }
+      hideScrollbar();
+      element.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
+    [containerRef, hideScrollbar],
+  );
   useFollowedLine(nextIndex, activeIndex, scrollToLine);
 
   return (
