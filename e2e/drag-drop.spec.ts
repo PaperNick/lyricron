@@ -136,6 +136,35 @@ test.describe('dragging files', () => {
     await expect(page.getByTestId('raw-list').getByText('My own line')).toHaveCount(0);
   });
 
+  test('asks before a dropped media file starts a new project over a saved one', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'lyricron-v1',
+        JSON.stringify({
+          audioName: 'saved-song.wav',
+          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
+        }),
+      );
+    });
+    await page.goto('/');
+    await expect(page.getByText('Pick up where you left off')).toBeVisible();
+
+    await dropFile(page, { name: 'next-track.mp3', mimeType: 'audio/mpeg', content: 'not audio' });
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Start a new project?')).toBeVisible();
+    await expect(dialog.getByText(/next-track\.mp3/)).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Use existing' })).toHaveCount(0);
+
+    await dialog.getByRole('button', { name: 'Start new project' }).click();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
+    await page.getByText('Type or paste').click();
+    await expect(page.locator('[data-lyrics-editor]')).toHaveValue('');
+    await expect(page.getByText('Saved line')).toHaveCount(0);
+  });
+
   test('closes Add lyrics when a lyrics file is dropped onto it', async ({ page }) => {
     await loadAudio(page);
 

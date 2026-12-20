@@ -255,7 +255,7 @@ function AppShell({ themeMode, onThemeChange }: AppShellProps) {
     reset,
     newProject,
     restoreAudio,
-    loadDroppedFile,
+    loadStartScreenFile,
     handleDroppedFile,
     embeddedLyricsStatus,
     importEmbeddedLyrics,
@@ -346,7 +346,7 @@ function AppShell({ themeMode, onThemeChange }: AppShellProps) {
           savedLines={lines}
           onReopen={storedAudio ? () => restoreAudio(storedAudio) : undefined}
           hasSavedContent={hasContent}
-          onFile={loadDroppedFile}
+          onFile={loadStartScreenFile}
         />
       );
     }

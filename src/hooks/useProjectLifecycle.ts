@@ -13,8 +13,8 @@ const AUDIO_STORAGE_WARNINGS: Record<Exclude<SaveStoredAudioResult, 'stored'>, s
 };
 
 /**
- * @property savedAudioName The saved project's audio file name, so re-adding that very file resumes
- * without a prompt.
+ * @property savedAudioName The saved project's audio file name, so re-adding that very file on the
+ * start screen resumes without a prompt.
  */
 interface ProjectLifecycleOptions {
   store: AnnotationStore;
@@ -35,7 +35,7 @@ export interface ProjectLifecycle {
   reset: () => void;
   newProject: () => void;
   restoreAudio: (file: File) => void;
-  loadDroppedFile: (file: File) => void;
+  loadStartScreenFile: (file: File) => void;
   handleDroppedFile: (file: File) => void;
 }
 
@@ -119,6 +119,15 @@ export function useProjectLifecycle({
   // The restored file is already stored in IndexedDB, so avoid writing it again.
   const restoreAudio = (file: File) => loadAudioFile(file, { keepLyrics: true, storeAudio: false });
 
+  /** Adopts `file` as a new project, asking first when there is work to lose. */
+  const replaceProjectWithFile = (file: File, confirmMessage: string) => {
+    if (!hasContent) {
+      adoptFile(file);
+      return;
+    }
+    confirmNewProject(confirmMessage, () => adoptFile(file));
+  };
+
   const startNewProjectWithFile = (file: File) => {
     if (!isPlayableMedia(file)) {
       setSnackbar(
@@ -126,43 +135,28 @@ export function useProjectLifecycle({
       );
       return;
     }
-    // Nothing to lose yet (audio loaded, no lyrics): swap the audio without asking.
-    if (!hasContent) {
-      adoptFile(file);
-      return;
-    }
-    confirmNewProject(
+    replaceProjectWithFile(
+      file,
       `This will remove the current audio, lyrics and timestamps and start a new project with "${file.name}".`,
-      () => adoptFile(file),
     );
   };
 
-  const loadDroppedFile = (file: File) => {
+  const loadStartScreenFile = (file: File) => {
     if (!isPlayableMedia(file)) {
       setSnackbar('That file type cannot be played');
       return;
     }
-    if (!hasContent) {
-      adoptFile(file);
-      return;
-    }
     // On the start screen the lyrics belong to the saved project. Adding that project's own audio
-    // again resumes it; any other file asks first, so old lyrics never attach to a new song.
-    const onStartScreen = screen === 'upload';
-    if (onStartScreen && file.name === savedAudioName) {
+    // again resumes it; any other file starts a new project, since the saved lyrics belong to the
+    // old audio.
+    if (hasContent && file.name === savedAudioName) {
       adoptFileKeepingLyrics(file);
       return;
     }
-    setConfirmState({
-      title: 'Replace current project?',
-      message: onStartScreen
-        ? `This will discard the saved lyrics and timestamps and start a new project with "${file.name}".`
-        : 'This will discard the current audio, lyrics and timestamps and load the dropped file instead.',
-      confirmLabel: 'Replace',
-      secondaryLabel: 'Use existing',
-      secondaryAction: () => adoptFileKeepingLyrics(file),
-      action: () => adoptFile(file),
-    });
+    replaceProjectWithFile(
+      file,
+      `This will discard the saved lyrics and timestamps and start a new project with "${file.name}".`,
+    );
   };
 
   const reset = () => {
@@ -188,7 +182,7 @@ export function useProjectLifecycle({
 
   const handleDroppedFile = (file: File) => {
     if (screen === 'upload') {
-      loadDroppedFile(file);
+      loadStartScreenFile(file);
       return;
     }
     if (isLyricsFile(file)) {
@@ -198,5 +192,5 @@ export function useProjectLifecycle({
     startNewProjectWithFile(file);
   };
 
-  return { reset, newProject, restoreAudio, loadDroppedFile, handleDroppedFile };
+  return { reset, newProject, restoreAudio, loadStartScreenFile, handleDroppedFile };
 }

@@ -68,6 +68,19 @@ async function loadAudio(page: Page) {
   await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
 }
 
+/** Seeds a saved project whose audio file is missing from this browser. */
+async function seedSavedProject(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'lyricron-v1',
+      JSON.stringify({
+        audioName: 'sample.wav',
+        lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
+      }),
+    );
+  });
+}
+
 async function pasteLyrics(page: Page, lines: string[]) {
   await page.locator('textarea:not([readonly])').first().fill(lines.join('\n'));
 }
@@ -321,15 +334,7 @@ test.describe('lyricron', () => {
   });
 
   test('offers to resume saved lyrics when the audio is missing', async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'lyricron-v1',
-        JSON.stringify({
-          audioName: 'sample.wav',
-          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
-        }),
-      );
-    });
+    await seedSavedProject(page);
     await page.goto('/');
 
     await expect(page.getByText('Pick up where you left off')).toBeVisible();
@@ -412,45 +417,36 @@ test.describe('lyricron', () => {
     await expect(stampButtons(page).first()).toHaveText('--:--.--');
   });
 
-  test('asks before a different audio file takes over a saved project', async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'lyricron-v1',
-        JSON.stringify({
-          audioName: 'sample.wav',
-          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
-        }),
-      );
-    });
+  test('asks before a different audio file starts a new project over a saved one', async ({
+    page,
+  }) => {
+    await seedSavedProject(page);
     await page.goto('/');
     const other = { ...AUDIO, name: 'another-song.wav' };
 
-    // Use existing keeps the saved lyrics on the new audio.
     await page.setInputFiles('input[type="file"][accept*="audio"]', other);
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText('Replace current project?')).toBeVisible();
+    await expect(dialog.getByText('Start a new project?')).toBeVisible();
     await expect(dialog.getByText(/another-song\.wav/)).toBeVisible();
-    await dialog.getByRole('button', { name: 'Use existing' }).click();
-    await expect(page.getByTestId('raw-list').getByText('Saved line')).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Use existing' })).toHaveCount(0);
+
+    // Cancelling leaves the saved project waiting on the start screen.
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(page.getByText('Pick up where you left off')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toHaveCount(0);
   });
 
-  test('replaces a saved project when a different audio file is confirmed', async ({ page }) => {
-    await page.addInitScript(() => {
-      localStorage.setItem(
-        'lyricron-v1',
-        JSON.stringify({
-          audioName: 'sample.wav',
-          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
-        }),
-      );
-    });
+  test('starts a new project when a different audio file is confirmed', async ({ page }) => {
+    await seedSavedProject(page);
     await page.goto('/');
 
     await page.setInputFiles('input[type="file"][accept*="audio"]', {
       ...AUDIO,
       name: 'another-song.wav',
     });
-    await page.getByRole('dialog').getByRole('button', { name: 'Replace' }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Start a new project?')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Start new project' }).click();
 
     // A fresh project: the old lyrics are gone and Add lyrics opens for the new song.
     await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
