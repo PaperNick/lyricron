@@ -56,8 +56,8 @@ function LineDialogContent({
             aria-label="50 ms earlier"
             disabled={isUntimed}
             onClick={() => onShift(index, -NUDGE_SECONDS)}
+            startIcon={<Icon name="remove" />}
           >
-            <Icon name="remove" />
             50 ms
           </Button>
           <Button
@@ -65,19 +65,27 @@ function LineDialogContent({
             aria-label="50 ms later"
             disabled={isUntimed}
             onClick={() => onShift(index, NUDGE_SECONDS)}
+            startIcon={<Icon name="add" />}
           >
-            <Icon name="add" />
             50 ms
           </Button>
         </Linked>
       </Stepper>
       <Actions>
-        <Button variant="outlined" disabled={!canSetTime} onClick={() => onSetTimeToNow(index)}>
-          <Icon name="clock" />
+        <Button
+          variant="outlined"
+          disabled={!canSetTime}
+          onClick={() => onSetTimeToNow(index)}
+          startIcon={<Icon name="clock" />}
+        >
           Set to now
         </Button>
-        <Button variant="outlined" disabled={isUntimed} onClick={() => onPlayFrom(index)}>
-          <Icon name="play" />
+        <Button
+          variant="outlined"
+          disabled={isUntimed}
+          onClick={() => onPlayFrom(index)}
+          startIcon={<Icon name="play" />}
+        >
           Play from here
         </Button>
       </Actions>
@@ -87,8 +95,8 @@ function LineDialogContent({
           color="error"
           disabled={isUntimed}
           onClick={() => onClear(index)}
+          startIcon={<Icon name="trash" />}
         >
-          <Icon name="trash" />
           Clear timestamp
         </Button>
       </Actions>

@@ -9,9 +9,8 @@ interface DropAreaProps {
 
 export const DropArea = styled('div')<DropAreaProps>(({ theme, $dragging }) => ({
   width: '100%',
-  maxWidth: 560,
-  minHeight: 180,
-  padding: theme.spacing(3),
+  maxWidth: 520,
+  padding: '28px 24px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -25,14 +24,6 @@ export const DropArea = styled('div')<DropAreaProps>(({ theme, $dragging }) => (
   '&:hover': {
     borderColor: theme.palette.primary.main,
     backgroundColor: alpha(theme.palette.primary.main, 0.06),
-  },
-  [compactPhone]: {
-    padding: theme.spacing(2),
-    minHeight: 140,
-  },
-  [theme.breakpoints.up('md')]: {
-    minHeight: 240,
-    padding: theme.spacing(5),
   },
 }));
 

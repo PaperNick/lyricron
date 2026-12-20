@@ -1,7 +1,6 @@
 import { Stack, Tab, Tabs, Typography, alpha, styled } from '@mui/material';
 import { BrandMark } from './modules/app/BrandMark';
 import { fontSizes, fontWeights } from './theme/typography';
-import { compactPhone } from './theme/responsive';
 import { CONTENT_MAX_WIDTH, clampedInset, radii, sizes } from './theme';
 import { duration, easing } from './theme/motion';
 
@@ -120,6 +119,10 @@ export const ContentInner = styled('div')(({ theme }) => ({
   flexDirection: 'column',
 }));
 
+/**
+ * The start page: one centred column with an even 14 px rhythm, like the mockup's status page.
+ * `safe` centring keeps the top reachable (scrollable) when the content is taller than the window.
+ */
 export const UploadScreen = styled('div')(({ theme }) => ({
   flex: 1,
   minHeight: 0,
@@ -127,54 +130,31 @@ export const UploadScreen = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: theme.spacing(3),
+  justifyContent: 'safe center',
+  gap: 14,
   overflowY: 'auto',
-  paddingLeft: theme.spacing(2),
-  paddingRight: theme.spacing(2),
-  paddingTop: theme.spacing(3),
-  paddingBottom: theme.spacing(3),
-  [compactPhone]: {
-    gap: theme.spacing(1.5),
-    paddingTop: theme.spacing(2),
-    paddingBottom: theme.spacing(2),
-  },
-  [theme.breakpoints.up('md')]: {
-    gap: theme.spacing(5),
-    paddingLeft: theme.spacing(3),
-    paddingRight: theme.spacing(3),
-    paddingTop: theme.spacing(5),
-    paddingBottom: theme.spacing(5),
-  },
+  padding: theme.spacing(3),
 }));
 
-export const Hero = styled('div')(({ theme }) => ({
+export const Hero = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   textAlign: 'center',
-  gap: theme.spacing(1),
+  gap: 14,
   maxWidth: 720,
   flex: '0 0 auto',
-  [compactPhone]: {
-    gap: theme.spacing(0.5),
-  },
-}));
+});
 
 export const HeroIcon = styled('div')(({ theme }) => ({
   width: 96,
   height: 96,
-  marginBottom: theme.spacing(1),
   borderRadius: '22%',
   display: 'grid',
   placeItems: 'center',
   backgroundColor: theme.palette.primary.main,
   boxShadow: `0 1px 2px ${alpha('#000', 0.25)}, 0 6px 16px ${alpha(theme.palette.primary.main, 0.35)}`,
   '& svg': { width: '44%', height: '44%' },
-  [compactPhone]: {
-    width: 64,
-    height: 64,
-    marginBottom: theme.spacing(0.5),
-  },
 }));
 
 export const HeroBrand = styled(Typography)(({ theme }) => ({
@@ -212,14 +192,14 @@ export const PrivacyIcon = styled('span')(({ theme }) => ({
   color: theme.palette.success.main,
 }));
 
-export const DropzoneArea = styled('div')(({ theme }) => ({
+export const DropzoneArea = styled('div')({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: theme.spacing(2),
+  gap: 14,
   width: '100%',
   flex: '0 0 auto',
-}));
+});
 
 export const MobileLayout = styled('div')({
   flex: 1,

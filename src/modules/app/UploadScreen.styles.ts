@@ -2,6 +2,10 @@ import { alpha, styled } from '@mui/material';
 import { fontSizes, fontWeights } from '../../theme/typography';
 import { radii } from '../../theme';
 
+/**
+ * @property $accent Marks the chip as accent-coloured. Neutral chips hide on narrow screens, where
+ * they are the first thing to give way, as in the mockup.
+ */
 interface ChipProps {
   $accent?: boolean;
 }
@@ -11,7 +15,7 @@ export const SavedCard = styled('div')(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(1.5),
   width: '100%',
-  maxWidth: 560,
+  maxWidth: 520,
   boxSizing: 'border-box',
   padding: theme.spacing(1.25, 1.5),
   textAlign: 'left',
@@ -66,6 +70,7 @@ export const Chip = styled('span', {
   fontWeight: fontWeights.heading,
   lineHeight: 1.55,
   whiteSpace: 'nowrap',
+  [theme.breakpoints.down('md')]: $accent ? undefined : { display: 'none' },
   backgroundColor: $accent ? alpha(theme.palette.primary.main, 0.16) : theme.palette.adw.fill,
   color: $accent ? theme.palette.adw.accent : theme.palette.text.secondary,
 }));

@@ -28,7 +28,7 @@ export const BigTimestamp = styled('div', {
   fontSize: 56,
   fontWeight: fontWeights.title,
   letterSpacing: '-0.03em',
-  lineHeight: 1.2,
+  lineHeight: 1.45,
   color: $empty ? theme.palette.adw.faint : theme.palette.adw.accent,
 }));
 

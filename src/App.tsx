@@ -388,27 +388,29 @@ function AppShell({ themeMode, onThemeChange }: AppShellProps) {
   return (
     <Root>
       <audio ref={audioRef} hidden />
-      <TopBar
-        isMobile={isMobile}
-        themeMode={themeMode}
-        screen={screen}
-        busy={isRestoringAudio}
-        hasContent={hasContent}
-        allTimed={lines.length > 0 && nextIndex === -1}
-        canUndo={store.canUndo}
-        canRedo={store.canRedo}
-        importInputRef={importInputRef}
-        onNew={newProject}
-        onUndo={store.undo}
-        onRedo={store.redo}
-        onShowShortcuts={() => setShortcutsOpen(true)}
-        onOpenPlayback={openPlayback}
-        onThemeChange={onThemeChange}
-        subtitle={player.fileName}
-        onExport={() => setExportOpen(true)}
-        onReset={reset}
-        onImportFile={importFile}
-      />
+      {screen === 'editor' && (
+        <TopBar
+          isMobile={isMobile}
+          themeMode={themeMode}
+          screen={screen}
+          busy={isRestoringAudio}
+          hasContent={hasContent}
+          allTimed={lines.length > 0 && nextIndex === -1}
+          canUndo={store.canUndo}
+          canRedo={store.canRedo}
+          importInputRef={importInputRef}
+          onNew={newProject}
+          onUndo={store.undo}
+          onRedo={store.redo}
+          onShowShortcuts={() => setShortcutsOpen(true)}
+          onOpenPlayback={openPlayback}
+          onThemeChange={onThemeChange}
+          subtitle={player.fileName}
+          onExport={() => setExportOpen(true)}
+          onReset={reset}
+          onImportFile={importFile}
+        />
+      )}
       <Content>{renderScreen()}</Content>
 
       <Snackbar

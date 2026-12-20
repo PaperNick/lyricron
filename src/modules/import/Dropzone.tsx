@@ -51,7 +51,7 @@ export function Dropzone({ fileName, onFile, inputRef: externalRef }: Props) {
         <Typography variant="body1" color="text.secondary">
           {fileName
             ? 'Click to choose a different file'
-            : 'Drop it anywhere on the page, or click to browse'}
+            : 'Anywhere on the page, or click to browse'}
         </Typography>
       </DropContent>
     </DropArea>

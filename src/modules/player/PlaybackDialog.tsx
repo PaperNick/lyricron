@@ -59,18 +59,16 @@ export function PlaybackDialog({
                 aria-label="Decrease speed"
                 disabled={playbackRate <= MIN_RATE}
                 onClick={() => onRateChange(changeRate(playbackRate, -RATE_STEP))}
-              >
-                <Icon name="remove" />
-              </Button>
+                startIcon={<Icon name="remove" />}
+              ></Button>
               <RateValue data-testid="playback-rate">{Math.round(playbackRate * 100)}%</RateValue>
               <Button
                 variant="outlined"
                 aria-label="Increase speed"
                 disabled={playbackRate >= MAX_RATE}
                 onClick={() => onRateChange(changeRate(playbackRate, RATE_STEP))}
-              >
-                <Icon name="add" />
-              </Button>
+                startIcon={<Icon name="add" />}
+              ></Button>
             </Linked>
           </StaticRow>
           <StaticRow>
@@ -84,8 +82,8 @@ export function PlaybackDialog({
                 aria-label="Shift all 50 ms earlier"
                 disabled={!hasTimedLines}
                 onClick={() => onShiftAll(-SHIFT_SECONDS)}
+                startIcon={<Icon name="remove" />}
               >
-                <Icon name="remove" />
                 50 ms
               </Button>
               <Button
@@ -93,8 +91,8 @@ export function PlaybackDialog({
                 aria-label="Shift all 50 ms later"
                 disabled={!hasTimedLines}
                 onClick={() => onShiftAll(SHIFT_SECONDS)}
+                startIcon={<Icon name="add" />}
               >
-                <Icon name="add" />
                 50 ms
               </Button>
             </Linked>
@@ -104,8 +102,12 @@ export function PlaybackDialog({
               <RowTitle>History</RowTitle>
               <RowSubtitle>Undo the last change</RowSubtitle>
             </RowBody>
-            <Button variant="outlined" disabled={!canUndo} onClick={onUndo}>
-              <Icon name="undo" />
+            <Button
+              variant="outlined"
+              disabled={!canUndo}
+              onClick={onUndo}
+              startIcon={<Icon name="undo" />}
+            >
               Undo
             </Button>
           </StaticRow>
