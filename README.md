@@ -8,7 +8,7 @@ Create perfectly timed lyrics while you listen: play a track, tap along, and exp
 
 **100% private and works offline**: no account, no upload, nothing ever leaves your device.
 
-![Lyricron's desktop editor mid-annotation, with the Annotate button active for the next line](https://github.com/user-attachments/assets/e55cd718-9bd3-4107-accf-b89a0dfc8111)
+![Lyricron demo: timing lyrics while a song plays](https://github.com/user-attachments/assets/576331fe-2709-40ca-90d0-0ad2f2a31822)
 
 ## Support
 
