@@ -11,6 +11,7 @@ import {
 import type { AppScreen } from '../../types';
 import type { ThemeMode } from '../../theme';
 import { Icon } from '../../components/icons/Icon';
+import type { IconName } from '../../components/icons/Icon';
 import { StyleRow, Swatch } from './TopBar.styles';
 
 const THEME_LABELS: Record<ThemeMode, string> = {
@@ -51,6 +52,41 @@ function StyleSwitcher({ themeMode, onThemeChange }: StyleSwitcherProps) {
         </Tooltip>
       ))}
     </StyleRow>
+  );
+}
+
+interface MenuActionProps {
+  icon: IconName;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  emphasis?: boolean;
+  destructive?: boolean;
+}
+
+/** A single menu row with its icon, label and action. */
+function MenuAction({
+  icon,
+  label,
+  onClick,
+  disabled = false,
+  emphasis = false,
+  destructive = false,
+}: MenuActionProps) {
+  return (
+    <MenuItem
+      disabled={disabled}
+      onClick={onClick}
+      sx={{
+        ...(emphasis && { fontWeight: 500 }),
+        ...(destructive && { color: 'adw.destructive' }),
+      }}
+    >
+      <ListItemIcon>
+        <Icon name={icon} />
+      </ListItemIcon>
+      <ListItemText>{label}</ListItemText>
+    </MenuItem>
   );
 }
 
@@ -95,6 +131,8 @@ export function MainMenu({
     action();
   };
   const inEditor = screen === 'editor';
+  const editorActionDisabled = busy || !inEditor;
+  const newProjectDisabled = busy || (screen === 'upload' && !hasContent);
 
   return (
     <>
@@ -107,56 +145,49 @@ export function MainMenu({
           <Icon name="menu" />
         </IconButton>
       </Tooltip>
-      <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
+      <Menu anchorEl={menuAnchor} open={menuAnchor !== null} onClose={closeMenu}>
         <StyleSwitcher disabled themeMode={themeMode} onThemeChange={onThemeChange} />
         <Divider />
-        <MenuItem
-          disabled={busy || (screen === 'upload' && !hasContent)}
+        <MenuAction
+          icon="add"
+          label="New project"
+          disabled={newProjectDisabled}
           onClick={() => runMenuAction(onNew)}
-          sx={{ fontWeight: 500 }}
-        >
-          <ListItemIcon>
-            <Icon name="add" />
-          </ListItemIcon>
-          <ListItemText>New project</ListItemText>
-        </MenuItem>
-        <MenuItem disabled={busy || !canUndo} onClick={() => runMenuAction(onUndo)}>
-          <ListItemIcon>
-            <Icon name="undo" />
-          </ListItemIcon>
-          <ListItemText>Undo</ListItemText>
-        </MenuItem>
+          emphasis
+        />
+        <MenuAction
+          icon="undo"
+          label="Undo"
+          disabled={busy || !canUndo}
+          onClick={() => runMenuAction(onUndo)}
+        />
         {isMobile && (
-          <MenuItem disabled={busy || !canRedo} onClick={() => runMenuAction(onRedo)}>
-            <ListItemIcon>
-              <Icon name="redo" />
-            </ListItemIcon>
-            <ListItemText>Redo</ListItemText>
-          </MenuItem>
+          <MenuAction
+            icon="redo"
+            label="Redo"
+            disabled={busy || !canRedo}
+            onClick={() => runMenuAction(onRedo)}
+          />
         )}
-        <MenuItem onClick={() => runMenuAction(onShowShortcuts)}>
-          <ListItemIcon>
-            <Icon name="keyboard" />
-          </ListItemIcon>
-          <ListItemText>Keyboard shortcuts</ListItemText>
-        </MenuItem>
-        <MenuItem disabled={busy || !inEditor} onClick={() => runMenuAction(onOpenPlayback)}>
-          <ListItemIcon>
-            <Icon name="settings" />
-          </ListItemIcon>
-          <ListItemText>Speed &amp; shift all</ListItemText>
-        </MenuItem>
+        <MenuAction
+          icon="keyboard"
+          label="Keyboard shortcuts"
+          onClick={() => runMenuAction(onShowShortcuts)}
+        />
+        <MenuAction
+          icon="settings"
+          label="Speed & shift all"
+          disabled={editorActionDisabled}
+          onClick={() => runMenuAction(onOpenPlayback)}
+        />
         <Divider />
-        <MenuItem
-          disabled={busy || !inEditor}
+        <MenuAction
+          icon="clear-all"
+          label="Clear everything"
+          disabled={editorActionDisabled}
           onClick={() => runMenuAction(onReset)}
-          sx={{ color: 'adw.destructive' }}
-        >
-          <ListItemIcon>
-            <Icon name="clear-all" />
-          </ListItemIcon>
-          <ListItemText>Clear everything</ListItemText>
-        </MenuItem>
+          destructive
+        />
       </Menu>
     </>
   );

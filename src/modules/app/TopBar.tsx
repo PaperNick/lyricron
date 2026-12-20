@@ -5,6 +5,7 @@ import type { ThemeMode } from '../../theme';
 import { LYRICS_ACCEPT } from '../../lib/media';
 import { TooltipTarget } from '../../components/TooltipTarget';
 import { Icon } from '../../components/icons/Icon';
+import type { IconName } from '../../components/icons/Icon';
 import {
   Brand,
   BrandIcon,
@@ -17,6 +18,43 @@ import {
   WindowTitleText,
 } from '../../App.styles';
 import { MainMenu } from './MainMenu';
+
+interface HeaderActionButtonProps {
+  icon: IconName;
+  label: string;
+  tooltip: string;
+  iconOnly: boolean;
+  onClick: () => void;
+  disabled?: boolean;
+  variant?: 'outlined' | 'contained';
+}
+
+/** Headerbar action button with a responsive label that collapses to its icon on narrow windows. */
+function HeaderActionButton({
+  icon,
+  label,
+  tooltip,
+  iconOnly,
+  onClick,
+  disabled = false,
+  variant = 'outlined',
+}: HeaderActionButtonProps) {
+  return (
+    <Tooltip title={tooltip}>
+      <TooltipTarget>
+        <Button
+          variant={variant}
+          startIcon={<Icon name={icon} />}
+          disabled={disabled}
+          onClick={onClick}
+          aria-label={label}
+        >
+          {!iconOnly && label}
+        </Button>
+      </TooltipTarget>
+    </Tooltip>
+  );
+}
 
 /**
  * @property subtitle Shown under the title, normally the audio file's name.
@@ -66,25 +104,22 @@ export function TopBar({
   onImportFile,
 }: Props) {
   const inEditor = screen === 'editor';
+  const showNewProject = inEditor || hasContent;
   const showDesktopEditorTools = inEditor && !isMobile;
   const canExport = !busy && inEditor && hasContent;
 
   return (
     <HeaderBar>
       <HeaderStart>
-        {!isMobile && (inEditor || hasContent) && (
-          <Tooltip title="Start a new project">
-            <TooltipTarget>
-              <Button
-                variant="outlined"
-                startIcon={<Icon name="add" />}
-                disabled={busy}
-                onClick={onNew}
-              >
-                New
-              </Button>
-            </TooltipTarget>
-          </Tooltip>
+        {showNewProject && (
+          <HeaderActionButton
+            tooltip="Start a new project"
+            icon="add"
+            label="New"
+            iconOnly={isMobile}
+            disabled={busy}
+            onClick={onNew}
+          />
         )}
         {showDesktopEditorTools && (
           <>
@@ -125,20 +160,15 @@ export function TopBar({
 
       <HeaderEnd>
         {inEditor && (
-          <Tooltip title="Export timed lyrics">
-            <TooltipTarget>
-              <Button
-                variant={allTimed ? 'contained' : 'outlined'}
-                startIcon={<Icon name="save" />}
-                disabled={!canExport}
-                onClick={onExport}
-                aria-label="Export"
-              >
-                {/* Icon only on narrow windows. */}
-                {!isMobile && 'Export'}
-              </Button>
-            </TooltipTarget>
-          </Tooltip>
+          <HeaderActionButton
+            tooltip="Export timed lyrics"
+            icon="save"
+            label="Export"
+            iconOnly={isMobile}
+            variant={allTimed ? 'contained' : 'outlined'}
+            disabled={!canExport}
+            onClick={onExport}
+          />
         )}
         <MainMenu
           isMobile={isMobile}
