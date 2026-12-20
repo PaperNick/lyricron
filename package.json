@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:site": "npm run build && node scripts/build-site.mjs",
+    "build:og": "node scripts/og-cards.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "prettify": "prettier --write .",

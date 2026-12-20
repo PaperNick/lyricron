@@ -9,7 +9,8 @@
       content="Time your own LRC lyrics by ear: play a track, tap along, export a synced file. No account, no upload, 100% private and works offline in your browser."
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#17171d" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2e2e32" media="(prefers-color-scheme: dark)" />
     <meta name="author" content="Lyricron" />
     <meta
       name="keywords"
@@ -45,7 +46,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1 3 32 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='4' y1='6' x2='34' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40' stroke='url(%23m)' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6bff'/%3E%3Cg transform='translate(5.4 4) scale(.7)'%3E%3Cpath d='M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/g%3E%3C/svg%3E"
     />
 
     <script type="application/ld+json">
@@ -87,37 +88,41 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="./assets/fonts/ibm-plex-sans.woff2"
+      href="./assets/fonts/inter-latin-wght-normal.woff2"
     />
     <link rel="stylesheet" href="./assets/site.css" />
   </head>
   <body>
+    <svg width="0" height="0" class="icon-sprite" aria-hidden="true" focusable="false">
+<symbol id="i-play" viewBox="0 0 16 16"><path d="M 2 2.5 v 11 c 0 1.5 1.269531 1.492188 1.269531 1.492188 h 0.128907 c 0.246093 0.003906 0.488281 -0.050782 0.699218 -0.171876 l 9.796875 -5.597656 c 0.433594 -0.242187 0.65625 -0.734375 0.65625 -1.226562 c 0 -0.492188 -0.222656 -0.984375 -0.65625 -1.222656 l -9.796875 -5.597657 c -0.210937 -0.121093 -0.453125 -0.175781 -0.699218 -0.175781 h -0.128907 s -1.269531 0 -1.269531 1.5 z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 16 16"><path d="M 3 1 h 3 c 0.550781 0 1 0.449219 1 1 v 12 c 0 0.550781 -0.449219 1 -1 1 h -3 c -0.550781 0 -1 -0.449219 -1 -1 v -12 c 0 -0.550781 0.449219 -1 1 -1 z M 10 1 h 3 c 0.550781 0 1 0.449219 1 1 v 12 c 0 0.550781 -0.449219 1 -1 1 h -3 c -0.550781 0 -1 -0.449219 -1 -1 v -12 c 0 -0.550781 0.449219 -1 1 -1 z"/></symbol>
+<symbol id="i-skip-back" viewBox="0 0 16 16"><path d="M 15 3 v 10 c 0 1 -1.085938 1 -1.085938 1 h -0.113281 c -0.210937 0 -0.417969 -0.046875 -0.601562 -0.148438 l -8.398438 -4.800781 c -0.375 -0.207031 -0.5625 -0.628906 -0.5625 -1.050781 s 0.1875 -0.84375 0.5625 -1.050781 l 8.398438 -4.800781 c 0.183593 -0.101563 0.390625 -0.148438 0.601562 -0.148438 h 0.113281 s 1.085938 0 1.085938 1 z M 1.5 2 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 11 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -11 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z"/></symbol>
+<symbol id="i-skip-forward" viewBox="0 0 16 16"><path d="M 1 3 v 10 c 0 1 1.085938 1 1.085938 1 h 0.113281 c 0.210937 0 0.417969 -0.046875 0.601562 -0.148438 l 8.398438 -4.800781 c 0.375 -0.207031 0.5625 -0.628906 0.5625 -1.050781 s -0.1875 -0.84375 -0.5625 -1.050781 l -8.398438 -4.800781 c -0.183593 -0.101563 -0.390625 -0.148438 -0.601562 -0.148438 h -0.113281 s -1.085938 0 -1.085938 1 z M 14.5 2 h -1 c -0.277344 0 -0.5 0.222656 -0.5 0.5 v 11 c 0 0.277344 0.222656 0.5 0.5 0.5 h 1 c 0.277344 0 0.5 -0.222656 0.5 -0.5 v -11 c 0 -0.277344 -0.222656 -0.5 -0.5 -0.5 z"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><path d="M 6.5 0 c -3.578125 0 -6.5 2.921875 -6.5 6.5 s 2.921875 6.496094 6.5 6.496094 c 1.429688 0 2.753906 -0.464844 3.828125 -1.253906 l 2.945313 2.945312 c 0.957031 0.9375 2.363281 -0.5 1.40625 -1.4375 l -2.929688 -2.929688 c 0.785156 -1.074218 1.25 -2.394531 1.25 -3.820312 c 0 -3.578125 -2.921875 -6.5 -6.5 -6.5 z m 0 2 c 2.496094 0 4.5 2.003906 4.5 4.5 s -2.003906 4.496094 -4.5 4.496094 s -4.5 -2 -4.5 -4.496094 s 2.003906 -4.5 4.5 -4.5 z"/></symbol>
+<symbol id="i-check-round" viewBox="0 0 16 16"><path d="M 11.453125 5.414062 c 0.789063 0.050782 1.144531 1.007813 0.585937 1.566407 l -3.988281 4.121093 c -0.359375 0.359376 -0.941406 0.359376 -1.300781 0 l -2.382812 -2.300781 c -0.867188 -0.867187 0.433593 -2.167969 1.300781 -1.300781 l 1.730469 1.652344 l 3.339843 -3.472656 c 0.1875 -0.191407 0.449219 -0.285157 0.714844 -0.265626 z M 7.996094 0 c -4.402344 0 -7.996094 3.59375 -7.996094 8 s 3.59375 8 7.996094 8 c 4.40625 0 7.996094 -3.59375 7.996094 -8 s -3.589844 -8 -7.996094 -8 z m 0 2 c 3.324218 0 5.996094 2.675781 5.996094 6 s -2.671876 6 -5.996094 6 c -3.324219 0 -5.996094 -2.675781 -5.996094 -6 s 2.671875 -6 5.996094 -6 z"/></symbol>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M 13.753906 4.660156 c 0.175782 -0.199218 0.261719 -0.460937 0.246094 -0.726562 c -0.019531 -0.265625 -0.140625 -0.511719 -0.339844 -0.6875 c -0.199218 -0.175782 -0.460937 -0.261719 -0.726562 -0.246094 c -0.265625 0.019531 -0.511719 0.140625 -0.6875 0.339844 l -6.296875 7.195312 l -2.242188 -2.242187 c -0.390625 -0.390625 -1.023437 -0.390625 -1.414062 0 c -0.1875 0.1875 -0.292969 0.441406 -0.292969 0.707031 s 0.105469 0.519531 0.292969 0.707031 l 3 3 c 0.195312 0.195313 0.464843 0.304688 0.738281 0.292969 c 0.277344 -0.007812 0.539062 -0.132812 0.722656 -0.339844 z"/></symbol>
+<symbol id="i-keyboard" viewBox="0 0 16 16"><path d="M 2.5 2 c -1.367188 0 -2.5 1.132812 -2.5 2.5 v 7 c 0 1.367188 1.132812 2.5 2.5 2.5 h 11 c 1.367188 0 2.5 -1.132812 2.5 -2.5 v -7 c 0 -1.367188 -1.132812 -2.5 -2.5 -2.5 z m 0 2 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.242188 0.171875 -0.445312 0.398438 -0.488281 c 0.03125 -0.007813 0.066406 -0.011719 0.101562 -0.011719 z m 3 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 3 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 3 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m -8 3 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 3 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 3 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 3 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m -10 3 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 3 0 h 4 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -4 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z m 6 0 h 1 c 0.277344 0 0.5 0.222656 0.5 0.5 v 1 c 0 0.277344 -0.222656 0.5 -0.5 0.5 h -1 c -0.277344 0 -0.5 -0.222656 -0.5 -0.5 v -1 c 0 -0.277344 0.222656 -0.5 0.5 -0.5 z"/></symbol>
+<symbol id="i-save" viewBox="0 0 16 16"><path d="M 8 0 c -0.550781 0 -1 0.449219 -1 1 v 8.585938 l -1.292969 -1.292969 c -0.1875 -0.1875 -0.441406 -0.292969 -0.707031 -0.292969 s -0.519531 0.105469 -0.707031 0.292969 c -0.390625 0.390625 -0.390625 1.023437 0 1.414062 l 3 3 c 0.390625 0.390625 1.023437 0.390625 1.414062 0 l 3 -3 c 0.390625 -0.390625 0.390625 -1.023437 0 -1.414062 s -1.023437 -0.390625 -1.414062 0 l -1.292969 1.292969 v -8.585938 c 0 -0.550781 -0.449219 -1 -1 -1 z m -7 14 v 2 h 14 v -2 z"/></symbol>
+<symbol id="i-open-file" viewBox="0 0 16 16"><path d="M 3 1 c -1.644531 0 -3 1.355469 -3 3 v 8 c 0 1.644531 1.355469 3 3 3 h 8.882812 c 0.832032 0 1.578126 -0.402344 2.054688 -0.9375 c 0.472656 -0.53125 0.738281 -1.167969 0.910156 -1.800781 l 0.972656 -2.609375 c 0.390626 -1.449219 -0.09375 -2.652344 -0.820312 -3.167969 c -0.484375 -0.34375 -0.714844 -0.292969 -1 -0.324219 v -1.160156 c 0 -0.855469 -0.558594 -1.589844 -1.09375 -1.828125 c -0.53125 -0.238281 -1.011719 -0.167969 -1.011719 -0.167969 l 0.105469 -0.003906 h -3.585938 l -1.707031 -1.707031 c -0.1875 -0.1875 -0.441406 -0.292969 -0.707031 -0.292969 z m 0 2 h 2.585938 l 1.707031 1.707031 c 0.1875 0.1875 0.441406 0.292969 0.707031 0.292969 h 4 c 0.035156 0 0.070312 -0.003906 0.105469 -0.007812 c 0 0 0.019531 0.019531 -0.011719 0.003906 c -0.035156 -0.011719 -0.09375 -0.25 -0.09375 0.003906 v 2 c 0 0.550781 0.449219 1 1 1 c 1 0 1.046875 0.703125 0.886719 1.128906 l -0.972657 2.609375 c -0.117187 0.4375 -0.296874 0.800781 -0.472656 0.996094 c -0.175781 0.199219 -0.285156 0.265625 -0.558594 0.265625 h -8.882812 c -0.570312 0 -1 -0.429688 -1 -1 v -8 c 0 -0.570312 0.46875 -0.792969 1 -1 z M 7 6 l 0.042969 0.003906 c -0.914063 -0.042968 -1.75 0.390625 -2.195313 0.96875 c -0.710937 1.222656 -1.15625 2.277344 -1.800781 3.71875 c -0.171875 0.523438 0.117187 1.089844 0.640625 1.261719 c 0.527344 0.171875 1.09375 -0.117187 1.261719 -0.640625 c 0.488281 -1.011719 0.921875 -1.816406 1.339843 -2.808594 c 0.210938 -0.503906 0.703126 -0.492187 0.898438 -0.503906 h 5.8125 c 0.550781 0 1 -0.449219 1 -1 s -0.449219 -1 -1 -1 z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 16 16"><path d="M 12.277344 0.832031 c -0.578125 0.007813 -1.167969 0.230469 -1.691406 0.753907 l -9 9 c -0.375 0.375 -0.585938 0.882812 -0.585938 1.414062 v 3 h 3 c 0.53125 0 1.039062 -0.210938 1.414062 -0.585938 l 9 -9 c 1.789063 -1.789062 0.082032 -4.390624 -1.890624 -4.570312 c -0.082032 -0.011719 -0.164063 -0.011719 -0.246094 -0.011719 z m -1.777344 3.605469 l 1.0625 1.0625 l -7.0625 7.0625 l -1.0625 -1.0625 z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 16 16"><path d="M 0 3 c 0 -1.644531 1.355469 -3 3 -3 h 5 c 1.644531 0 3 1.355469 3 3 c 0 0.550781 -0.449219 1 -1 1 s -1 -0.449219 -1 -1 c 0 -0.570312 -0.429688 -1 -1 -1 h -5 c -0.570312 0 -1 0.429688 -1 1 v 5 c 0 0.570312 0.429688 1 1 1 c 0.550781 0 1 0.449219 1 1 s -0.449219 1 -1 1 c -1.644531 0 -3 -1.355469 -3 -3 z m 5 5 c 0 -1.644531 1.355469 -3 3 -3 h 5 c 1.644531 0 3 1.355469 3 3 v 5 c 0 1.644531 -1.355469 3 -3 3 h -5 c -1.644531 0 -3 -1.355469 -3 -3 z m 2 0 v 5 c 0 0.570312 0.429688 1 1 1 h 5 c 0.570312 0 1 -0.429688 1 -1 v -5 c 0 -0.570312 -0.429688 -1 -1 -1 h -5 c -0.570312 0 -1 0.429688 -1 1 z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 16 16"><path d="M 8.492188 0.0546875 c -4.128907 0 -7.488282 3.3554685 -7.488282 7.4882815 c 0 4.128906 3.359375 7.484375 7.488282 7.484375 c 4.128906 0 7.488281 -3.355469 7.488281 -7.484375 c 0 -4.132813 -3.359375 -7.4882815 -7.488281 -7.4882815 z m 0 1.9726565 c 3.050781 0 5.511718 2.464844 5.511718 5.515625 c 0 3.046875 -2.460937 5.511719 -5.511718 5.511719 c -3.050782 0 -5.511719 -2.464844 -5.511719 -5.511719 c 0 -3.050781 2.460937 -5.515625 5.511719 -5.515625 z m 3.007812 2.007812 c -0.03125 0 -0.066406 0 -0.101562 0.007813 c -0.097657 0.023437 -0.183594 0.078125 -0.25 0.15625 l -2.65625 2.65625 l -1.65625 -1.65625 c -0.109376 -0.179688 -0.3125 -0.269531 -0.515626 -0.234375 c -0.207031 0.039062 -0.363281 0.199218 -0.402343 0.402344 c -0.039063 0.203124 0.054687 0.410156 0.230469 0.519531 l 2 2 c 0.191406 0.179687 0.496093 0.179687 0.6875 0 l 3 -3 c 0.136718 -0.140625 0.179687 -0.351563 0.109374 -0.535157 c -0.074218 -0.183593 -0.246093 -0.308593 -0.445312 -0.316406 z"/></symbol>
+<symbol id="i-add" viewBox="0 0 16 16"><path d="M 7 1 v 6 h -6 v 2 h 6 v 6 h 2 v -6 h 6 v -2 h -6 v -6 z"/></symbol>
+<symbol id="i-remove" viewBox="0 0 16 16"><path d="M 1 7 h 14 v 2 h -14 z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 16 16"><path d="M 5 2 c -0.265625 0 -0.519531 0.105469 -0.707031 0.292969 l -4 4 c -0.3906252 0.390625 -0.3906252 1.023437 0 1.414062 l 4 4 c 0.390625 0.390625 1.023437 0.390625 1.414062 0 s 0.390625 -1.023437 0 -1.414062 l -2.292969 -2.292969 h 8.585938 c 1.117188 0 2 0.882812 2 2 s -0.882812 2 -2 2 c -0.550781 0 -1 0.449219 -1 1 s 0.449219 1 1 1 c 2.199219 0 4 -1.800781 4 -4 s -1.800781 -4 -4 -4 h -8.585938 l 2.292969 -2.292969 c 0.390625 -0.390625 0.390625 -1.023437 0 -1.414062 c -0.1875 -0.1875 -0.441406 -0.292969 -0.707031 -0.292969 z"/></symbol>
+<symbol id="i-redo" viewBox="0 0 16 16"><path d="M 11 2 c 0.265625 0 0.519531 0.105469 0.707031 0.292969 l 4 4 c 0.390625 0.390625 0.390625 1.023437 0 1.414062 l -4 4 c -0.390625 0.390625 -1.023437 0.390625 -1.414062 0 s -0.390625 -1.023437 0 -1.414062 l 2.292969 -2.292969 h -8.585938 c -1.117188 0 -2 0.882812 -2 2 s 0.882812 2 2 2 c 0.550781 0 1 0.449219 1 1 s -0.449219 1 -1 1 c -2.195312 0 -4 -1.800781 -4 -4 s 1.804688 -4 4 -4 h 8.585938 l -2.292969 -2.292969 c -0.390625 -0.390625 -0.390625 -1.023437 0 -1.414062 c 0.1875 -0.1875 0.441406 -0.292969 0.707031 -0.292969 z"/></symbol>
+<symbol id="i-select" viewBox="0 0 16 16"><path d="M 11.453125 5.414062 c 0.789063 0.050782 1.144531 1.007813 0.585937 1.566407 l -3.988281 4.121093 c -0.359375 0.359376 -0.941406 0.359376 -1.300781 0 l -2.382812 -2.300781 c -0.867188 -0.867187 0.433593 -2.167969 1.300781 -1.300781 l 1.730469 1.652344 l 3.339843 -3.472656 c 0.1875 -0.191407 0.449219 -0.285157 0.714844 -0.265626 z M 7.996094 0 c -4.402344 0 -7.996094 3.59375 -7.996094 8 s 3.59375 8 7.996094 8 c 4.40625 0 7.996094 -3.59375 7.996094 -8 s -3.589844 -8 -7.996094 -8 z m 0 2 c 3.324218 0 5.996094 2.675781 5.996094 6 s -2.671876 6 -5.996094 6 c -3.324219 0 -5.996094 -2.675781 -5.996094 -6 s 2.671875 -6 5.996094 -6 z"/></symbol>
+<symbol id="i-subtitles" viewBox="0 0 16 16"><path d="M 3 1 c -1.644531 0 -3 1.355469 -3 3 v 8 c 0 1.644531 1.355469 3 3 3 h 10 c 1.644531 0 3 -1.355469 3 -3 v -8 c 0 -1.644531 -1.355469 -3 -3 -3 z m 0 2 h 10 c 0.554688 0 1 0.445312 1 1 v 8 c 0 0.554688 -0.5 1 -1 1 h -10 c -0.570312 0 -1 -0.429688 -1 -1 v -8 c 0 -0.554688 0.445312 -1 1 -1 z m 0 6 v 1 h 4 v -1 z m 5 0 v 1 h 3 v -1 z m 4 0 v 1 h 1 v -1 z m -9 2 v 1 h 2 v -1 z m 3 0 v 1 h 3 v -1 z m 4 0 v 1 h 3 v -1 z"/></symbol>
+<symbol id="i-audio" viewBox="0 0 16 16"><path d="M 8 1 c -1.644531 0 -3 1.355469 -3 3 v 4.34375 c -0.457031 -0.21875 -0.964844 -0.34375 -1.5 -0.34375 c -1.921875 0 -3.5 1.578125 -3.5 3.5 s 1.578125 3.5 3.5 3.5 c 1.914062 0 3.492188 -1.570312 3.5 -3.480469 c 0 -0.007812 0 -0.011719 0 -0.019531 v -7.5 c 0 -0.5625 0.4375 -1 1 -1 h 4 c 0.5625 0 1 0.4375 1 1 v 4.34375 c -0.457031 -0.21875 -0.964844 -0.34375 -1.5 -0.34375 c -1.921875 0 -3.5 1.578125 -3.5 3.5 s 1.578125 3.5 3.5 3.5 s 3.5 -1.578125 3.5 -3.5 v -7.5 c 0 -1.644531 -1.355469 -3 -3 -3 z m -4.5 9 c 0.839844 0 1.5 0.660156 1.5 1.5 v 0.015625 c -0.007812 0.832031 -0.664062 1.484375 -1.5 1.484375 c -0.839844 0 -1.5 -0.660156 -1.5 -1.5 s 0.660156 -1.5 1.5 -1.5 z m 8 0 c 0.839844 0 1.5 0.660156 1.5 1.5 s -0.660156 1.5 -1.5 1.5 s -1.5 -0.660156 -1.5 -1.5 s 0.660156 -1.5 1.5 -1.5 z"/></symbol>
+<symbol id="i-list" viewBox="0 0 16 16"><path d="M 2.5 2.007812 s -0.5 0.222657 -0.5 0.5 v 0.988282 c 0 0.273437 0.5 0.5 0.5 0.5 h 1 s 0.5 -0.226563 0.5 -0.5 v -0.988282 c 0 -0.277343 -0.5 -0.5 -0.5 -0.5 z m 4 0 c -0.277344 0 -0.5 0.222657 -0.5 0.5 v 0.988282 c 0 0.273437 0.222656 0.5 0.5 0.5 h 8 c 0.277344 0 0.5 -0.226563 0.5 -0.5 v -0.988282 c 0 -0.277343 -0.222656 -0.5 -0.5 -0.5 z m -4 5 s -0.5 0.222657 -0.5 0.5 v 0.988282 c 0 0.273437 0.5 0.5 0.5 0.5 h 1 s 0.5 -0.226563 0.5 -0.5 v -0.988282 c 0 -0.277343 -0.5 -0.5 -0.5 -0.5 z m 4 0 s -0.5 0.222657 -0.5 0.5 v 0.988282 c 0 0.273437 0.222656 0.5 0.5 0.5 h 8 c 0.277344 0 0.5 -0.226563 0.5 -0.5 v -0.988282 c 0 -0.277343 -0.5 -0.5 -0.5 -0.5 z m -4 5 c -0.277344 0 -0.5 0.222657 -0.5 0.5 v 0.988282 c 0 0.273437 0.5 0.5 0.5 0.5 h 1 s 0.5 -0.226563 0.5 -0.5 v -0.988282 c 0 -0.277343 -0.222656 -0.5 -0.5 -0.5 z m 4 0 c -0.277344 0 -0.5 0.222657 -0.5 0.5 v 0.988282 c 0 0.273437 0.222656 0.5 0.5 0.5 h 8 c 0.277344 0 0.5 -0.226563 0.5 -0.5 v -0.988282 c 0 -0.277343 -0.222656 -0.5 -0.5 -0.5 z"/></symbol>
+<symbol id="i-menu" viewBox="0 0 16 16"><path d="M 1 2 h 14 v 2 h -14 z M 1 7 h 14 v 2 h -14 z M 1 12 h 14 v 2 h -14 z"/></symbol>
+<symbol id="i-go-next" viewBox="0 0 16 16"><path d="M 4 2 c 0 -0.265625 0.105469 -0.519531 0.292969 -0.707031 c 0.390625 -0.390625 1.023437 -0.390625 1.414062 0 l 6 6 c 0.1875 0.1875 0.292969 0.441406 0.292969 0.707031 s -0.105469 0.519531 -0.292969 0.707031 l -6 6 c -0.390625 0.390625 -1.023437 0.390625 -1.414062 0 c -0.1875 -0.1875 -0.292969 -0.441406 -0.292969 -0.707031 s 0.105469 -0.519531 0.292969 -0.707031 l 5.292969 -5.292969 l -5.292969 -5.292969 c -0.1875 -0.1875 -0.292969 -0.441406 -0.292969 -0.707031 z"/></symbol>
+<symbol id="i-drag-accept" viewBox="0 0 16 16"><path d="M 3 0 c -1.644531 0 -3 1.355469 -3 3 v 10 c 0 1.644531 1.355469 3 3 3 h 10 c 1.644531 0 3 -1.355469 3 -3 v -8 c 0 -1.644531 -1.355469 -3 -3 -3 h -3.585938 l -1.707031 -1.707031 c -0.1875 -0.1875 -0.441406 -0.292969 -0.707031 -0.292969 z m 0 2 h 3.585938 l 1.707031 1.707031 c 0.1875 0.1875 0.441406 0.292969 0.707031 0.292969 h 4 c 0.5625 0 1 0.4375 1 1 v 5 h -12 v -7 c 0 -0.5625 0.4375 -1 1 -1 z m -1 10 h 12 v 1 c 0 0.5625 -0.4375 1 -1 1 h -10 c -0.5625 0 -1 -0.4375 -1 -1 z"/></symbol>
+    </svg>
     <header class="nav">
       <div class="wrap nav-row">
         <a class="brand-mark" href="#top">
-          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient
-                id="navGrad"
-                x1="4"
-                y1="6"
-                x2="34"
-                y2="40"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0" stop-color="#a78bfa" />
-                <stop offset="1" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
-              stroke="url(#navGrad)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </svg>
+          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
           Lyricron
         </a>
         <nav class="nav-links" id="nav-links">
@@ -134,19 +139,10 @@
           aria-expanded="false"
           aria-controls="nav-links"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 6h18M3 12h18M3 18h18" />
-          </svg>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M 1 2 h 14 v 2 h -14 z M 1 7 h 14 v 2 h -14 z M 1 12 h 14 v 2 h -14 z" /></svg>
         </button>
         <div class="nav-actions">
+          <a class="btn btn-primary btn-sm" href="./app/">Launch app</a>
           <a
             class="icon-btn"
             href="https://github.com/PaperNick/lyricron"
@@ -193,34 +189,95 @@
     </header>
 
     <main id="top">
-      <section class="hero" style="border-top: none">
+      <section class="hero">
         <div class="wrap">
-          <div class="hero-grid">
-            <div class="hero-heading">
-              <h1>Every line,<br /><em>right on time.</em></h1>
-            </div>
-            <div class="hero-shot">
-              <div class="shot-frame desktop">
-                <img
-                  src="./screenshots/step-03-annotate-desktop.webp"
-                  alt="Lyricron's desktop editor mid-annotation, with the Annotate button active for the next line"
-                  loading="eager"
-                  fetchpriority="high"
-                />
+          <div class="hero-icon">
+            <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
+          </div>
+          <h1>Every line,<br /><em>right on time.</em></h1>
+          <p class="hero-desc">
+            Play a track, tap along, and export a ready-to-use LRC file. Lyricron times your
+            lyrics to the millisecond while you listen.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./app/">Launch app</a>
+            <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+          </div>
+          <p class="hero-note">
+            <svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>
+            100% private. Works offline.
+          </p>
+
+          <div
+            class="hero-window win"
+            id="demo"
+            role="img"
+            aria-label="The Lyricron editor: lyrics on the left, timestamps on the right, and an Annotate button that stamps each line as the song plays"
+          >
+            <div class="w-bar" aria-hidden="true">
+              <div class="w-start">
+                <span class="w-btn"><svg class="ic"><use href="#i-add" /></svg>New</span>
+                <span class="w-linked"><span class="w-ico"><svg class="ic"><use href="#i-undo" /></svg></span><span class="w-ico"><svg class="ic"><use href="#i-redo" /></svg></span></span>
+              </div>
+              <div class="w-title">
+                <svg viewBox="1 3 32 40" fill="none"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <span><b>Lyricron</b><small>night-drive-demo.mp3</small></span>
+              </div>
+              <div class="w-end">
+                <span class="w-btn suggested"><svg class="ic"><use href="#i-save" /></svg>Export</span>
+                <span class="w-ico"><svg class="ic"><use href="#i-menu" /></svg></span>
               </div>
             </div>
-            <div class="hero-desc-block">
-              <p class="hero-desc">
-                Play a track, tap along, and export a ready-to-use LRC file. Lyricron times your
-                lyrics to the millisecond while you listen, no account, no upload, nothing ever
-                leaves your device.
-              </p>
-              <div class="hero-actions">
-                <a class="btn btn-primary" href="./app/">Launch app</a>
-                <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+            <div class="w-panes" aria-hidden="true">
+              <div class="w-pane">
+                <div class="w-phead"><span>Lyrics<small>8 lines</small></span><span class="w-btn"><svg class="ic"><use href="#i-add" /></svg>Add lyrics</span></div>
+                <div class="w-rows">
+                  <div class="row" data-i="0"><span class="no">1</span><span class="txt">Under the lights</span></div>
+                  <div class="row" data-i="1"><span class="no">2</span><span class="txt">We're chasing the night, chasing the night</span></div>
+                  <div class="row" data-i="2"><span class="no">3</span><span class="txt">Louder than sound, 심장이 뛰어</span></div>
+                  <div class="row" data-i="3"><span class="no">4</span><span class="txt">Every step, 그대로 느껴져</span></div>
+                  <div class="row" data-i="4"><span class="no">5</span><span class="txt gap">Instrumental break</span></div>
+                  <div class="row" data-i="5"><span class="no">6</span><span class="txt">Hold on tight, don't let it go</span></div>
+                  <div class="row" data-i="6"><span class="no">7</span><span class="txt">눈부신 순간, it's ours tonight</span></div>
+                  <div class="row" data-i="7"><span class="no">8</span><span class="txt">리듬을 따라, right on time</span></div>
+                </div>
               </div>
+              <div class="w-pane">
+                <div class="w-phead"><span>Timing</span><span class="w-seg"><span class="on">Edit</span><span>Preview</span></span></div>
+                <div class="w-rows">
+                  <div class="row timing timed" data-i="0"><span class="ts">00:08.00</span><span class="txt">Under the lights</span></div>
+                  <div class="row timing timed" data-i="1"><span class="ts">00:23.00</span><span class="txt">We're chasing the night, chasing the night</span></div>
+                  <div class="row timing timed active" data-i="2"><span class="ts">00:38.00</span><span class="txt">Louder than sound, 심장이 뛰어</span></div>
+                  <div class="row timing next" data-i="3"><span class="ts">--:--.--</span><span class="txt">Every step, 그대로 느껴져</span></div>
+                  <div class="row timing" data-i="4"><span class="ts">--:--.--</span><span class="txt gap">Instrumental break</span></div>
+                  <div class="row timing" data-i="5"><span class="ts">--:--.--</span><span class="txt">Hold on tight, don't let it go</span></div>
+                  <div class="row timing" data-i="6"><span class="ts">--:--.--</span><span class="txt">눈부신 순간, it's ours tonight</span></div>
+                  <div class="row timing" data-i="7"><span class="ts">--:--.--</span><span class="txt">리듬을 따라, right on time</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="w-dock" aria-hidden="true">
+              <div class="w-ctl">
+                <span class="w-ico"><svg class="ic"><use href="#i-skip-back" /></svg></span>
+                <span class="w-play"><svg class="ic"><use href="#i-pause" /></svg></span>
+                <span class="w-ico"><svg class="ic"><use href="#i-skip-forward" /></svg></span>
+              </div>
+              <div class="w-next"><small>Next</small><span id="demo-next">Every step, 그대로 느껴져</span></div>
+              <div class="w-scrub"><span id="demo-clock">0:39</span><div class="w-scale"><i id="demo-fill"></i><b id="demo-knob"></b></div><span>2:51</span></div>
+              <span class="w-annot" id="demo-annot">Annotate <span class="kbd">Enter</span></span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="facts" aria-label="At a glance">
+        <div class="wrap">
+          <ul class="facts">
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg><div><b>No account</b><span>Open the page and start timing.</span></div></li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg><div><b>Nothing uploaded</b><span>Audio and lyrics stay in your browser.</span></div></li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg><div><b>Works offline</b><span>No connection needed once it has loaded.</span></div></li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg><div><b>Free and open source</b><span>Plain .lrc or .srt files, no lock-in.</span></div></li>
+          </ul>
         </div>
       </section>
 
@@ -232,204 +289,125 @@
             <p>No re-recording, no separate timing app. You time the lyrics by listening once.</p>
           </div>
 
-          <div class="walkthrough">
-            <div class="walk-step">
-              <div class="walk-text">
-                <span class="walk-index">Step 01</span>
-                <h3>Drop a track</h3>
-                <p>Drag an MP3 or video file anywhere on the page, or pick one from disk.</p>
-              </div>
-              <div class="walk-shots">
-                <div class="shot-frame mobile solo">
-                  <img
-                    src="./screenshots/step-01-load.webp"
-                    alt="Lyricron's upload screen on mobile, with a dropzone for an audio or video file"
-                    loading="lazy"
-                  />
+          <div class="steps">
+            <article class="step">
+              <span class="walk-index">Step 1</span>
+              <h3>Drop a track</h3>
+              <p>Drag an MP3 or video file anywhere on the page, or pick one from disk.</p>
+              <div class="step-vis" aria-hidden="true">
+                <div class="drop">
+                  <svg viewBox="0 0 16 16"><use href="#i-open-file" /></svg>
+                  <b>Drop an audio or video file</b>
+                  <small>Anywhere on the page, or click to browse</small>
                 </div>
+                <div class="file-chip"><svg viewBox="0 0 16 16"><use href="#i-audio" /></svg><span class="file-name">night-drive-demo.mp3</span><small>2:51</small></div>
               </div>
-            </div>
+            </article>
 
-            <div class="walk-step reverse">
-              <div class="walk-text">
-                <span class="walk-index">Step 02</span>
-                <h3>Add the lyrics</h3>
-                <p>
-                  Type them by hand, import an existing .lrc or .txt file, or search LRCLIB for
-                  synced or plain lyrics.
-                </p>
-              </div>
-              <div class="walk-shots">
-                <div class="shot-frame mobile">
-                  <img
-                    src="./screenshots/step-02-add-lyrics.webp"
-                    alt="The three ways to add lyrics: enter manually, search LRCLIB, or import a file"
-                    loading="lazy"
-                  />
-                </div>
-                <div class="shot-frame mobile">
-                  <img
-                    src="./screenshots/step-02-lrclib-search.webp"
-                    alt="LRCLIB search results showing a matched track with duration and sync status"
-                    loading="lazy"
-                  />
+            <article class="step">
+              <span class="walk-index">Step 2</span>
+              <h3>Add the lyrics</h3>
+              <p>Load them from the file's tags, search LRCLIB, import a .lrc or .txt, or type them by hand.</p>
+              <div class="step-vis" aria-hidden="true">
+                <div class="boxed">
+                  <div class="arow hl"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-audio" /></svg></span><span class="body"><b>Load from MP3 tags</b><small>Found 11 lines saved inside this file</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+                  <div class="arow"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-search" /></svg></span><span class="body"><b>Search LRCLIB</b><small>Find synced lyrics automatically</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+                  <div class="arow"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-open-file" /></svg></span><span class="body"><b>Import a file</b><small>.lrc, .txt or .srt</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+                  <div class="arow"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-edit" /></svg></span><span class="body"><b>Type or paste</b><small>Write the lyrics yourself</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
                 </div>
               </div>
-            </div>
+            </article>
 
-            <div class="walk-step">
-              <div class="walk-text">
-                <span class="walk-index">Step 03</span>
-                <h3>Tap to annotate</h3>
-                <p>
-                  Press play, and hit Annotate the instant each line starts. The button lights up
-                  the moment you're allowed to. On desktop or mobile, it works the same way.
-                </p>
-              </div>
-              <div class="walk-shots">
-                <div class="shot-frame mobile solo">
-                  <img
-                    src="./screenshots/step-03-annotate-mobile.webp"
-                    alt="Mobile editor mid-annotation, with the Annotate button active for the next line"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="walk-step reverse">
-              <div class="walk-text">
-                <span class="walk-index">Step 04</span>
-                <h3>Preview, then export</h3>
-                <p>
-                  Watch the finished sync playback with the active line highlighted in real time,
-                  then copy or download a ready-to-use .lrc file.
-                </p>
-              </div>
-              <div class="walk-shots">
-                <div class="shot-frame mobile solo">
-                  <img
-                    src="./screenshots/step-04-preview-mobile.webp"
-                    alt="Mobile preview mode showing every line annotated and ready to export"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="power-tip">
-            <div class="power-tip-text">
-              <span class="kicker">Prefer the keyboard?</span>
-              <h3>Every action has a shortcut</h3>
+            <article class="step">
+              <span class="walk-index">Step 3</span>
+              <h3>Tap to annotate</h3>
               <p>
-                Play/pause, annotate, undo, seek, and nudge timestamps, all without touching the
-                mouse. Open the shortcuts reference any time from the keyboard icon in the nav.
+                Press play, and hit Annotate the instant each line starts. The next line is always
+                marked, so you never lose your place.
               </p>
-            </div>
-            <div class="shot-frame mobile solo">
-              <img
-                src="./screenshots/keyboard-shortcuts-mobile.webp"
-                alt="Keyboard shortcuts reference open on mobile"
-                loading="lazy"
-              />
-            </div>
+              <div class="step-vis" aria-hidden="true">
+                <div class="mini-win">
+                  <div class="w-rows">
+                    <div class="row timing timed"><span class="ts">00:23.00</span><span class="txt">We're chasing the night</span></div>
+                    <div class="row timing timed active"><span class="ts">00:38.00</span><span class="txt">Louder than sound</span></div>
+                    <div class="row timing next"><span class="ts">--:--.--</span><span class="txt">Every step, feel it now</span></div>
+                  </div>
+                  <div class="mini-bar">
+                    <div class="w-next"><small>Next</small><span>Every step, feel it now</span></div>
+                    <span class="w-annot">Annotate <span class="kbd">Enter</span></span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="step">
+              <span class="walk-index">Step 4</span>
+              <h3>Preview, then export</h3>
+              <p>
+                Watch the finished sync play back with the active line highlighted, then copy or
+                download a ready-to-use .lrc file.
+              </p>
+              <div class="step-vis" aria-hidden="true">
+                <div class="wall">
+                  <p class="past">Under the lights</p>
+                  <p class="on">We're chasing the night</p>
+                  <p class="later">Louder than sound</p>
+                </div>
+                <div class="export-row">
+                  <span class="w-btn"><svg class="ic"><use href="#i-copy" /></svg>Copy</span>
+                  <span class="w-btn suggested"><svg class="ic"><use href="#i-save" /></svg>Download</span>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
-      <section id="bulk-actions">
-        <div class="wrap">
-          <div class="bulk">
-            <div class="bulk-copy">
-              <span class="kicker">Bulk actions</span>
-              <h2>Retime a whole verse in one move</h2>
-              <p>
-                Select a run of adjacent lines and act on all of them at once: the whole edit is
-                a single undo step.
-              </p>
-              <ul>
-                <li>
-                  <strong>Select any way:</strong> click on the checkbox, Shift-click a range, or drag across lines.
-                </li>
-                <li>
-                  <strong>Act on selected lines:</strong> &minus;50 / +50 ms shifts, align the
-                  block to the playhead, or clear its timestamps.
-                </li>
-                <li>
-                  <strong>Fully keyboard-driven:</strong> <code>Shift + ↑/↓</code> extends selection,
-                  <code>[</code> and <code>]</code> shifts time, <code>Delete</code> clears timestamps,
-                  <code>Esc</code> cancels.
-                </li>
-                <li>
-                  <strong>Mobile-friendly:</strong> long-press to select, tap to add lines.
-                </li>
-              </ul>
+      <section id="keyboard">
+        <div class="wrap duo">
+          <div class="duo-copy" id="bulk-actions">
+            <span class="kicker">Bulk actions</span>
+            <h2>Retime a whole verse in one move</h2>
+            <p>
+              Select a run of adjacent lines and act on all of them at once. The whole edit is a
+              single undo step.
+            </p>
+            <div class="win" role="img" aria-label="Four lyric lines selected, with a bar offering minus 50 and plus 50 millisecond shifts">
+              <div class="selbar" aria-hidden="true">
+                <span>4 <span class="long">lines </span>selected</span>
+                <span class="w-btn">-50 ms</span>
+                <span class="w-btn">+50 ms</span>
+                <span class="w-btn">Align<span class="long">to playhead</span></span>
+              </div>
+              <div class="w-rows" aria-hidden="true">
+                <div class="row timing pick"><span class="chk"></span><span class="ts">00:08.00</span><span class="txt">Under the lights</span></div>
+                <div class="row timing pick sel"><span class="chk"><svg viewBox="0 0 16 16"><use href="#i-check" /></svg></span><span class="ts">00:23.05</span><span class="txt">We're chasing the night</span></div>
+                <div class="row timing pick sel"><span class="chk"><svg viewBox="0 0 16 16"><use href="#i-check" /></svg></span><span class="ts">00:38.05</span><span class="txt">Louder than sound, 심장이 뛰어</span></div>
+                <div class="row timing pick sel"><span class="chk"><svg viewBox="0 0 16 16"><use href="#i-check" /></svg></span><span class="ts">00:53.05</span><span class="txt">Every step, 그대로 느껴져</span></div>
+                <div class="row timing pick sel"><span class="chk"><svg viewBox="0 0 16 16"><use href="#i-check" /></svg></span><span class="ts">01:06.05</span><span class="txt">Hold on tight, don't let it go</span></div>
+              </div>
             </div>
-            <div class="shot-frame desktop" style="width: 100%; max-width: 760px">
-              <img
-                src="./screenshots/bulk-actions-desktop.webp"
-                alt="Four lyric lines selected, each timestamp flashing green after a bulk +50 ms shift"
-                loading="lazy"
-              />
-            </div>
+            <p class="duo-note">
+              Click the checkbox, <span class="kbd">Shift</span>-click a range, or drag across
+              lines. On a phone, long-press to select.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <section id="features">
-        <div class="wrap">
-          <div class="section-head">
-            <span class="kicker">Built for the job</span>
-            <h2>Everything you need to time a song, nothing you don't</h2>
-          </div>
-          <div class="features">
-            <div class="feature">
-              <div class="feature-icon" aria-hidden="true">⇥</div>
-              <h3>Drag-and-drop import</h3>
-              <p>
-                Drop audio or video anywhere on the page, or use the file picker. Video plays as
-                audio only.
-              </p>
-            </div>
-            <div class="feature">
-              <div class="feature-icon" aria-hidden="true">⌨</div>
-              <h3>Keyboard-first annotating</h3>
-              <p>
-                Play, annotate, undo, redo, and seek without leaving the keyboard, with ±50ms
-                nudging.
-              </p>
-            </div>
-            <div class="feature">
-              <div class="feature-icon" aria-hidden="true">⌕</div>
-              <h3>LRCLIB search</h3>
-              <p>
-                Look up a track and pull in already-synced lyrics instead of typing from scratch.
-              </p>
-            </div>
-            <div class="feature">
-              <div class="feature-icon" aria-hidden="true">↺</div>
-              <h3>Full undo history</h3>
-              <p>
-                Every timestamp edit, shift, and clear is undoable. Experiment freely while you time
-                a song.
-              </p>
-            </div>
-            <div class="feature">
-              <div class="feature-icon" aria-hidden="true">▤</div>
-              <h3>Live preview</h3>
-              <p>
-                Watch the active line highlight in real time as playback moves through your timed
-                lyrics.
-              </p>
-            </div>
-            <div class="feature">
-              <div class="feature-icon" aria-hidden="true">⇩</div>
-              <h3>Copy and export LRC or SRT</h3>
-              <p>
-                Copy plain or timed lyrics to the clipboard, or download a ready-to-use .lrc or
-                .srt file.
-              </p>
+          <div class="duo-copy">
+            <span class="kicker">Prefer the keyboard?</span>
+            <h2>Every action has a shortcut</h2>
+            <p>
+              Play, annotate, undo, seek and nudge timestamps without touching the mouse. Press
+              <span class="kbd">?</span> in the app for the full list.
+            </p>
+            <div class="boxed">
+              <div class="kv"><span>Play / Pause</span><span class="keys"><span class="kbd">Space</span></span></div>
+              <div class="kv"><span>Annotate the next line</span><span class="keys"><span class="kbd">Enter</span></span></div>
+              <div class="kv"><span>Seek -5 s / +5 s</span><span class="keys"><span class="kbd">←</span><span class="kbd">→</span></span></div>
+              <div class="kv"><span>Shift the last line -50 / +50 ms</span><span class="keys"><span class="kbd">[</span><span class="kbd">]</span></span></div>
+              <div class="kv"><span>Extend the selection</span><span class="keys"><span class="kbd">Shift</span><span class="kbd">↑</span><span class="kbd">↓</span></span></div>
+              <div class="kv"><span>Delete the last timestamp</span><span class="keys"><span class="kbd">Delete</span></span></div>
+              <div class="kv"><span>Undo</span><span class="keys"><span class="kbd">Ctrl</span><span class="kbd">Z</span></span></div>
             </div>
           </div>
         </div>
@@ -437,49 +415,48 @@
 
       <section id="output">
         <div class="wrap">
-          <div class="section-head">
-            <span class="kicker">The editor</span>
-            <h2>One editor, one exported file</h2>
-            <p>
-              Plain lyrics on the left, timed lyrics on the right: this is what produced the file
-              below.
-            </p>
+          <div class="section-head center">
+            <span class="kicker">Plain text in, plain text out</span>
+            <h2>Standard formats</h2>
+            <p>Open them anywhere, edit by hand, or re-import to keep refining.</p>
           </div>
-          <div class="output-shot">
-            <div class="shot-frame desktop" style="width: 100%; max-width: 960px">
-              <img
-                src="./screenshots/output-editor-desktop.webp"
-                alt="The desktop editor with plain lyrics on the left and fully timed lyrics on the right"
-                loading="lazy"
-              />
-            </div>
-          </div>
-          <div class="output">
-            <div class="terminal">
-              <div class="terminal-bar">
-                <span class="terminal-dot"></span><span class="terminal-dot"></span
-                ><span class="terminal-dot"></span>
-                <span class="terminal-name">right-on-time.lrc</span>
+          <div class="formats">
+            <article class="format">
+              <div class="format-head">
+                <div class="format-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#i-audio" /></svg></div>
+                <div class="format-title">
+                  <h3>LRC</h3>
+                  <span class="format-ext">.lrc</span>
+                </div>
               </div>
-              <pre><span class="ts">[00:08.00]</span> <span class="ly">불빛 아래 (Under the lights)</span>
-<span class="ts">[00:23.00]</span> <span class="ly">We're chasing the night, chasing the night</span>
-<span class="ts">[00:38.00]</span> <span class="ly">louder than sound, 심장이 뛰어</span>
-<span class="ts">[00:53.00]</span> <span class="ly">every step, 그대로 느껴져</span></pre>
-            </div>
-            <div class="output-copy">
-              <span class="kicker">Plain text in, plain text out</span>
-              <h2>Standard LRC, nothing proprietary</h2>
-              <p style="color: var(--text-muted); margin-top: 12px">
-                Lyricron writes the same <code style="font-family: var(--font-mono)">.lrc</code>
-                format every karaoke and lyrics app already reads. Open it anywhere, edit it by
-                hand, or drop it straight back in to keep refining the timing.
+              <p>
+                Synced lyrics for music. The line-by-line format that music players, karaoke apps
+                and lyric displays read.
               </p>
               <ul>
-                <li>Millisecond-precision timestamps on every line</li>
-                <li>Copy to clipboard or download the file directly</li>
-                <li>Re-import your own .lrc to pick up where you left off</li>
+                <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>One timestamp per line, down to the centisecond</li>
+                <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>Sits next to the song file, same name</li>
+                <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>Import your own .lrc to pick up where you left off</li>
               </ul>
-            </div>
+            </article>
+            <article class="format">
+              <div class="format-head">
+                <div class="format-icon" aria-hidden="true"><svg viewBox="0 0 16 16"><use href="#i-subtitles" /></svg></div>
+                <div class="format-title">
+                  <h3>SRT</h3>
+                  <span class="format-ext">.srt</span>
+                </div>
+              </div>
+              <p>
+                Subtitles for video. Each line gets a start and end time, ready for video players
+                and editors.
+              </p>
+              <ul>
+                <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>Start and end time for every line</li>
+                <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>Works with most video players and editors</li>
+                <li><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-check-round" /></svg>Switch between LRC and SRT in the export dialog</li>
+              </ul>
+            </article>
           </div>
         </div>
       </section>
@@ -487,13 +464,12 @@
       <section id="get-started">
         <div class="wrap">
           <div class="install-panel">
-            <div class="section-head" style="margin-bottom: 0">
+            <div class="section-head">
               <span class="kicker">Get started</span>
               <h2>Run it locally in under a minute</h2>
               <p>Lyricron is a local web app. Clone it, install, and it opens in your browser.</p>
             </div>
-            <pre><span class="cmd">npm ci</span>
-<span class="cmd">npm run dev</span></pre>
+            <pre><span class="cmd">npm ci</span><span class="cmd">npm run dev</span></pre>
             <div class="install-actions">
               <a class="btn btn-primary" href="./app/">Open the app</a>
               <a
@@ -506,7 +482,6 @@
                   viewBox="0 0 19 19"
                   fill="currentColor"
                   aria-hidden="true"
-                  style="width: 16px; height: 16px"
                 >
                   <path
                     fill-rule="evenodd"
@@ -557,29 +532,7 @@
     <footer>
       <div class="wrap foot-row">
         <a class="brand-mark" href="#top">
-          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true" style="width: 16px">
-            <defs>
-              <linearGradient
-                id="footGrad"
-                x1="4"
-                y1="6"
-                x2="34"
-                y2="40"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop offset="0" stop-color="#a78bfa" />
-                <stop offset="1" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
-              stroke="url(#footGrad)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </svg>
+          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
           <span class="foot-note">Lyricron. 100% private, works offline.</span>
         </a>
         <span hidden>__REVISION__</span>

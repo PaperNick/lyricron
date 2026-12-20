@@ -6,10 +6,11 @@
     <title>How to Sync Lyrics to a Song - Lyricron</title>
     <meta
       name="description"
-      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
+      content="Learn to sync lyrics to a song by ear in one pass: drop a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#17171d" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2e2e32" media="(prefers-color-scheme: dark)" />
     <meta name="author" content="Lyricron" />
 
     <link rel="canonical" href="__SITE_URL__/how-it-works/" />
@@ -20,7 +21,7 @@
     <meta property="og:title" content="How to Sync Lyrics to a Song - Lyricron" />
     <meta
       property="og:description"
-      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
+      content="Learn to sync lyrics to a song by ear in one pass: drop a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
     />
     <meta property="og:url" content="__SITE_URL__/how-it-works/" />
     <meta property="og:image" content="__SITE_URL__/assets/cards/how-it-works.webp" />
@@ -33,7 +34,7 @@
     <meta name="twitter:title" content="How to Sync Lyrics to a Song - Lyricron" />
     <meta
       name="twitter:description"
-      content="Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
+      content="Learn to sync lyrics to a song by ear in one pass: drop a track, add lyrics, tap each line, and export a millisecond-accurate LRC file."
     />
     <meta name="twitter:image" content="__SITE_URL__/assets/cards/how-it-works.webp" />
     <meta name="twitter:image:alt" content="How to Sync Lyrics to a Song - Lyricron" />
@@ -41,7 +42,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1 3 32 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='4' y1='6' x2='34' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40' stroke='url(%23m)' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6bff'/%3E%3Cg transform='translate(5.4 4) scale(.7)'%3E%3Cpath d='M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/g%3E%3C/svg%3E"
     />
 
     <script type="application/ld+json">
@@ -49,36 +50,32 @@
         "@context": "https://schema.org",
         "@type": "HowTo",
         "name": "How to Sync Lyrics to a Song",
-        "description": "Learn to sync lyrics to a song by ear in one pass: load a track, add lyrics, tap each line, and export a millisecond-accurate LRC file.",
+        "description": "Learn to sync lyrics to a song by ear in one pass: drop a track, add lyrics, tap each line, and export a millisecond-accurate LRC file.",
         "totalTime": "PT5M",
         "step": [
           {
             "@type": "HowToStep",
             "position": 1,
-            "name": "Load a track",
-            "text": "Drag an audio or video file anywhere on the page, or pick one from disk. Video plays back as audio only.",
-            "image": "__SITE_URL__/screenshots/step-01-load.webp"
+            "name": "Drop a track",
+            "text": "Drag an MP3 or video file anywhere on the page, or pick one from disk. Video plays back as audio only."
           },
           {
             "@type": "HowToStep",
             "position": 2,
             "name": "Add the lyrics",
-            "text": "Type or paste lyrics, import an existing .lrc or .txt file, or search LRCLIB for synced or plain lyrics.",
-            "image": "__SITE_URL__/screenshots/step-02-add-lyrics.webp"
+            "text": "Load them from the file's tags, search LRCLIB, import an existing .lrc, .txt or .srt file, or type and paste them by hand."
           },
           {
             "@type": "HowToStep",
             "position": 3,
             "name": "Tap to annotate each line",
-            "text": "Press play and hit Annotate the instant each line starts. Blank lines mark instrumental gaps.",
-            "image": "__SITE_URL__/screenshots/step-03-annotate-desktop.webp"
+            "text": "Press play and hit Annotate the instant each line starts. Blank lines mark instrumental gaps."
           },
           {
             "@type": "HowToStep",
             "position": 4,
-            "name": "Preview and export",
-            "text": "Watch the finished sync with the active line highlighted, then copy or download a ready-to-use .lrc file.",
-            "image": "__SITE_URL__/screenshots/step-04-preview-desktop.webp"
+            "name": "Preview, then export",
+            "text": "Watch the finished sync with the active line highlighted, then copy or download a ready-to-use .lrc or .srt file."
           }
         ]
       }
@@ -99,30 +96,24 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="../assets/fonts/ibm-plex-sans.woff2"
+      href="../assets/fonts/inter-latin-wght-normal.woff2"
     />
     <link rel="stylesheet" href="../assets/site.css" />
   </head>
   <body>
+    <svg width="0" height="0" class="icon-sprite" aria-hidden="true" focusable="false">
+<symbol id="i-open-file" viewBox="0 0 16 16"><path d="M 3 1 c -1.644531 0 -3 1.355469 -3 3 v 8 c 0 1.644531 1.355469 3 3 3 h 8.882812 c 0.832032 0 1.578126 -0.402344 2.054688 -0.9375 c 0.472656 -0.53125 0.738281 -1.167969 0.910156 -1.800781 l 0.972656 -2.609375 c 0.390626 -1.449219 -0.09375 -2.652344 -0.820312 -3.167969 c -0.484375 -0.34375 -0.714844 -0.292969 -1 -0.324219 v -1.160156 c 0 -0.855469 -0.558594 -1.589844 -1.09375 -1.828125 c -0.53125 -0.238281 -1.011719 -0.167969 -1.011719 -0.167969 l 0.105469 -0.003906 h -3.585938 l -1.707031 -1.707031 c -0.1875 -0.1875 -0.441406 -0.292969 -0.707031 -0.292969 z m 0 2 h 2.585938 l 1.707031 1.707031 c 0.1875 0.1875 0.441406 0.292969 0.707031 0.292969 h 4 c 0.035156 0 0.070312 -0.003906 0.105469 -0.007812 c 0 0 0.019531 0.019531 -0.011719 0.003906 c -0.035156 -0.011719 -0.09375 -0.25 -0.09375 0.003906 v 2 c 0 0.550781 0.449219 1 1 1 c 1 0 1.046875 0.703125 0.886719 1.128906 l -0.972657 2.609375 c -0.117187 0.4375 -0.296874 0.800781 -0.472656 0.996094 c -0.175781 0.199219 -0.285156 0.265625 -0.558594 0.265625 h -8.882812 c -0.570312 0 -1 -0.429688 -1 -1 v -8 c 0 -0.570312 0.46875 -0.792969 1 -1 z M 7 6 l 0.042969 0.003906 c -0.914063 -0.042968 -1.75 0.390625 -2.195313 0.96875 c -0.710937 1.222656 -1.15625 2.277344 -1.800781 3.71875 c -0.171875 0.523438 0.117187 1.089844 0.640625 1.261719 c 0.527344 0.171875 1.09375 -0.117187 1.261719 -0.640625 c 0.488281 -1.011719 0.921875 -1.816406 1.339843 -2.808594 c 0.210938 -0.503906 0.703126 -0.492187 0.898438 -0.503906 h 5.8125 c 0.550781 0 1 -0.449219 1 -1 s -0.449219 -1 -1 -1 z"/></symbol>
+<symbol id="i-audio" viewBox="0 0 16 16"><path d="M 8 1 c -1.644531 0 -3 1.355469 -3 3 v 4.34375 c -0.457031 -0.21875 -0.964844 -0.34375 -1.5 -0.34375 c -1.921875 0 -3.5 1.578125 -3.5 3.5 s 1.578125 3.5 3.5 3.5 c 1.914062 0 3.492188 -1.570312 3.5 -3.480469 c 0 -0.007812 0 -0.011719 0 -0.019531 v -7.5 c 0 -0.5625 0.4375 -1 1 -1 h 4 c 0.5625 0 1 0.4375 1 1 v 4.34375 c -0.457031 -0.21875 -0.964844 -0.34375 -1.5 -0.34375 c -1.921875 0 -3.5 1.578125 -3.5 3.5 s 1.578125 3.5 3.5 3.5 s 3.5 -1.578125 3.5 -3.5 v -7.5 c 0 -1.644531 -1.355469 -3 -3 -3 z m -4.5 9 c 0.839844 0 1.5 0.660156 1.5 1.5 v 0.015625 c -0.007812 0.832031 -0.664062 1.484375 -1.5 1.484375 c -0.839844 0 -1.5 -0.660156 -1.5 -1.5 s 0.660156 -1.5 1.5 -1.5 z m 8 0 c 0.839844 0 1.5 0.660156 1.5 1.5 s -0.660156 1.5 -1.5 1.5 s -1.5 -0.660156 -1.5 -1.5 s 0.660156 -1.5 1.5 -1.5 z"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><path d="M 6.5 0 c -3.578125 0 -6.5 2.921875 -6.5 6.5 s 2.921875 6.496094 6.5 6.496094 c 1.429688 0 2.753906 -0.464844 3.828125 -1.253906 l 2.945313 2.945312 c 0.957031 0.9375 2.363281 -0.5 1.40625 -1.4375 l -2.929688 -2.929688 c 0.785156 -1.074218 1.25 -2.394531 1.25 -3.820312 c 0 -3.578125 -2.921875 -6.5 -6.5 -6.5 z m 0 2 c 2.496094 0 4.5 2.003906 4.5 4.5 s -2.003906 4.496094 -4.5 4.496094 s -4.5 -2 -4.5 -4.496094 s 2.003906 -4.5 4.5 -4.5 z"/></symbol>
+<symbol id="i-edit" viewBox="0 0 16 16"><path d="M 12.277344 0.832031 c -0.578125 0.007813 -1.167969 0.230469 -1.691406 0.753907 l -9 9 c -0.375 0.375 -0.585938 0.882812 -0.585938 1.414062 v 3 h 3 c 0.53125 0 1.039062 -0.210938 1.414062 -0.585938 l 9 -9 c 1.789063 -1.789062 0.082032 -4.390624 -1.890624 -4.570312 c -0.082032 -0.011719 -0.164063 -0.011719 -0.246094 -0.011719 z m -1.777344 3.605469 l 1.0625 1.0625 l -7.0625 7.0625 l -1.0625 -1.0625 z"/></symbol>
+<symbol id="i-go-next" viewBox="0 0 16 16"><path d="M 4 2 c 0 -0.265625 0.105469 -0.519531 0.292969 -0.707031 c 0.390625 -0.390625 1.023437 -0.390625 1.414062 0 l 6 6 c 0.1875 0.1875 0.292969 0.441406 0.292969 0.707031 s -0.105469 0.519531 -0.292969 0.707031 l -6 6 c -0.390625 0.390625 -1.023437 0.390625 -1.414062 0 c -0.1875 -0.1875 -0.292969 -0.441406 -0.292969 -0.707031 s 0.105469 -0.519531 0.292969 -0.707031 l 5.292969 -5.292969 l -5.292969 -5.292969 c -0.1875 -0.1875 -0.292969 -0.441406 -0.292969 -0.707031 z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 16 16"><path d="M 0 3 c 0 -1.644531 1.355469 -3 3 -3 h 5 c 1.644531 0 3 1.355469 3 3 c 0 0.550781 -0.449219 1 -1 1 s -1 -0.449219 -1 -1 c 0 -0.570312 -0.429688 -1 -1 -1 h -5 c -0.570312 0 -1 0.429688 -1 1 v 5 c 0 0.570312 0.429688 1 1 1 c 0.550781 0 1 0.449219 1 1 s -0.449219 1 -1 1 c -1.644531 0 -3 -1.355469 -3 -3 z m 5 5 c 0 -1.644531 1.355469 -3 3 -3 h 5 c 1.644531 0 3 1.355469 3 3 v 5 c 0 1.644531 -1.355469 3 -3 3 h -5 c -1.644531 0 -3 -1.355469 -3 -3 z m 2 0 v 5 c 0 0.570312 0.429688 1 1 1 h 5 c 0.570312 0 1 -0.429688 1 -1 v -5 c 0 -0.570312 -0.429688 -1 -1 -1 h -5 c -0.570312 0 -1 0.429688 -1 1 z"/></symbol>
+<symbol id="i-save" viewBox="0 0 16 16"><path d="M 8 0 c -0.550781 0 -1 0.449219 -1 1 v 8.585938 l -1.292969 -1.292969 c -0.1875 -0.1875 -0.441406 -0.292969 -0.707031 -0.292969 s -0.519531 0.105469 -0.707031 0.292969 c -0.390625 0.390625 -0.390625 1.023437 0 1.414062 l 3 3 c 0.390625 0.390625 1.023437 0.390625 1.414062 0 l 3 -3 c 0.390625 -0.390625 0.390625 -1.023437 0 -1.414062 s -1.023437 -0.390625 -1.414062 0 l -1.292969 1.292969 v -8.585938 c 0 -0.550781 -0.449219 -1 -1 -1 z m -7 14 v 2 h 14 v -2 z"/></symbol>
+    </svg>
     <header class="nav">
       <div class="wrap nav-row">
         <a class="brand-mark" href="../">
-          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="navGrad" x1="4" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#a78bfa" />
-                <stop offset="1" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
-              stroke="url(#navGrad)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </svg>
+          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
           Lyricron
         </a>
         <nav class="nav-links" id="nav-links">
@@ -139,17 +130,7 @@
           aria-expanded="false"
           aria-controls="nav-links"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 6h18M3 12h18M3 18h18" />
-          </svg>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M 1 2 h 14 v 2 h -14 z M 1 7 h 14 v 2 h -14 z M 1 12 h 14 v 2 h -14 z" /></svg>
         </button>
         <div class="nav-actions">
           <a
@@ -210,53 +191,10 @@
           <h1>How to Sync Lyrics to a Song</h1>
           <p>
             Timing lyrics by ear sounds fiddly until you've done it once. The whole flow is one pass
-            through the song: load the track, paste the lyrics, and tap the instant each line starts.
+            through the song: drop a track, add the lyrics, and tap the instant each line starts.
             Five minutes, a millisecond-accurate <code>.lrc</code> file, and nothing leaves your
             device.
           </p>
-        </div>
-
-        <div class="flow" aria-hidden="true">
-          <div class="flow-step">
-            <span class="flow-num">01</span>
-            <div class="flow-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3v12" /><path d="m8 11 4 4 4-4" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-              </svg>
-            </div>
-            <h3>Load</h3>
-            <p>Drop a track or pick a file.</p>
-          </div>
-          <div class="flow-step">
-            <span class="flow-num">02</span>
-            <div class="flow-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 6h16M4 12h10M4 18h14" />
-              </svg>
-            </div>
-            <h3>Add lyrics</h3>
-            <p>Type, import, or search LRCLIB.</p>
-          </div>
-          <div class="flow-step">
-            <span class="flow-num">03</span>
-            <div class="flow-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" /><path d="m12 7 0 5 3 2" />
-              </svg>
-            </div>
-            <h3>Annotate</h3>
-            <p>Tap each line as it starts.</p>
-          </div>
-          <div class="flow-step">
-            <span class="flow-num">04</span>
-            <div class="flow-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3v12" /><path d="m8 7 4-4 4 4" /><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
-              </svg>
-            </div>
-            <h3>Export</h3>
-            <p>Copy or download the .lrc.</p>
-          </div>
         </div>
 
         <div class="prose">
@@ -268,33 +206,42 @@
           </p>
           <ul>
             <li><strong>The song</strong> - MP3, WAV, M4A, WebM, or a video file (video plays as audio only).</li>
-            <li><strong>The lyrics</strong> - plain text you type, paste, or import, or a synced file from LRCLIB.</li>
+            <li><strong>The lyrics</strong> - plain text you type, paste, or import, or synced lyrics from LRCLIB.</li>
           </ul>
 
           <div class="howto-step">
-            <span class="step-num">Step 1 - Load a track</span>
-            <h2>Load a track</h2>
+            <span class="step-num">Step 1 - Drop a track</span>
+            <h2>Drop a track</h2>
             <p>
-              Drag the file anywhere on the page, or click to open the file picker. Lyricron decodes the audio locally and is ready to play. If you drop a video, only its
-              audio track is used.
+              Drag an MP3 or video file anywhere on the page, or pick one from disk. Lyricron decodes
+              the audio locally and is ready to play. If you drop a video, only its audio track is
+              used.
             </p>
-            <div class="howto-shot">
-              <img src="../screenshots/step-01-load.webp" alt="Lyricron's upload screen with a dropzone for an audio or video file" loading="lazy" />
-              <p class="shot-caption">Drop an audio or video file anywhere on the page.</p>
+            <div class="step-vis" aria-hidden="true">
+              <div class="drop">
+                <svg viewBox="0 0 16 16"><use href="#i-open-file" /></svg>
+                <b>Drop an audio or video file</b>
+                <small>Anywhere on the page, or click to browse</small>
+              </div>
+              <div class="file-chip"><svg viewBox="0 0 16 16"><use href="#i-audio" /></svg><span class="file-name">night-drive-demo.mp3</span><small>2:51</small></div>
             </div>
           </div>
 
           <div class="howto-step">
             <span class="step-num">Step 2 - Add the lyrics</span>
-            <h2>Add lyrics</h2>
+            <h2>Add the lyrics</h2>
             <p>
-              You have four ways in: <strong>type</strong> them by hand, <strong>paste</strong> plain
-              lyrics, <strong>import</strong> an existing <code>.lrc</code> or <code>.txt</code>, or
-              <strong>search LRCLIB</strong> to pull down already-synced (or plain) lyrics for your track.
+              When the audio has no lyrics, Lyricron opens <strong>Add lyrics</strong>. Load them from
+              the file's tags, search LRCLIB, import an existing <code>.lrc</code>, <code>.txt</code>
+              or <code>.srt</code> file, or type and paste them by hand.
             </p>
-            <div class="howto-shot">
-              <img src="../screenshots/step-02-add-lyrics.webp" alt="The three ways to add lyrics: enter manually, search LRCLIB, or import a file" loading="lazy" />
-              <p class="shot-caption">Manual entry, LRCLIB search, or a file import - your call.</p>
+            <div class="step-vis" aria-hidden="true">
+              <div class="boxed">
+                <div class="arow hl"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-audio" /></svg></span><span class="body"><b>Load from MP3 tags</b><small>Found 11 lines saved inside this file</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+                <div class="arow"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-search" /></svg></span><span class="body"><b>Search LRCLIB</b><small>Find synced lyrics automatically</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+                <div class="arow"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-open-file" /></svg></span><span class="body"><b>Import a file</b><small>.lrc, .txt or .srt</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+                <div class="arow"><span class="pre"><svg viewBox="0 0 16 16"><use href="#i-edit" /></svg></span><span class="body"><b>Type or paste</b><small>Write the lyrics yourself</small></span><svg class="suf" viewBox="0 0 16 16"><use href="#i-go-next" /></svg></div>
+              </div>
             </div>
           </div>
 
@@ -302,28 +249,44 @@
             <span class="step-num">Step 3 - Tap to annotate</span>
             <h2>Tap to annotate each line</h2>
             <p>
-              Press play and hit <strong>Annotate</strong> the instant each line starts. The button
-              lights up the moment you're allowed to stamp. Leave a blank line (or press Annotate on
-              an empty line) to mark an instrumental gap, and the next sung line picks up right where
-              it should.
+              Press play, and hit <strong>Annotate</strong> the instant each line starts. The next
+              line is always marked, so you never lose your place, and the button lights up when it
+              is ready to stamp. Stamp a blank line for an instrumental break. On the keyboard, press
+              <code>Enter</code> to annotate.
             </p>
-            <div class="howto-shot desktop">
-              <img src="../screenshots/step-03-annotate-desktop.webp" alt="Lyricron's desktop editor mid-annotation, with the Annotate button active for the next line" loading="lazy" />
-              <p class="shot-caption">The Annotate button lights up when it's ready for the next line.</p>
+            <div class="step-vis" aria-hidden="true">
+              <div class="mini-win">
+                <div class="w-rows">
+                  <div class="row timing timed"><span class="ts">00:23.00</span><span class="txt">We're chasing the night</span></div>
+                  <div class="row timing timed active"><span class="ts">00:38.00</span><span class="txt">Louder than sound</span></div>
+                  <div class="row timing next"><span class="ts">--:--.--</span><span class="txt">Every step, feel it now</span></div>
+                </div>
+                <div class="mini-bar">
+                  <div class="w-next"><small>Next</small><span>Every step, feel it now</span></div>
+                  <span class="w-annot">Annotate <span class="kbd">Enter</span></span>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="howto-step">
-            <span class="step-num">Step 4 - Preview &amp; export</span>
+            <span class="step-num">Step 4 - Preview, then export</span>
             <h2>Preview, then export</h2>
             <p>
-              Watch the finished sync playback with the active line highlighted in real time. Happy
+              Watch the finished sync play back with the active line highlighted in real time. Happy
               with it? Copy the timed lyrics to the clipboard or download a ready-to-use
               <code>.lrc</code> - or <code>.srt</code> if you need subtitles instead.
             </p>
-            <div class="howto-shot desktop">
-              <img src="../screenshots/step-04-preview-desktop.webp" alt="Preview mode showing every line annotated and ready to export" loading="lazy" />
-              <p class="shot-caption">Live preview with the active line highlighted, then copy or download.</p>
+            <div class="step-vis" aria-hidden="true">
+              <div class="wall">
+                <p class="past">Under the lights</p>
+                <p class="on">We're chasing the night</p>
+                <p class="later">Louder than sound</p>
+              </div>
+              <div class="export-row">
+                <span class="w-btn"><svg class="ic"><use href="#i-copy" /></svg>Copy</span>
+                <span class="w-btn suggested"><svg class="ic"><use href="#i-save" /></svg>Download</span>
+              </div>
             </div>
           </div>
 
@@ -342,15 +305,15 @@
                 <tr><td>Play / pause</td><td><code>Space</code></td></tr>
                 <tr><td>Seek back / forward 5 s</td><td><code>←</code> / <code>→</code></td></tr>
                 <tr><td>Seek back / forward 1 s</td><td><code>Shift + ←</code> / <code>Shift + →</code></td></tr>
-                <tr><td>Previous / next timed line</td><td><code>Ctrl/⌘ + ←</code> / <code>Ctrl/⌘ + →</code></td></tr>
+                <tr><td>Previous / next timed line</td><td><code>Ctrl + ←</code> / <code>Ctrl + →</code></td></tr>
                 <tr><td>Annotate the next line</td><td><code>Enter</code></td></tr>
-                <tr><td>Set highlighted line to current time</td><td><code>Ctrl/⌘ + Enter</code></td></tr>
-                <tr><td>Nudge last line −50 / +50 ms</td><td><code>[</code> / <code>]</code></td></tr>
-                <tr><td>Nudge highlighted line −50 / +50 ms</td><td><code>Ctrl/⌘ + [</code> / <code>Ctrl/⌘ + ]</code></td></tr>
+                <tr><td>Set highlighted line to current time</td><td><code>Ctrl + Enter</code></td></tr>
+                <tr><td>Nudge last line -50 / +50 ms</td><td><code>[</code> / <code>]</code></td></tr>
+                <tr><td>Nudge highlighted line -50 / +50 ms</td><td><code>Ctrl + [</code> / <code>Ctrl + ]</code></td></tr>
                 <tr><td>Delete last timestamp</td><td><code>Delete</code></td></tr>
                 <tr><td>Extend selection up / down</td><td><code>Shift + ↑</code> / <code>Shift + ↓</code></td></tr>
                 <tr><td>Clear selection</td><td><code>Esc</code></td></tr>
-                <tr><td>Undo / redo</td><td><code>Backspace</code> (or <code>Ctrl/⌘ + Z</code>) / <code>Ctrl/⌘ + Shift + Z</code></td></tr>
+                <tr><td>Undo / redo</td><td><code>Backspace</code> (or <code>Ctrl + Z</code>) / <code>Ctrl + Shift + Z</code></td></tr>
               </tbody>
             </table>
           </div>
@@ -362,7 +325,7 @@
             block to the playhead in one move.
           </p>
           <ul>
-            <li><strong>±50 ms nudges</strong> - <code>[</code> / <code>]</code> on the active line, <code>Ctrl/⌘ + [</code> / <code>]</code> for the highlighted line.</li>
+            <li><strong>±50 ms nudges</strong> - <code>[</code> / <code>]</code> on the active line, <code>Ctrl + [</code> / <code>]</code> for the highlighted line.</li>
             <li><strong>Shift-all</strong> - move every timestamp at once when the whole file needs the same correction.</li>
             <li><strong>Bulk selection</strong> - Shift-click a range and nudge or clear the whole block as a single undo step.</li>
           </ul>
@@ -377,9 +340,9 @@
 
           <div class="prose-note">
             <strong>New to the format?</strong> Read
-            <a href="../lrc-format/" style="color: var(--violet-deep)">What is an LRC file?</a> to see
+            <a href="../lrc-format/">What is an LRC file?</a> to see
             exactly what the exported file contains, or check the
-            <a href="../faq/" style="color: var(--violet-deep)">FAQ</a> for the short answers.
+            <a href="../faq/">FAQ</a> for the short answers.
           </div>
         </div>
 
@@ -396,22 +359,7 @@
     <footer>
       <div class="wrap foot-row">
         <a class="brand-mark" href="../">
-          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true" style="width: 16px">
-            <defs>
-              <linearGradient id="footGrad" x1="4" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#a78bfa" />
-                <stop offset="1" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
-              stroke="url(#footGrad)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </svg>
+          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
           <span class="foot-note">Lyricron. 100% private, works offline.</span>
         </a>
         <div class="foot-links">

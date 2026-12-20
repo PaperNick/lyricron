@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lyricron social card</title>
+    <style>
+      /* Social card template (1200 x 630). Rendered by scripts/og-cards.mjs.
+         Colours and shapes are the libadwaita-based brand tokens used by the site and the app. */
+      @font-face {
+        font-family: 'Inter Variable';
+        font-weight: 100 900;
+        src: url('../../website/assets/fonts/inter-latin-wght-normal.woff2')
+          format('woff2-variations');
+        unicode-range:
+          U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F,
+          U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+      }
+      @font-face {
+        font-family: 'Inter Variable';
+        font-weight: 100 900;
+        src: url('../../website/assets/fonts/inter-latin-ext-wght-normal.woff2')
+          format('woff2-variations');
+        unicode-range:
+          U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+2020,
+          U+20A0-20AB;
+      }
+      @font-face {
+        font-family: 'Inter Variable';
+        font-weight: 100 900;
+        src: url('../../website/assets/fonts/inter-cyrillic-wght-normal.woff2')
+          format('woff2-variations');
+        unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+
+      :root {
+        --window-bg: #fafafb;
+        --view-bg: #ffffff;
+        --headerbar-bg: #ffffff;
+        --shade: rgba(0, 0, 6, 0.12);
+        --fg: rgba(0, 0, 6, 0.8);
+        --dim: rgba(0, 0, 6, 0.6);
+        --faint: rgba(0, 0, 6, 0.45);
+        --fill: rgba(0, 0, 6, 0.08);
+        --accent-bg: #1f6bff;
+        --accent: #0c59e8;
+        --accent-tint: rgba(31, 107, 255, 0.1);
+        --font: 'Inter Variable', Inter, system-ui, 'Noto Sans CJK KR', 'Noto Sans KR', sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        background: var(--window-bg);
+        color: var(--fg);
+        font-family: var(--font);
+        -webkit-font-smoothing: antialiased;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- brand bits ---------- */
+
+      .tile {
+        display: grid;
+        place-items: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 22%;
+        background: var(--accent-bg);
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.16),
+          0 6px 16px rgba(31, 107, 255, 0.3);
+      }
+
+      .tile svg {
+        width: 21px;
+        height: auto;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--fg);
+      }
+
+      .copy {
+        position: absolute;
+        left: 72px;
+        top: 64px;
+        bottom: 60px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .eyebrow {
+        align-self: flex-start;
+        padding: 5px 16px;
+        border-radius: 9999px;
+        background: var(--accent-tint);
+        color: var(--accent);
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      h1 {
+        margin: 0;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.06;
+        text-wrap: balance;
+      }
+
+      h1 em {
+        font-style: normal;
+        color: var(--accent);
+      }
+
+      .foot {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 24px;
+        color: var(--dim);
+      }
+
+      .foot b {
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .foot i {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--faint);
+      }
+
+      /* ---------- app window (same markup language as the landing page) ---------- */
+
+      .win {
+        position: absolute;
+        width: 640px;
+        border-radius: 14px;
+        background: var(--view-bg);
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 6, 0.1),
+          0 4px 10px rgba(0, 0, 0, 0.08),
+          0 24px 60px rgba(0, 0, 0, 0.18);
+        overflow: hidden;
+        font-size: 19px;
+        line-height: 1.3;
+      }
+
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 58px;
+        padding: 0 12px 0 20px;
+        background: var(--headerbar-bg);
+        border-bottom: 1px solid var(--shade);
+      }
+
+      .bar .title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 17px;
+      }
+
+      .bar .title svg {
+        width: 13px;
+        height: auto;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 38px;
+        padding: 0 18px;
+        border-radius: 8px;
+        background: var(--accent-bg);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .phead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 54px;
+        padding: 0 20px;
+        border-bottom: 1px solid var(--shade);
+        font-weight: 700;
+        font-size: 17px;
+      }
+
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        gap: 3px;
+        border-radius: 9px;
+        background: var(--fill);
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .seg span {
+        padding: 4px 16px;
+        border-radius: 7px;
+      }
+
+      .seg .on {
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 6, 0.08),
+          0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+
+      .rows {
+        padding: 10px;
+        display: grid;
+        gap: 2px;
+      }
+
+      .row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 112px 1fr;
+        align-items: center;
+        height: 52px;
+        padding: 0 14px 0 8px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+
+      .row .ts {
+        padding: 0 10px;
+        font-size: 18px;
+        color: var(--faint);
+      }
+
+      .row.timed .ts {
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .row.active {
+        background: var(--accent-tint);
+      }
+
+      .row.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 10px;
+        bottom: 10px;
+        width: 4px;
+        border-radius: 4px;
+        background: var(--accent-bg);
+      }
+
+      .row.next {
+        outline: 2px dashed rgba(31, 107, 255, 0.6);
+        outline-offset: -2px;
+      }
+
+      .gap {
+        font-style: italic;
+        color: var(--faint);
+      }
+
+      .dock {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 14px 20px;
+        background: var(--headerbar-bg);
+        border-top: 1px solid var(--shade);
+      }
+
+      .dock small {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .dock span.l {
+        font-weight: 500;
+        font-size: 17px;
+      }
+
+      .annot {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        height: 52px;
+        padding: 0 26px;
+        border-radius: 9999px;
+        background: var(--accent-bg);
+        color: #fff;
+        font-size: 19px;
+        font-weight: 600;
+      }
+
+      .kbd {
+        padding: 1px 9px 2px;
+        border-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.2);
+        font-size: 14px;
+      }
+
+      /* ---------- page card ---------- */
+
+      body.page .copy {
+        width: 560px;
+      }
+
+      body.page .mid {
+        margin-block: auto;
+      }
+
+      body.page h1 {
+        margin-top: 22px;
+      }
+
+      body.page .win {
+        left: 690px;
+        top: 150px;
+      }
+
+      /* ---------- home card ---------- */
+
+      body.home .copy {
+        width: 520px;
+      }
+
+      body.home .tile {
+        width: 84px;
+        height: 84px;
+      }
+
+      body.home .tile svg {
+        width: 31px;
+      }
+
+      body.home h1 {
+        margin-top: 36px;
+        font-size: 84px;
+      }
+
+      body.home .lead {
+        margin-top: 24px;
+        font-size: 27px;
+        line-height: 1.4;
+        color: var(--dim);
+      }
+
+      body.home .win {
+        left: 618px;
+        top: 74px;
+        width: 570px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy" id="copy"></div>
+    <div class="win" id="win" aria-hidden="true">
+      <div class="bar">
+        <span class="title">
+          <svg viewBox="1 3 32 40" fill="none">
+            <path
+              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
+              stroke="#1f6bff"
+              stroke-width="4.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          Lyricron
+        </span>
+        <span class="btn">Export</span>
+      </div>
+      <div class="phead">
+        <span>Timing</span><span class="seg"><span class="on">Edit</span><span>Preview</span></span>
+      </div>
+      <div class="rows">
+        <div class="row timed"><span class="ts">00:08.00</span><span>Under the lights</span></div>
+        <div class="row timed">
+          <span class="ts">00:23.00</span><span>We're chasing the night, chasing the night</span>
+        </div>
+        <div class="row timed active">
+          <span class="ts">00:38.00</span><span>Louder than sound, 심장이 뛰어</span>
+        </div>
+        <div class="row next">
+          <span class="ts">--:--.--</span><span>Every step, 그대로 느껴져</span>
+        </div>
+        <div class="row">
+          <span class="ts">--:--.--</span><span class="gap">Instrumental break</span>
+        </div>
+        <div class="row">
+          <span class="ts">--:--.--</span><span>Hold on tight, don't let it go</span>
+        </div>
+      </div>
+      <div class="dock">
+        <div><small>Next</small><span class="l">Every step, 그대로 느껴져</span></div>
+        <span class="annot">Annotate <span class="kbd">Enter</span></span>
+      </div>
+    </div>
+
+    <script>
+      var q = new URLSearchParams(location.search);
+      var kind = q.get('kind') === 'home' ? 'home' : 'page';
+      document.body.className = kind;
+      var mark =
+        '<div class="tile"><svg viewBox="1 3 32 40" fill="none"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg></div>';
+      var copy = document.getElementById('copy');
+
+      function esc(s) {
+        return s.replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+
+      if (kind === 'home') {
+        copy.innerHTML =
+          mark +
+          '<h1>Every line,<br /><em>right on time.</em></h1>' +
+          '<p class="lead">Time your own lyrics by ear and export a synced LRC file. Private, offline, free.</p>' +
+          '<div class="foot"><b>lyricron.com</b></div>';
+      } else {
+        var title = q.get('title') || '';
+        var size = title.length <= 36 ? 68 : title.length <= 56 ? 58 : 50;
+        copy.innerHTML =
+          '<div class="brand">' +
+          mark +
+          'Lyricron</div>' +
+          '<div class="mid"><span class="eyebrow">' +
+          esc(q.get('eyebrow') || '') +
+          '</span>' +
+          '<h1 style="font-size:' +
+          size +
+          'px">' +
+          esc(title) +
+          '</h1></div>' +
+          '<div class="foot"><span>Every line, right on time.</span><i></i><b>lyricron.com</b></div>';
+      }
+    </script>
+  </body>
+</html>

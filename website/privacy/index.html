@@ -9,7 +9,8 @@
       content="Lyricron never uploads your audio, lyrics, or timestamps. Everything runs in your browser with no analytics and local-only storage."
     />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#17171d" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#2e2e32" media="(prefers-color-scheme: dark)" />
     <meta name="author" content="Lyricron" />
 
     <link rel="canonical" href="__SITE_URL__/privacy/" />
@@ -41,7 +42,7 @@
     <link
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1 3 32 40' fill='none'%3E%3Cdefs%3E%3ClinearGradient id='m' x1='4' y1='6' x2='34' y2='40' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40' stroke='url(%23m)' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6bff'/%3E%3Cg transform='translate(5.4 4) scale(.7)'%3E%3Cpath d='M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/g%3E%3C/svg%3E"
     />
 
     <script type="application/ld+json">
@@ -69,7 +70,7 @@
       as="font"
       type="font/woff2"
       crossorigin
-      href="../assets/fonts/ibm-plex-sans.woff2"
+      href="../assets/fonts/inter-latin-wght-normal.woff2"
     />
     <link rel="stylesheet" href="../assets/site.css" />
   </head>
@@ -77,22 +78,7 @@
     <header class="nav">
       <div class="wrap nav-row">
         <a class="brand-mark" href="../">
-          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="navGrad" x1="4" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#a78bfa" />
-                <stop offset="1" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
-              stroke="url(#navGrad)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </svg>
+          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
           Lyricron
         </a>
         <nav class="nav-links" id="nav-links">
@@ -109,17 +95,7 @@
           aria-expanded="false"
           aria-controls="nav-links"
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 6h18M3 12h18M3 18h18" />
-          </svg>
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M 1 2 h 14 v 2 h -14 z M 1 7 h 14 v 2 h -14 z M 1 12 h 14 v 2 h -14 z" /></svg>
         </button>
         <div class="nav-actions">
           <a
@@ -186,27 +162,17 @@
 
         <div class="privacy-visual" aria-hidden="true">
           <div class="pv-node">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="13" rx="2" />
-              <path d="M8 21h8M12 17v4" />
-            </svg>
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M 3 0 c -1.660156 0 -3 1.339844 -3 3 v 7 c 0 1.660156 1.339844 3 3 3 h 10 c 1.660156 0 3 -1.339844 3 -3 v -7 c 0 -1.660156 -1.339844 -3 -3 -3 z m 0 2 h 10 c 0.554688 0 1 0.445312 1 1 v 7 c 0 0.554688 -0.445312 1 -1 1 h -10 c -0.554688 0 -1 -0.445312 -1 -1 v -7 c 0 -0.554688 0.445312 -1 1 -1 z m 2 12 c -1.105469 0 -2 0.894531 -2 2 h 10 c 0 -1.105469 -0.894531 -2 -2 -2 z" /></svg>
             <span class="pv-label">Your device</span>
           </div>
           <span class="pv-arrow">&rarr;</span>
           <div class="pv-node">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--signal)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="11" width="16" height="10" rx="2" />
-              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-            </svg>
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M 8 1 c -2.199219 0 -4 1.800781 -4 4 v 2 c -1.109375 0 -2 0.890625 -2 2 v 5 c 0 0.554688 0.445312 1 1 1 h 10 c 0.554688 0 1 -0.445312 1 -1 v -5 c 0 -1.109375 -0.890625 -2 -2 -2 v -2 c 0 -2.199219 -1.800781 -4 -4 -4 z m 0 2 c 1.125 0 2 0.875 2 2 v 2 h -4 v -2 c 0 -1.125 0.875 -2 2 -2 z" /></svg>
             <span class="pv-label">Decoded in-browser</span>
           </div>
-          <span class="pv-arrow" style="opacity: 0.35">&rarr;</span>
-          <div class="pv-node" style="opacity: 0.45">
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-faint)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="12" cy="5" rx="8" ry="3" />
-              <path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
-              <path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7" />
-            </svg>
+          <span class="pv-arrow pv-muted">&rarr;</span>
+          <div class="pv-node pv-muted">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M 4 0 c -1.644531 0 -3 1.355469 -3 3 v 10 c 0 1.644531 1.355469 3 3 3 h 8 c 1.644531 0 3 -1.355469 3 -3 v -10 c 0 -1.644531 -1.355469 -3 -3 -3 z m 0 2 h 8 c 0.570312 0 1 0.429688 1 1 v 9 c 0 0.570312 -0.429688 1 -1 1 h -8 c -0.554688 0 -1 -0.445312 -1 -1 v -9 c 0 -0.554688 0.445312 -1 1 -1 z m 4 1 c -2.210938 0 -4 1.789062 -4 4 v 4 h 4 c 2.5 0 4 -1.789062 4 -4 s -1.789062 -4 -4 -4 z m 0 2 c 1.105469 0 2 0.894531 2 2 s -0.894531 2 -2 2 s -2 -0.894531 -2 -2 s 0.894531 -2 2 -2 z" /></svg>
             <span class="pv-label">No server</span>
           </div>
         </div>
@@ -247,8 +213,8 @@
           </p>
 
           <div class="prose-note">
-            Have more questions? The <a href="../faq/" style="color: var(--violet-deep)">FAQ</a> covers
-            the common ones, or <a href="../" style="color: var(--violet-deep)">head back to the home page</a>.
+            Have more questions? The <a href="../faq/">FAQ</a> covers
+            the common ones, or <a href="../">head back to the home page</a>.
           </div>
         </div>
 
@@ -265,22 +231,7 @@
     <footer>
       <div class="wrap foot-row">
         <a class="brand-mark" href="../">
-          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true" style="width: 16px">
-            <defs>
-              <linearGradient id="footGrad" x1="4" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stop-color="#a78bfa" />
-                <stop offset="1" stop-color="#38bdf8" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40"
-              stroke="url(#footGrad)"
-              stroke-width="4.5"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              fill="none"
-            />
-          </svg>
+          <svg viewBox="1 3 32 40" fill="none" aria-hidden="true"><path d="M4 24 L11 24 L15 13 L20 33 L25 19 L30 24 L30 6 L30 40" stroke="#1f6bff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none" /></svg>
           <span class="foot-note">Lyricron. 100% private, works offline.</span>
         </a>
         <div class="foot-links">
