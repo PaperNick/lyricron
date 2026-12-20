@@ -1,0 +1,176 @@
+/*
+ * Lyricron design tokens.
+ *
+ * The visual language follows the GNOME Human Interface Guidelines and libadwaita: neutral
+ * window/view greys, a white (light) or #2e2e32 (dark) header bar, 12 px cards, 6 px controls,
+ * hairline shades instead of borders, and an accent colour. Lyricron blue IS the accent colour:
+ *   --accent-bg  #1f6bff  fills (suggested actions, selection, scale, logo)
+ *   --accent     text/icons (#0c59e8 light, #78aeff dark)
+ *
+ * These values are the reference for the app theme in src/theme/ and website/assets/site.css.
+ */
+:root {
+  /* ---------- Blue ramp (brand anchor 500; hue 262 in OKLCH) ---------- */
+  --blue-50: #eef6ff;
+  --blue-100: #dbeaff;
+  --blue-200: #bbd8ff;
+  --blue-300: #8dbdff;
+  --blue-400: #5999ff;
+  --blue-500: #1f6bff; /* BRAND = libadwaita @accent_bg_color */
+  --blue-600: #0c59e8;
+  --blue-700: #0043c0;
+  --blue-800: #002f96;
+  --blue-900: #00216f;
+  --blue-950: #001147;
+
+  /* ---------- Type ---------- */
+  --font-sans:
+    'Adwaita Sans', 'Inter Variable', Inter, Cantarell, system-ui, 'Segoe UI', Roboto, 'Noto Sans',
+    'Noto Sans CJK KR', 'Noto Sans CJK JP', 'Noto Sans CJK SC', sans-serif;
+  /* Code samples only. Time and timestamps use the sans stack with tabular figures. */
+  --font-mono: 'Adwaita Mono', 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* libadwaita text styles (pt -> px at 96 dpi; verified against libadwaita 1.5 base.css) */
+  --text-caption: 13px; /* .caption */
+  --text-label: 14px;
+  --text-ui: 15px; /* body, buttons, rows, headings */
+  --text-body: 16px; /* lyrics in the editor */
+  --text-title-4: 17.33px; /* .title-4 (13pt, 700) */
+  --text-title-3: 20px; /* .title-3 (15pt, 700) */
+  --text-title-2: 20px; /* .title-2 (15pt, 800): alert dialog headings */
+  --text-title-1: 26.67px; /* .title-1 (20pt, 800) */
+  --text-lyric: 32px; /* preview wall */
+  --weight-heading: 700; /* .heading, .title-3, header bar title */
+  --weight-title: 800; /* .title-1, .title-2 */
+
+  /* ---------- Shape ---------- */
+  --radius-key: 6px; /* keycaps */
+  --radius-control: 6px; /* buttons, entries, rows, menu items */
+  --radius-card: 12px; /* cards, boxed lists, dialogs, popovers, windows */
+  --radius-alert: 13px; /* alert dialogs */
+  --radius-tooltip: 9px;
+  --radius-pill: 9999px;
+  --control-h: 34px; /* the libadwaita unit: 24 px content + 2 x 5 px padding */
+  --headerbar-h: 47px; /* 46 + 1 px shade */
+  --row-h: 50px; /* AdwActionRow header box */
+
+  /* ---------- Space (4 px base; libadwaita uses 6 / 12 / 18 / 24) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---------- Motion (libadwaita) ---------- */
+  --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94); /* widget transitions */
+  --ease-out-cubic: cubic-bezier(
+    0.215,
+    0.61,
+    0.355,
+    1
+  ); /* ADW_EASE_OUT_CUBIC: dialogs, sheets, banners */
+  --ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --dur-widget: 200ms;
+  --dur-popover: 150ms;
+  --dur-dialog: 250ms;
+  --dur-dialog-exit: 180ms;
+  --dur-toast: 200ms;
+  --dur-lyric: 300ms;
+}
+
+/* ---------- Light ---------- */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --window-bg: #fafafb;
+  --view-bg: #ffffff;
+  --headerbar-bg: #ffffff;
+  --card-bg: #ffffff;
+  --dialog-bg: #fafafb;
+  --popover-bg: #ffffff;
+  --shade: rgba(0, 0, 6, 0.12); /* header bar underline, pane separators */
+  --ring: rgba(0, 0, 6, 0.12); /* 1 px ring on cards */
+
+  --fg: rgba(0, 0, 6, 0.8);
+  --dim: rgba(0, 0, 6, 0.55); /* .dim-label */
+  --faint: rgba(0, 0, 6, 0.4);
+
+  --fill: rgba(0, 0, 6, 0.08); /* button */
+  --fill-hover: rgba(0, 0, 6, 0.12);
+  --fill-active: rgba(0, 0, 6, 0.19);
+
+  --accent-bg: #1f6bff;
+  --accent-fg: #ffffff;
+  --accent: #0c59e8;
+  --accent-tint: rgba(31, 107, 255, 0.1);
+  --accent-tint-2: rgba(31, 107, 255, 0.2);
+  --destructive-bg: #e01b24;
+  --destructive: #c01c28;
+  --success: #1b8553;
+  --success-tint: rgba(27, 133, 83, 0.15);
+  --warning: #9c6e03;
+  --warning-tint: rgba(156, 110, 3, 0.15);
+
+  --osd-bg: rgba(0, 0, 6, 0.82);
+  --scrim: rgba(0, 0, 6, 0.3);
+  --window-shadow:
+    0 0 0 1px rgba(0, 0, 6, 0.1), 0 2px 6px rgba(0, 0, 0, 0.08), 0 12px 36px rgba(0, 0, 0, 0.16);
+  --popover-shadow: 0 0 0 1px rgba(0, 0, 6, 0.12), 0 2px 14px rgba(0, 0, 0, 0.15);
+  --dialog-shadow: 0 0 0 1px rgba(0, 0, 6, 0.1), 0 4px 32px rgba(0, 0, 0, 0.22);
+  --knob: #ffffff;
+}
+
+/* ---------- Dark ---------- */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --window-bg: #222226;
+  --view-bg: #1d1d20;
+  --headerbar-bg: #2e2e32;
+  --card-bg: rgba(255, 255, 255, 0.08);
+  --dialog-bg: #36363a;
+  --popover-bg: #36363a;
+  --shade: rgba(0, 0, 6, 0.36);
+  --ring: rgba(255, 255, 255, 0.06);
+
+  --fg: #ffffff;
+  --dim: rgba(255, 255, 255, 0.58);
+  --faint: rgba(255, 255, 255, 0.4);
+
+  --fill: rgba(255, 255, 255, 0.1);
+  --fill-hover: rgba(255, 255, 255, 0.15);
+  --fill-active: rgba(255, 255, 255, 0.22);
+
+  --accent-bg: #1f6bff;
+  --accent-fg: #ffffff;
+  --accent: #78aeff;
+  --accent-tint: rgba(31, 107, 255, 0.2);
+  --accent-tint-2: rgba(31, 107, 255, 0.34);
+  --destructive-bg: #c01c28;
+  --destructive: #ff7b63;
+  --success: #8ff0a4;
+  --success-tint: rgba(143, 240, 164, 0.16);
+  --warning: #ffc057;
+  --warning-tint: rgba(255, 192, 87, 0.16);
+
+  --osd-bg: rgba(0, 0, 6, 0.82);
+  --scrim: rgba(0, 0, 6, 0.55);
+  --window-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.3),
+    0 14px 40px rgba(0, 0, 0, 0.5);
+  --popover-shadow: 0 0 0 1px rgba(0, 0, 6, 0.36), 0 4px 24px rgba(0, 0, 0, 0.45);
+  --dialog-shadow: 0 0 0 1px rgba(0, 0, 6, 0.36), 0 8px 40px rgba(0, 0, 0, 0.55);
+  --knob: #f6f5f4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-widget: 1ms;
+    --dur-popover: 1ms;
+    --dur-dialog: 1ms;
+    --dur-dialog-exit: 1ms;
+    --dur-toast: 1ms;
+    --dur-lyric: 1ms;
+  }
+}

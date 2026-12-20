@@ -74,8 +74,12 @@ for (const filePath of walk(outDir)) {
 const siteCss = readFileSync(path.join(outDir, 'assets', 'site.css'), 'utf8');
 const styleLinkRe =
   /^([ \t]*)<link rel="stylesheet" href="(?:\.\/|(?:\.\.\/)+)assets\/site\.css" \/>$/m;
+const standalonePages = new Set([path.join('brand', 'index.html')]);
 for (const filePath of walk(outDir)) {
   if (path.extname(filePath) !== '.html') {
+    continue;
+  }
+  if (standalonePages.has(path.relative(outDir, filePath))) {
     continue;
   }
   const html = readFileSync(filePath, 'utf8');

@@ -1,0 +1,10 @@
+The symbolic icons in svg/ are from the GNOME adwaita-icon-theme
+(https://gitlab.gnome.org/GNOME/adwaita-icon-theme), which is licensed under either
+the GNU LGPL v3 or the Creative Commons Attribution-Share Alike 3.0 United States
+License (https://creativecommons.org/licenses/by-sa/3.0/us/).
+
+Symbolic icon authors include Claire Alexander, Hylke Bons, Darren Wilson and the
+GNOME Design Team. Full author list: see the upstream repository's AUTHORS file.
+
+The icons are used here unmodified (path data only, rendered with `currentColor`).
+Any modification or redistribution of the icon artwork itself stays under the same terms.

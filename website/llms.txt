@@ -14,6 +14,7 @@
 - [FAQ](__SITE_URL__/faq/): short answers to the most common questions.
 - [Privacy](__SITE_URL__/privacy/): Lyricron never uploads your files; everything runs in the browser.
 - [Blog](__SITE_URL__/blog/): guides on the LRC format, syncing lyrics, and player setup.
+- [Brand book](__SITE_URL__/brand/): the Lyricron brand book: essence, voice, logo, colour, typography, iconography, shape and motion.
 
 ## Development
 
