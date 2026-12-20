@@ -518,7 +518,7 @@ picture {
 
 .w-bar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   height: 47px;
   padding: 0 6px;
@@ -541,15 +541,18 @@ picture {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .w-title svg {
   width: 11px;
   height: auto;
+  flex-shrink: 0;
 }
 
 .w-title span {
   display: block;
+  min-width: 0;
   text-align: left;
 }
 
@@ -561,6 +564,10 @@ picture {
 
 .w-title small {
   display: block;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.72rem;
   color: var(--dim);
 }
@@ -909,8 +916,7 @@ picture {
   .w-ctl .w-ico {
     display: none;
   }
-  .w-bar .w-start .w-linked,
-  .w-bar .w-end .w-ico {
+  .w-bar .w-start .w-linked {
     display: none;
   }
 }
@@ -2334,15 +2340,17 @@ footer {
 /* Small phones (360 px and up) */
 
 @container (max-width: 480px) {
+  /* Keep the filename clear of the icon-only headerbar buttons. */
   .w-title small {
-    display: none;
+    max-width: clamp(0px, calc(100cqw - 192px), 140px);
   }
-  .w-bar .w-btn:not(.suggested) {
+  .w-bar .w-start .w-btn,
+  .w-bar .w-end .w-btn {
     font-size: 0;
     gap: 0;
-    padding: 0 9px;
+    padding: 0 8px;
   }
-  .w-bar .w-btn:not(.suggested) .ic {
+  .w-bar .w-btn .ic {
     width: 16px;
     height: 16px;
   }
