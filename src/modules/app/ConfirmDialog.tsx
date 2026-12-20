@@ -1,7 +1,5 @@
-import { Button, DialogActions, DialogContent, DialogContentText, IconButton } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import { AppDialog } from './AppDialog';
-import { Header } from './ConfirmDialog.styles';
+import { AlertDialog } from './AlertDialog';
+import type { AlertResponse } from './AlertDialog';
 
 interface Props {
   open: boolean;
@@ -12,6 +10,40 @@ interface Props {
   onConfirm: () => void;
   onSecondary?: () => void;
   onCancel: () => void;
+}
+
+interface ResponseOptions {
+  confirmLabel: string;
+  secondaryLabel?: string;
+  onConfirm: () => void;
+  onSecondary?: () => void;
+  onCancel: () => void;
+}
+
+function buildResponses({
+  confirmLabel,
+  secondaryLabel,
+  onConfirm,
+  onSecondary,
+  onCancel,
+}: ResponseOptions): AlertResponse[] {
+  const cancel: AlertResponse = { label: 'Cancel', onClick: onCancel };
+  if (!secondaryLabel) {
+    return [
+      cancel,
+      { label: confirmLabel, onClick: onConfirm, appearance: 'destructive', autoFocus: true },
+    ];
+  }
+  return [
+    cancel,
+    { label: confirmLabel, onClick: onConfirm },
+    {
+      label: secondaryLabel,
+      onClick: () => onSecondary?.(),
+      appearance: 'suggested',
+      autoFocus: true,
+    },
+  ];
 }
 
 export function ConfirmDialog({
@@ -25,37 +57,19 @@ export function ConfirmDialog({
   onCancel,
 }: Props) {
   return (
-    <AppDialog
+    <AlertDialog
       open={open}
+      id="confirm-dialog"
+      title={title}
+      message={message}
       onClose={onCancel}
-      aria-labelledby="confirm-dialog-title"
-      aria-describedby="confirm-dialog-description"
-    >
-      <Header id="confirm-dialog-title">
-        {title}
-        <IconButton onClick={onCancel} size="small" aria-label="Close">
-          <CloseIcon />
-        </IconButton>
-      </Header>
-      <DialogContent dividers>
-        <DialogContentText id="confirm-dialog-description">{message}</DialogContentText>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onCancel}>Cancel</Button>
-        <Button
-          onClick={onConfirm}
-          color={secondaryLabel ? 'primary' : 'error'}
-          variant={secondaryLabel ? 'outlined' : 'text'}
-          autoFocus={!secondaryLabel}
-        >
-          {confirmLabel}
-        </Button>
-        {secondaryLabel ? (
-          <Button onClick={onSecondary} color="primary" variant="contained" autoFocus>
-            {secondaryLabel}
-          </Button>
-        ) : null}
-      </DialogActions>
-    </AppDialog>
+      responses={buildResponses({
+        confirmLabel,
+        secondaryLabel,
+        onConfirm,
+        onSecondary,
+        onCancel,
+      })}
+    />
   );
 }

@@ -14,6 +14,14 @@ describe('filenameToQuery', () => {
     expect(filenameToQuery('01 - Song.mp3')).toBe('Song');
   });
 
+  it('reads a kebab-case file name as capitalised words', () => {
+    expect(filenameToQuery('night-drive-demo.mp3')).toBe('Night Drive Demo');
+  });
+
+  it('keeps a spaced dash between artist and title', () => {
+    expect(filenameToQuery('Valeria Lerie - Ярка звезда.mp3')).toBe('Valeria Lerie - Ярка звезда');
+  });
+
   it('handles a bare filename', () => {
     expect(filenameToQuery('song')).toBe('song');
   });

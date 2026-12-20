@@ -1,153 +1,147 @@
-import { Button, IconButton, Paper, Stack, Typography, alpha, styled } from '@mui/material';
-import { fontSizes } from '../../theme/typography';
+import { Button, IconButton, styled } from '@mui/material';
+import { fontSizes, fontWeights } from '../../theme/typography';
+import { clampedInset, radii } from '../../theme';
+import { transition } from '../../theme/motion';
+import { Keycap } from '../../components/adw.styles';
 
-export const BarRoot = styled(Paper)({
-  overflow: 'hidden',
-});
+interface DockProps {
+  $compact: boolean;
+}
 
-export const Spacer = styled('div')({
-  width: 8,
-});
+interface NextBoxProps {
+  $compact: boolean;
+}
 
-export interface BannerProps {
+interface NextLabelProps {
   $done: boolean;
 }
 
-export const NextBanner = styled('div')<BannerProps>(({ theme, $done }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.spacing(1.5),
-  paddingLeft: theme.spacing(1.5),
-  paddingRight: theme.spacing(1.5),
-  paddingTop: theme.spacing(1.25),
-  paddingBottom: theme.spacing(1.25),
-  minWidth: 0,
-  backgroundColor: $done ? theme.palette.action.hover : alpha(theme.palette.primary.main, 0.08),
-  borderBottom: `1px solid ${theme.palette.divider}`,
-  [theme.breakpoints.up('md')]: {
-    paddingLeft: theme.spacing(2.5),
-    paddingRight: theme.spacing(2.5),
-  },
-}));
-
-export const NextLabel = styled(Typography, {
-  shouldForwardProp: (prop) => prop !== '$done',
-})<BannerProps>(({ theme, $done }) => ({
-  fontWeight: 700,
-  letterSpacing: '0.1em',
-  lineHeight: 1,
-  color: $done ? theme.palette.text.secondary : theme.palette.primary.main,
-}));
-
-export const BannerSeparator = styled('div')(({ theme }) => ({
-  width: 1,
-  alignSelf: 'stretch',
-  marginTop: theme.spacing(0.25),
-  marginBottom: theme.spacing(0.25),
-  backgroundColor: theme.palette.divider,
-}));
-
-export interface NextTextProps extends BannerProps {
+interface NextTextProps {
   $blank: boolean;
+  $done: boolean;
 }
 
-export const NextText = styled(Typography, {
-  shouldForwardProp: (prop) => prop !== '$done' && prop !== '$blank',
-})<NextTextProps>(({ theme, $done, $blank }) => ({
-  fontWeight: 600,
+export const BarRoot = styled('div')(({ theme }) => ({
+  flexShrink: 0,
+  backgroundColor: theme.palette.adw.headerbarBg,
+  borderTop: `1px solid ${theme.palette.adw.shade}`,
+  overflow: 'hidden',
+}));
+
+/**
+ * One row on wide windows: transport, Next line, seek scale, tools. On narrow ones the Next line
+ * and scale take a row each, with play and Annotate underneath.
+ */
+export const Dock = styled('div', {
+  shouldForwardProp: (prop) => prop !== '$compact',
+})<DockProps>(({ theme, $compact }) =>
+  $compact
+    ? {
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) auto',
+        gridTemplateAreas: "'next next' 'scrub scrub' 'play annot'",
+        alignItems: 'center',
+        rowGap: theme.spacing(1),
+        padding: theme.spacing(1, 1.5, 1.5),
+      }
+    : {
+        display: 'grid',
+        gridTemplateColumns: 'auto minmax(120px, 0.9fr) 2fr auto',
+        gridTemplateAreas: "'play next scrub annot'",
+        alignItems: 'center',
+        gap: theme.spacing(2),
+        paddingTop: theme.spacing(1.25),
+        paddingBottom: theme.spacing(1.25),
+        paddingLeft: clampedInset(16),
+        paddingRight: clampedInset(16),
+      },
+);
+
+export const Controls = styled('div')(({ theme }) => ({
+  gridArea: 'play',
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.75),
+}));
+
+export const PlayButton = styled(IconButton)(({ theme }) => ({
+  width: 52,
+  height: 52,
+  borderRadius: radii.pill,
+  flexShrink: 0,
+  backgroundColor: theme.palette.adw.fill,
+  transition: transition(['background-color']),
+  '&:hover': { backgroundColor: theme.palette.adw.fillHover },
+  '&:active': { backgroundColor: theme.palette.adw.fillActive },
+  '& svg': { width: 20, height: 20 },
+}));
+
+export const StepButton = styled(IconButton)({
+  flexShrink: 0,
+});
+
+export const NextBox = styled('div', {
+  shouldForwardProp: (prop) => prop !== '$compact',
+})<NextBoxProps>(({ theme, $compact }) => ({
+  gridArea: 'next',
   minWidth: 0,
+  ...($compact && {
+    display: 'flex',
+    gap: theme.spacing(1.25),
+    alignItems: 'baseline',
+    justifyContent: 'center',
+  }),
+}));
+
+export const NextLabel = styled('span', {
+  shouldForwardProp: (prop) => prop !== '$done',
+})<NextLabelProps>(({ theme, $done }) => ({
+  display: 'block',
+  flexShrink: 0,
+  fontSize: fontSizes.caption,
+  fontWeight: fontWeights.heading,
+  lineHeight: 1.4,
+  color: $done ? theme.palette.text.secondary : theme.palette.adw.accent,
+}));
+
+export const NextText = styled('div', {
+  shouldForwardProp: (prop) => prop !== '$blank' && prop !== '$done',
+})<NextTextProps>(({ theme, $blank, $done }) => ({
+  minWidth: 0,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: fontSizes.ui,
+  fontWeight: fontWeights.medium,
   fontStyle: $blank ? 'italic' : undefined,
   color: $done ? theme.palette.text.secondary : theme.palette.text.primary,
 }));
 
-export const DesktopBody = styled('div')(({ theme }) => ({
-  padding: theme.spacing(2.5),
-}));
-
-export const MobileBody = styled('div')(({ theme }) => ({
-  padding: theme.spacing(1.5),
-}));
-
-export const TransportRow = styled(Stack)(({ theme }) => ({
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: theme.spacing(1.5),
-}));
-
-export const PlayButton = styled(Button)(({ theme }) => ({
-  minWidth: 150,
-  height: 52,
-  borderRadius: Number(theme.shape.borderRadius) * 3,
-  fontSize: fontSizes.body,
-}));
-
-export const AnnotateButton = styled(Button)(({ theme }) => ({
-  minWidth: 150,
-  height: 52,
-  borderRadius: Number(theme.shape.borderRadius) * 3,
-  fontSize: fontSizes.body,
-}));
-
-export const StepButton = styled(IconButton)({
-  width: 48,
-  height: 48,
-});
-
-export const ProgressWrapper = styled('div')(({ theme }) => ({
-  marginTop: theme.spacing(2),
-}));
-
-export const UtilsRow = styled(Stack)(({ theme }) => ({
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexWrap: 'wrap',
-  gap: theme.spacing(2),
-  marginTop: theme.spacing(1.5),
-}));
-
-export const ControlGroup = styled(Stack)(({ theme }) => ({
-  alignItems: 'center',
-  gap: theme.spacing(0.5),
-}));
-
-export const GroupLabel = styled(Typography)(({ theme }) => ({
-  marginRight: theme.spacing(0.5),
-  color: theme.palette.text.secondary,
-}));
-
-export const RateValue = styled(Typography)({
-  minWidth: 44,
-  textAlign: 'center',
-  fontVariantNumeric: 'tabular-nums',
-});
-
-export const MobileTransportRow = styled(Stack)(({ theme }) => ({
-  alignItems: 'center',
-  gap: theme.spacing(0.5),
-  marginTop: theme.spacing(1),
-}));
-
-export const MobilePlayButton = styled(IconButton)(({ theme }) => ({
-  backgroundColor: theme.palette.primary.main,
-  color: theme.palette.primary.contrastText,
-  '&:hover': { backgroundColor: theme.palette.primary.dark },
-}));
-
-export const AnnotateGrow = styled('span')({
-  flex: 1,
+export const Scrub = styled('div')({
+  gridArea: 'scrub',
+  minWidth: 0,
   display: 'flex',
 });
 
-export const MobileAnnotateButton = styled(Button)({
-  height: 44,
+export const AnnotateWrap = styled('div')(({ theme }) => ({
+  gridArea: 'annot',
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.75),
+  justifySelf: 'end',
+}));
+
+export const AnnotateButton = styled(Button)({
+  '&&': { minHeight: 52, padding: '10px 28px' },
+  gap: 5,
+  flexShrink: 0,
+  fontSize: 16,
 });
 
-export const MoreButton = styled(Button)(({ theme }) => ({
-  marginTop: theme.spacing(0.5),
-}));
-
-export const MobileOptions = styled(Stack)(({ theme }) => ({
-  alignItems: 'center',
-  gap: theme.spacing(1),
-  marginTop: theme.spacing(1),
-}));
+export const AnnotateKey = styled(Keycap)({
+  minWidth: 0,
+  padding: '0 7px 1px',
+  color: '#fff',
+  backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  borderColor: 'rgba(255, 255, 255, 0.35)',
+});

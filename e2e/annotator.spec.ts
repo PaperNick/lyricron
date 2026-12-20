@@ -4,6 +4,12 @@ import { readFile } from 'node:fs/promises';
 import type { LrclibResult } from '../src/lib/lrclib';
 import { formatLrcTime } from '../src/lib/time';
 
+/** Clear everything lives in the main menu (the headerbar's hamburger), as in GNOME apps. */
+async function clearEverything(page: Page) {
+  await page.getByRole('button', { name: 'Main menu' }).click();
+  await page.getByRole('menuitem', { name: 'Clear everything' }).click();
+}
+
 const SAMPLE_RATE = 8000;
 
 /** Builds a silent PCM WAV in memory so the suite has no binary fixture. */
@@ -58,8 +64,8 @@ const PLAIN_RESULTS: LrclibResult[] = [
 async function loadAudio(page: Page) {
   await page.goto('/');
   await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-  await page.getByText('Enter Manually').click();
-  await expect(page.getByText('Timed lyrics')).toBeVisible();
+  await page.getByText('Type or paste').click();
+  await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
 }
 
 async function pasteLyrics(page: Page, lines: string[]) {
@@ -90,7 +96,7 @@ async function currentTime(page: Page) {
 }
 
 async function play(page: Page) {
-  await page.locator('button', { hasText: 'Play' }).first().click();
+  await page.getByRole('button', { name: 'Play' }).click();
   await page.waitForTimeout(1200);
 }
 
@@ -151,12 +157,10 @@ test.describe('lyricron', () => {
     await page.goto('/');
     await expect(page.getByText('Every line, right on time.')).toBeVisible();
     await expect(page.getByText('Drop an audio or video file')).toBeVisible();
-    await expect(page.getByText('Upload an MP3')).toBeVisible();
-    await expect(page.getByText('Start the playback')).toBeVisible();
-    await expect(page.getByText('Click Annotate to create timed lyrics')).toBeVisible();
+    await expect(page.getByText('100% private. Works offline.')).toBeVisible();
 
     await loadAudio(page);
-    await expect(page.getByText('Plain lyrics')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lyrics' })).toBeVisible();
   });
 
   test('loads an audio file dropped anywhere on the page', async ({ page }) => {
@@ -170,7 +174,7 @@ test.describe('lyricron', () => {
         new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }),
       );
     });
-    await expect(page.getByText('Enter Manually')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
   });
 
   test('rejects a non-media file dropped on the page', async ({ page }) => {
@@ -197,7 +201,7 @@ test.describe('lyricron', () => {
         new DragEvent('drop', { dataTransfer, bubbles: true, cancelable: true }),
       );
     });
-    await expect(page.getByText('Enter Manually')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
   });
 
   test('allows annotating a blank line for an instrumental gap', async ({ page }) => {
@@ -217,11 +221,12 @@ test.describe('lyricron', () => {
     await field.fill('00:08.00');
     await field.press('Enter');
 
-    await expect(page.getByTestId('raw-list').getByText('Blank line')).toBeVisible();
+    await expect(page.getByTestId('raw-list').getByText('Instrumental break')).toBeVisible();
     await expect(stamps.nth(1)).toHaveText('00:08.00');
 
     // Export contains an empty timed line for the gap.
-    await page.getByRole('button', { name: 'Copy timed lyrics' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Copy' }).click();
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboard).toContain('[00:08.00]');
   });
@@ -235,7 +240,9 @@ test.describe('lyricron', () => {
     await annotate.click();
 
     // The blank gap is the next target rather than being skipped.
-    await expect(page.getByTestId('next-line-banner').getByText('Blank line')).toBeVisible();
+    await expect(
+      page.getByTestId('next-line-banner').getByText('Instrumental break'),
+    ).toBeVisible();
 
     await pausePlayback(page);
     await seekTo(page, 8);
@@ -259,7 +266,9 @@ test.describe('lyricron', () => {
     await annotate.click();
 
     // The trailing blank line becomes the next target.
-    await expect(page.getByTestId('next-line-banner').getByText('Blank line')).toBeVisible();
+    await expect(
+      page.getByTestId('next-line-banner').getByText('Instrumental break'),
+    ).toBeVisible();
     await pausePlayback(page);
     await seekTo(page, 25);
     await page.waitForTimeout(150);
@@ -291,7 +300,12 @@ test.describe('lyricron', () => {
     page.once('dialog', (dialog) => void dialog.accept());
     await page.reload();
 
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    // A refresh lands on the start screen; Reopen brings the stored audio and lyrics back.
+    await expect(page.getByText('Pick up where you left off')).toBeVisible();
+    await expect(page.getByText('sample.wav')).toBeVisible();
+    await page.getByRole('button', { name: 'Reopen' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
     await expect(page.getByTestId('raw-list').getByText('Line one')).toBeVisible();
     await expect(page.getByTestId('raw-list').getByText('Line two')).toBeVisible();
     await expect(page.getByText('0:30')).toBeVisible();
@@ -309,13 +323,131 @@ test.describe('lyricron', () => {
     });
     await page.goto('/');
 
-    await expect(page.getByText('Saved project found')).toBeVisible();
-    await expect(page.getByText(/sample\.wav/)).toBeVisible();
+    await expect(page.getByText('Pick up where you left off')).toBeVisible();
+    await expect(page.getByText(/sample\.wav · add the file again/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Choose file' })).toBeVisible();
+    await expect(page.getByText('1 of 1 line timed')).toBeVisible();
 
     await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
     await expect(page.getByTestId('raw-list').getByText('Saved line')).toBeVisible();
     await expect(page.getByRole('button', { name: '00:05.00' })).toBeVisible();
+  });
+
+  test('opens Add lyrics by itself once, and again on demand', async ({ page }) => {
+    await page.goto('/');
+    await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
+    const dialog = page.getByRole('dialog', { name: 'Add lyrics' });
+    await expect(dialog).toBeVisible();
+
+    // Esc leaves an empty workspace with a way back in; it does not reopen by itself.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByText('Nothing to time yet')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Add lyrics' }).first().click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    // The empty Timing pane offers the same way in, from its own status page.
+    await page
+      .getByTestId('empty-state')
+      .filter({ hasText: 'Nothing to time yet' })
+      .getByRole('button', { name: 'Add lyrics' })
+      .click();
+    await expect(dialog).toBeVisible();
+  });
+
+  test('moves into the Lyrics editor after choosing Type or paste', async ({ page }) => {
+    await page.goto('/');
+    await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
+    await page.getByText('Type or paste').click();
+    await expect(page.locator('[data-lyrics-editor]')).toBeFocused();
+  });
+
+  test('goes from Add lyrics to LRCLIB search and back', async ({ page }) => {
+    await page.goto('/');
+    await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
+    await page.getByText('Search LRCLIB').click();
+    const dialog = page.getByRole('dialog', { name: 'Search LRCLIB' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
+  });
+
+  test('edits a line in the Line dialog: nudge, set to now, clear', async ({ page }) => {
+    await loadAudio(page);
+    await pasteLyrics(page, ['Line one', 'Line two']);
+    await play(page);
+    await page.getByRole('button', { name: 'Annotate' }).click();
+    await pausePlayback(page);
+
+    await page.getByRole('button', { name: 'Line actions' }).first().click();
+    const dialog = page.getByRole('dialog', { name: 'Line 1' });
+    await expect(dialog).toBeVisible();
+    const big = dialog.getByTestId('line-dialog-time');
+    const before = (await big.textContent()) ?? '';
+    expect(before).toMatch(/^\d{2}:\d{2}\.\d{2}$/);
+
+    await dialog.getByRole('button', { name: '50 ms later' }).click();
+    await expect(big).not.toHaveText(before);
+    await expect(stampButtons(page).first()).toHaveText((await big.textContent()) ?? '');
+
+    await seekTo(page, 20);
+    await dialog.getByRole('button', { name: 'Set to now' }).click();
+    await expect(big).toHaveText('00:20.00');
+
+    await dialog.getByRole('button', { name: 'Clear timestamp' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(stampButtons(page).first()).toHaveText('--:--.--');
+  });
+
+  test('asks before a different audio file takes over a saved project', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'lyricron-v1',
+        JSON.stringify({
+          audioName: 'sample.wav',
+          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
+        }),
+      );
+    });
+    await page.goto('/');
+    const other = { ...AUDIO, name: 'another-song.wav' };
+
+    // Use existing keeps the saved lyrics on the new audio.
+    await page.setInputFiles('input[type="file"][accept*="audio"]', other);
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByText('Replace current project?')).toBeVisible();
+    await expect(dialog.getByText(/another-song\.wav/)).toBeVisible();
+    await dialog.getByRole('button', { name: 'Use existing' }).click();
+    await expect(page.getByTestId('raw-list').getByText('Saved line')).toBeVisible();
+  });
+
+  test('replaces a saved project when a different audio file is confirmed', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'lyricron-v1',
+        JSON.stringify({
+          audioName: 'sample.wav',
+          lines: [{ id: 'saved-line', text: 'Saved line', time: 5 }],
+        }),
+      );
+    });
+    await page.goto('/');
+
+    await page.setInputFiles('input[type="file"][accept*="audio"]', {
+      ...AUDIO,
+      name: 'another-song.wav',
+    });
+    await page.getByRole('dialog').getByRole('button', { name: 'Replace' }).click();
+
+    // A fresh project: the old lyrics are gone and Add lyrics opens for the new song.
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
+    await page.getByText('Type or paste').click();
+    await expect(page.locator('[data-lyrics-editor]')).toHaveValue('');
+    await expect(page.getByText('Saved line')).toHaveCount(0);
   });
 
   test('starts a new project and returns to the upload screen', async ({ page }) => {
@@ -324,17 +456,17 @@ test.describe('lyricron', () => {
 
     await page.getByRole('button', { name: 'New', exact: true }).click();
     await expect(page.getByText('Start a new project?')).toBeVisible();
-    await page.getByRole('dialog').getByRole('button', { name: 'New project' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Start new project' }).click();
 
     await expect(page.getByText('Drop an audio or video file')).toBeVisible();
-    await expect(page.getByText('Enter Manually')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('confirms before clearing everything', async ({ page }) => {
     await loadAudio(page);
     await pasteLyrics(page, ['Line one']);
 
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await clearEverything(page);
     await expect(page.getByText('Clear everything?')).toBeVisible();
 
     // Cancel keeps the lyrics.
@@ -342,9 +474,9 @@ test.describe('lyricron', () => {
     await expect(page.getByTestId('raw-list').getByText('Line one')).toBeVisible();
 
     // Confirm clears everything and returns to the choose screen.
-    await page.getByRole('button', { name: 'Clear' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Clear' }).click();
-    await expect(page.getByText('Enter Manually')).toBeVisible();
+    await clearEverything(page);
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear everything' }).click();
+    await expect(page.getByText('Nothing to time yet')).toBeVisible();
   });
 
   test('stops playback when clearing back to the add-lyrics screen', async ({ page }) => {
@@ -352,30 +484,30 @@ test.describe('lyricron', () => {
     await pasteLyrics(page, ['Line one']);
     await play(page);
 
-    await page.getByRole('button', { name: 'Clear' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Clear' }).click();
+    await clearEverything(page);
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear everything' }).click();
 
-    await expect(page.getByText('Enter Manually')).toBeVisible();
+    await expect(page.getByText('Nothing to time yet')).toBeVisible();
     expect(await isPaused(page)).toBe(true);
   });
 
   test('clears an empty editor without confirmation', async ({ page }) => {
     await loadAudio(page);
 
-    await page.getByRole('button', { name: 'Clear' }).click();
+    await clearEverything(page);
 
-    await expect(page.getByText('Enter Manually')).toBeVisible();
+    await expect(page.getByText('Nothing to time yet')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 
   test('imports a plain .txt file from the Add lyrics screen', async ({ page }) => {
     await page.goto('/');
     await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-    await expect(page.getByText('Import File')).toBeVisible();
+    await expect(page.getByText('Import a file')).toBeVisible();
 
     const [chooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.getByText('Import File').click(),
+      page.getByText('Import a file').click(),
     ]);
     await chooser.setFiles({
       name: 'lyrics.txt',
@@ -390,11 +522,11 @@ test.describe('lyricron', () => {
   test('imports an .srt file and rebuilds cue ends on export', async ({ page }) => {
     await page.goto('/');
     await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-    await expect(page.getByText('Import File')).toBeVisible();
+    await expect(page.getByText('Import a file')).toBeVisible();
 
     const [chooser] = await Promise.all([
       page.waitForEvent('filechooser'),
-      page.getByText('Import File').click(),
+      page.getByText('Import a file').click(),
     ]);
     // The end times (07 and 20) are intentionally never used by the import.
     await chooser.setFiles({
@@ -411,15 +543,16 @@ test.describe('lyricron', () => {
     await expect(stampButtons(page).nth(1)).toHaveText('00:10.00');
     await expect(stampButtons(page).nth(2)).toHaveText('00:20.00');
     await expect(page.getByTestId('raw-list').getByText('Hello world')).toBeVisible();
-    await expect(page.getByTestId('raw-list').getByText('Blank line')).toBeVisible();
+    await expect(page.getByTestId('raw-list').getByText('Instrumental break')).toBeVisible();
 
     // Export ends cues at the next boundary; the trailing blank gives the last
     // cue its real end (20 s) instead of the +2 s fallback.
     await page.getByRole('button', { name: 'Export' }).click();
     const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'SRT format' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      dialog.getByRole('button', { name: /SRT/ }).click(),
+      dialog.getByRole('button', { name: 'Download' }).click(),
     ]);
     const content = await readFile((await download.path()) as string, 'utf8');
     expect(content).toBe(
@@ -453,33 +586,35 @@ test.describe('lyricron', () => {
   test('offers manual entry and LRCLIB search after upload', async ({ page }) => {
     await page.goto('/');
     await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-    await expect(page.getByText('Enter Manually')).toBeVisible();
-    await expect(page.getByText('Search on LRCLIB')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
+    await expect(page.getByText('Type or paste')).toBeVisible();
+    await expect(page.getByText('Search LRCLIB')).toBeVisible();
   });
 
-  test('suggests a search query from the uploaded file name', async ({ page }) => {
-    await page.route('**/lrclib.net/api/search**', (route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
-    );
+  test('starts the LRCLIB search from the uploaded file name', async ({ page }) => {
+    const queries: string[] = [];
+    await page.route('**/lrclib.net/api/search**', (route) => {
+      queries.push(new URL(route.request().url()).searchParams.get('q') ?? '');
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    });
     await page.goto('/');
     await page.setInputFiles('input[type="file"][accept*="audio"]', {
       name: '01. Test Artist - Test Song.mp3',
       mimeType: 'audio/mpeg',
       buffer: silentWav(30),
     });
-    await page.getByText('Search on LRCLIB').click();
+    // Nothing is sent until the user opens the search.
+    expect(queries).toEqual([]);
+    await page.getByText('Search LRCLIB').click();
 
-    const chip = page.getByRole('button', { name: 'Test Artist - Test Song' });
-    await expect(chip).toBeVisible();
-    await chip.click();
+    const field = page.getByRole('textbox', { name: 'Search LRCLIB' });
+    await expect(field).toHaveValue('Test Artist - Test Song');
+    await expect.poll(() => queries).toEqual(['Test Artist - Test Song']);
+    await expect(page.getByText('No results.')).toBeVisible();
 
-    await expect(page.getByRole('textbox', { name: 'Search LRCLIB' })).toHaveValue(
-      'Test Artist - Test Song',
-    );
-
-    // The clear button empties the field again.
-    await page.getByRole('button', { name: 'Clear search' }).click();
-    await expect(page.getByRole('textbox', { name: 'Search LRCLIB' })).toHaveValue('');
+    // Clearing the field leaves the hint instead of results.
+    await field.fill('');
+    await expect(page.getByText('Type at least 2 characters to search.')).toBeVisible();
   });
 
   test('loads synced lyrics from an LRCLIB result', async ({ page }) => {
@@ -493,12 +628,12 @@ test.describe('lyricron', () => {
 
     await page.goto('/');
     await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-    await page.getByText('Search on LRCLIB').click();
+    await page.getByText('Search LRCLIB').click();
     await page.getByRole('textbox', { name: 'Search LRCLIB' }).fill('test song');
     await expect(page.getByText('Synced', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: /Test Song/ }).click();
 
-    await expect(page.getByText('Timed lyrics')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
     const stamps = page.locator('button[title="Click to edit the timestamp"]');
     await expect(stamps.first()).toHaveText('00:05.00');
   });
@@ -514,7 +649,7 @@ test.describe('lyricron', () => {
 
     await page.goto('/');
     await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-    await page.getByText('Search on LRCLIB').click();
+    await page.getByText('Search LRCLIB').click();
     await page.getByRole('textbox', { name: 'Search LRCLIB' }).fill('test song');
     await page.getByRole('button', { name: /Test Song/ }).click();
 
@@ -564,7 +699,7 @@ test.describe('lyricron', () => {
 
     // Delete the middle line, leaving a gap between line 1 and line 3.
     await page.getByRole('button', { name: 'Line actions' }).nth(1).click();
-    await page.getByRole('menuitem', { name: 'Delete timestamp' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear timestamp' }).click();
 
     // Playback inside the gap must re-enable Annotate (it only needs to be past line 1).
     await seekTo(page, 15);
@@ -602,7 +737,7 @@ test.describe('lyricron', () => {
 
     // The row menu resets the line.
     await page.getByRole('button', { name: 'Line actions' }).first().click();
-    await page.getByRole('menuitem', { name: 'Delete timestamp' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Clear timestamp' }).click();
     await expect(stampButtons(page).first()).toHaveText('--:--.--');
 
     // Clearing the field and committing also resets it.
@@ -721,13 +856,15 @@ test.describe('lyricron', () => {
 
   test('changes playback speed in 5% steps', async ({ page }) => {
     await loadAudio(page);
-    await expect(page.getByText('100%')).toBeVisible();
+    await page.getByRole('button', { name: 'Speed and timing' }).click();
+    const rate = page.getByTestId('playback-rate');
+    await expect(rate).toHaveText('100%');
 
     await page.getByRole('button', { name: 'Increase speed' }).click();
-    await expect(page.getByText('105%')).toBeVisible();
+    await expect(rate).toHaveText('105%');
 
     await page.getByRole('button', { name: 'Decrease speed' }).click();
-    await expect(page.getByText('100%')).toBeVisible();
+    await expect(rate).toHaveText('100%');
   });
 
   test('undo and redo from the app bar', async ({ page }) => {
@@ -800,27 +937,39 @@ test.describe('lyricron', () => {
     await expect.poll(currentTime).toBeCloseTo(10, 1);
   });
 
-  test('cycles the theme between system, light and dark', async ({ page }) => {
+  test('switches the theme between system, light and dark from the main menu', async ({ page }) => {
     await loadAudio(page);
 
-    await expect(page.getByRole('button', { name: 'Theme: System' })).toBeVisible();
-    await page.getByRole('button', { name: 'Theme: System' }).click();
+    const pick = async (mode: 'System' | 'Light' | 'Dark') => {
+      await page.getByRole('button', { name: 'Main menu' }).click();
+      await page.getByRole('button', { name: `Theme: ${mode}` }).click();
+      await page.keyboard.press('Escape');
+    };
+    const bodyBackground = () =>
+      page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-    await expect(page.getByRole('button', { name: 'Theme: Light' })).toBeVisible();
-    await page.getByRole('button', { name: 'Theme: Light' }).click();
+    await pick('Light');
+    expect(await bodyBackground()).toBe('rgb(250, 250, 251)');
 
-    const darkBackground = await page.evaluate(
-      () => getComputedStyle(document.body).backgroundColor,
+    await pick('Dark');
+    expect(await bodyBackground()).toBe('rgb(34, 34, 38)');
+
+    await page.getByRole('button', { name: 'Main menu' }).click();
+    await expect(page.getByRole('button', { name: 'Theme: Dark' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
     );
-    expect(darkBackground).toBe('rgb(23, 23, 29)');
-
-    await page.getByRole('button', { name: 'Theme: Dark' }).click();
-    await expect(page.getByRole('button', { name: 'Theme: System' })).toBeVisible();
+    await page.getByRole('button', { name: 'Theme: System' }).click();
+    await expect(page.getByRole('button', { name: 'Theme: System' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   test('shows the keyboard shortcuts dialog', async ({ page }) => {
     await loadAudio(page);
-    await page.getByRole('button', { name: 'Keyboard shortcuts' }).click();
+    await page.getByRole('button', { name: 'Main menu' }).click();
+    await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
 
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Keyboard shortcuts')).toBeVisible();
@@ -834,7 +983,7 @@ test.describe('lyricron', () => {
     await expect(dialog.getByText('Annotate the next line')).toBeVisible();
   });
 
-  test('preview shows only timed lines and seeks on click', async ({ page }) => {
+  test('preview shows every line, dims untimed ones and seeks on click', async ({ page }) => {
     await loadAudio(page);
     await pasteLyrics(page, ['Line one', 'Line two', 'Line three']);
 
@@ -849,7 +998,9 @@ test.describe('lyricron', () => {
     const preview = page.getByTestId('preview-pane');
     await expect(preview.getByText('Line one')).toBeVisible();
     await expect(preview.getByText('Line two')).toBeVisible();
-    await expect(preview.getByText('Line three')).toHaveCount(0);
+    // Untimed lines stay on the wall, dimmer than the rest.
+    await expect(preview.getByText('Line three')).toBeVisible();
+    await expect(preview.getByText('Line three')).toHaveCSS('opacity', '0.18');
 
     await preview.getByText('Line one').click();
     await page.waitForTimeout(200);
@@ -886,16 +1037,22 @@ test.describe('lyricron', () => {
     await play(page);
     await page.getByRole('button', { name: 'Annotate' }).click();
 
-    await page.getByRole('button', { name: 'Copy timed lyrics' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Copy' }).click();
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboard).toMatch(/^\[\d{2}:\d{2}\.\d{2}\] Line one/);
   });
 
-  test('copies plain lyrics from the plain pane', async ({ page }) => {
+  test('copies plain lyrics from the TXT export, even before any line is timed', async ({
+    page,
+  }) => {
     await loadAudio(page);
     await pasteLyrics(page, ['Line one', 'Line two']);
 
-    await page.getByRole('button', { name: 'Copy plain lyrics' }).click();
+    await page.getByRole('button', { name: 'Export' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Plain text format' }).click();
+    await dialog.getByRole('button', { name: 'Copy' }).click();
     const clipboard = await page.evaluate(() => navigator.clipboard.readText());
     expect(clipboard).toBe('Line one\nLine two');
   });
@@ -909,13 +1066,31 @@ test.describe('lyricron', () => {
 
     await page.getByRole('button', { name: 'Export' }).click();
     const dialog = page.getByRole('dialog');
-    await expect(dialog.getByText('Export lyrics')).toBeVisible();
+    await expect(dialog.getByText('Export', { exact: true })).toBeVisible();
+    await expect(dialog.getByTestId('export-preview')).toContainText(/^\[\d{2}:\d{2}\.\d{2}\]/);
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      dialog.getByRole('button', { name: /LRC/ }).click(),
+      dialog.getByRole('button', { name: 'Download' }).click(),
     ]);
     expect(download.suggestedFilename()).toMatch(/\.lrc$/);
+  });
+
+  test('copies the previewed export from the export dialog', async ({ page }) => {
+    await loadAudio(page);
+    await pasteLyrics(page, ['Line one', 'Line two']);
+    await play(page);
+    await page.getByRole('button', { name: 'Annotate' }).click();
+
+    await page.getByRole('button', { name: 'Export' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'SRT format' }).click();
+    await expect(dialog.getByTestId('export-preview')).toContainText('-->');
+
+    await dialog.getByRole('button', { name: 'Copy' }).click();
+    await expect(dialog.getByRole('button', { name: 'Copied' })).toBeVisible();
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clipboard).toContain('-->');
   });
 
   test('exports an .srt download from the export dialog', async ({ page }) => {
@@ -928,9 +1103,10 @@ test.describe('lyricron', () => {
     await page.getByRole('button', { name: 'Export' }).click();
     const dialog = page.getByRole('dialog');
 
+    await dialog.getByRole('button', { name: 'SRT format' }).click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      dialog.getByRole('button', { name: /SRT/ }).click(),
+      dialog.getByRole('button', { name: 'Download' }).click(),
     ]);
     expect(download.suggestedFilename()).toMatch(/\.srt$/);
   });
@@ -950,7 +1126,7 @@ test.describe('lyricron', () => {
     expect(await isUnloadPrevented()).toBe(true);
 
     await page.getByRole('button', { name: 'New', exact: true }).click();
-    await page.getByRole('button', { name: 'New project' }).click();
+    await page.getByRole('button', { name: 'Start new project' }).click();
     expect(await isUnloadPrevented()).toBe(false);
   });
 
@@ -1009,10 +1185,11 @@ test.describe('lyricron', () => {
     await field.fill('00:05.00');
     await field.press('Enter');
 
-    await page.getByRole('button', { name: '50ms' }).first().click();
+    await page.getByRole('button', { name: 'Speed and timing' }).click();
+    await page.getByRole('button', { name: 'Shift all 50 ms earlier' }).click();
     await expect(stampButtons(page).first()).toHaveText('00:04.95');
 
-    await page.getByRole('button', { name: '50ms' }).nth(1).click();
+    await page.getByRole('button', { name: 'Shift all 50 ms later' }).click();
     await expect(stampButtons(page).first()).toHaveText('00:05.00');
   });
 
@@ -1117,7 +1294,7 @@ test.describe('lyricron', () => {
     // Escape returns the pane header and leaves the selection behind.
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('selection-count')).toHaveCount(0);
-    await expect(page.getByText('Timed lyrics')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
   });
 
   test('selects a range by dragging across lyric lines', async ({ page }) => {

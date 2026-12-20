@@ -1,53 +1,18 @@
 import type { ReactNode } from 'react';
-import { Tooltip } from '@mui/material';
-import { TooltipTarget } from '../../components/TooltipTarget';
-import { useCopiedFeedback } from '../../hooks/useCopiedFeedback';
-import { CopiedIcon, CopyIcon, Header, HeaderIconButton, Title } from './Pane.styles';
+import { Header, Meta, Title } from './Pane.styles';
 
+/** @property meta A dim note after the title, e.g. "11 lines". */
 interface Props {
   title: string;
-  copyLabel: string;
-  copyTooltip: string;
-  copyDisabled: boolean;
-  onCopy: () => Promise<boolean>;
-  inset?: number;
+  meta?: string;
   children?: ReactNode;
 }
 
-export function PaneHeader({
-  title,
-  copyLabel,
-  copyTooltip,
-  copyDisabled,
-  onCopy,
-  inset,
-  children,
-}: Props) {
-  const { copied, markCopied } = useCopiedFeedback();
-
-  const handleCopy = async () => {
-    const succeeded = await onCopy();
-    if (!succeeded) {
-      return;
-    }
-    markCopied();
-  };
-
+export function PaneHeader({ title, meta, children }: Props) {
   return (
-    <Header $inset={inset}>
+    <Header>
       <Title variant="subtitle1">{title}</Title>
-      <Tooltip title={copied ? 'Copied' : copyTooltip}>
-        <TooltipTarget>
-          <HeaderIconButton
-            size="small"
-            onClick={handleCopy}
-            disabled={copyDisabled}
-            aria-label={copyLabel}
-          >
-            {copied ? <CopiedIcon /> : <CopyIcon />}
-          </HeaderIconButton>
-        </TooltipTarget>
-      </Tooltip>
+      {meta && <Meta>{meta}</Meta>}
       {children}
     </Header>
   );

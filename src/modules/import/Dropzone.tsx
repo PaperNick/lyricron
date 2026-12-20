@@ -1,14 +1,19 @@
 import { useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { Typography } from '@mui/material';
+import { Icon } from '../../components/icons/Icon';
 import { DropArea, DropContent, DropTitle, UploadIcon } from './Dropzone.styles';
 
+/** @property inputRef Lets the page open the same file picker from another control. */
 interface Props {
   fileName: string | null;
   onFile: (file: File) => void;
+  inputRef?: RefObject<HTMLInputElement | null>;
 }
 
-export function Dropzone({ fileName, onFile }: Props) {
-  const inputRef = useRef<HTMLInputElement>(null);
+export function Dropzone({ fileName, onFile, inputRef: externalRef }: Props) {
+  const ownRef = useRef<HTMLInputElement>(null);
+  const inputRef = externalRef ?? ownRef;
   const [dragging, setDragging] = useState(false);
 
   return (
@@ -39,7 +44,9 @@ export function Dropzone({ fileName, onFile }: Props) {
         }}
       />
       <DropContent>
-        <UploadIcon color="primary" />
+        <UploadIcon>
+          <Icon name="drag-accept" />
+        </UploadIcon>
         <DropTitle variant="h6">{fileName ?? 'Drop an audio or video file'}</DropTitle>
         <Typography variant="body1" color="text.secondary">
           {fileName

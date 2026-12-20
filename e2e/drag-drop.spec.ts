@@ -56,15 +56,15 @@ async function dragOverPage(page: Page, name = 'anything.bin'): Promise<void> {
 async function loadAudio(page: Page): Promise<void> {
   await page.goto('/');
   await page.setInputFiles('input[type="file"][accept*="audio"]', AUDIO);
-  await expect(page.getByText('Add lyrics')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
 }
 
 /** Loads audio, chooses manual entry and puts one line in the editor. */
 async function loadEditor(page: Page): Promise<void> {
   await loadAudio(page);
-  await page.getByText('Enter Manually').click();
+  await page.getByText('Type or paste').click();
   await page.locator('textarea:not([readonly])').first().fill('My own line');
-  await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
 }
 
 test.describe('dragging files', () => {
@@ -77,7 +77,7 @@ test.describe('dragging files', () => {
       content: '[00:05.00]Dragged line\n[00:10.00]Second dragged line\n',
     });
 
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
     const list = page.getByTestId('raw-list');
     await expect(list.getByText('Dragged line', { exact: true })).toBeVisible();
     await expect(list.getByText('Second dragged line')).toBeVisible();
@@ -93,21 +93,24 @@ test.describe('dragging files', () => {
       content: 'Plain dragged one\nPlain dragged two',
     });
 
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
     const list = page.getByTestId('raw-list');
     await expect(list.getByText('Plain dragged one')).toBeVisible();
     await expect(list.getByText('Plain dragged two')).toBeVisible();
     await expect(list.getByText('--:--.--').first()).toBeVisible();
   });
 
-  test('rejects a media file dropped on the add-lyrics screen', async ({ page }) => {
+  test('swaps the audio without asking when media is dropped before any lyrics', async ({
+    page,
+  }) => {
     await loadAudio(page);
 
     await dropFile(page, { name: 'other.mp3', mimeType: 'audio/mpeg', content: 'not audio' });
 
-    await expect(page.getByText('Only .lrc, .srt, .txt files can be imported here')).toBeVisible();
-    await expect(page.getByText('Add lyrics')).toBeVisible();
-    // The original audio is still loaded.
+    // Nothing to lose, so no confirmation: Add lyrics simply opens again for the new file.
+    await expect(page.getByText('Start a new project?')).toHaveCount(0);
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
+    await expect(page.getByText('other.mp3')).toBeVisible();
     await expect(page.getByText('Drop an audio or video file')).toHaveCount(0);
   });
 
@@ -126,21 +129,24 @@ test.describe('dragging files', () => {
 
     // Confirming discards it and loads the dropped file as the new project.
     await dropFile(page, { name: 'next-track.mp3', mimeType: 'audio/mpeg', content: 'not audio' });
-    await page.getByRole('dialog').getByRole('button', { name: 'New project' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Start new project' }).click();
 
-    await expect(page.getByText('Add lyrics')).toBeVisible();
-    await page.getByText('Enter Manually').click();
+    await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
+    await page.getByText('Type or paste').click();
     await expect(page.getByTestId('raw-list').getByText('My own line')).toHaveCount(0);
   });
 
-  test('confirms a dropped media file even when the editor is empty', async ({ page }) => {
+  test('closes Add lyrics when a lyrics file is dropped onto it', async ({ page }) => {
     await loadAudio(page);
-    await page.getByText('Enter Manually').click();
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
 
-    await dropFile(page, { name: 'next-track.mp3', mimeType: 'audio/mpeg', content: 'not audio' });
+    await dropFile(page, {
+      name: 'dragged.lrc',
+      mimeType: 'text/plain',
+      content: '[00:05.00]Dragged line\n',
+    });
 
-    await expect(page.getByRole('dialog').getByText('Start a new project?')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByTestId('raw-list').getByText('Dragged line')).toBeVisible();
   });
 
   test('asks before a dropped lyrics file replaces the editor lyrics', async ({ page }) => {
@@ -165,7 +171,7 @@ test.describe('dragging files', () => {
     await dropFile(page, droppedLyrics);
     await page.getByRole('dialog').getByRole('button', { name: 'Replace' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
     await expect(page.getByTestId('raw-list').getByText('Replaced line')).toBeVisible();
     await expect(page.locator('textarea:not([readonly])').first()).toHaveValue('Replaced line');
   });
@@ -187,11 +193,15 @@ test.describe('dragging files', () => {
     await loadAudio(page);
 
     await dragOverPage(page, 'lyrics.lrc');
-    await expect(page.getByText('Drop the lyrics file to import it')).toBeVisible();
+    await expect(
+      page.getByText('Drop lyrics to import them, or media to change the audio'),
+    ).toBeVisible();
     await dropFile(page, { name: 'dragged.lrc', mimeType: 'text/plain', content: 'Hello' });
 
-    await expect(page.getByText('Drop the lyrics file to import it')).toHaveCount(0);
-    await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+    await expect(
+      page.getByText('Drop lyrics to import them, or media to change the audio'),
+    ).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
 
     await dragOverPage(page, 'song.mp3');
     await expect(

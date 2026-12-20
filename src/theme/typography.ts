@@ -1,28 +1,41 @@
-/**
- * Brand type system: a body face for running text/UI, and a mono face for
- * timestamps/shortcuts/data. The brand's display face (Unbounded) is used only
- * in marketing materials (see the website) - not in the app itself.
- */
+/** Interface font stack: Adwaita Sans when installed, otherwise self-hosted Inter (see src/index.css). */
 export const fontFamilies = {
-  body: "'IBM Plex Sans', system-ui, Roboto, Helvetica, Arial, sans-serif",
-  mono: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+  body: "'Adwaita Sans', 'Inter Variable', Inter, Cantarell, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  mono: "'Adwaita Mono', 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 } as const;
 
-/** Base font size in px that `1rem` maps to. */
 export const baseFontSize = 16;
 
 /**
- * Central font-size scale. Values are relative (`rem`) so every size scales with the base.
- * Edit these to resize the whole app.
+ * Central font-size scale, in rem so every size scales with the 16 px base.
+ * Text roles run from caption through label, ui, and body to lyric; title1-title4 are heading
+ * sizes, and iconSm-iconXl size icons.
  */
 export const fontSizes = {
-  caption: '0.75rem', // gutter numbers, pills
-  label: '0.8125rem', // timestamps, keycaps, view toggle
-  body: '1rem', // editor text, buttons
-  iconSm: '1.125rem', // small icons
-  subtitle: '1.25rem', // preview lines
-  heading: '1.5rem', // step badges
-  iconMd: '2.5rem', // action-card icons
-  iconLg: '4rem', // drop overlay icon
-  iconXl: '4.5rem', // dropzone icon
+  caption: '0.8125rem',
+  label: '0.875rem',
+  ui: '0.9375rem',
+  body: '1rem',
+  iconSm: '1rem',
+  lyric: '2rem',
+  title4: '1.0833rem',
+  title3: '1.25rem',
+  title2: '1.25rem',
+  title1: '1.6667rem',
+  iconMd: '1.5rem',
+  iconLg: '4rem',
+  iconXl: '4.5rem',
+} as const;
+
+export const fontWeights = {
+  regular: 400,
+  medium: 500,
+  heading: 700,
+  title: 800,
+} as const;
+
+/** Tabular figures so a running clock never changes width. */
+export const numeric = {
+  fontVariantNumeric: 'tabular-nums',
+  fontFeatureSettings: '"tnum" 1',
 } as const;

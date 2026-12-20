@@ -1,18 +1,30 @@
 import { alpha, styled } from '@mui/material';
 import { keyframes } from '@emotion/react';
 import type { LinePulseDirection } from '../../types';
-import { fontFamilies, fontSizes } from '../../theme/typography';
+import { fontSizes, fontWeights, numeric } from '../../theme/typography';
+import { transition } from '../../theme/motion';
+
+interface TimestampButtonProps {
+  $empty: boolean;
+}
+
+interface TimestampPulseProps {
+  $direction: LinePulseDirection;
+}
 
 export const TimestampField = styled('input')(({ theme }) => ({
-  width: 82,
-  padding: `${theme.spacing(0.25)} ${theme.spacing(0.5)}`,
-  fontFamily: fontFamilies.mono,
+  width: 86,
+  padding: `${theme.spacing(0.5)} ${theme.spacing(0.75)}`,
+  fontFamily: 'inherit',
+  ...numeric,
   fontSize: fontSizes.label,
-  textAlign: 'center',
-  border: '1px solid',
-  borderColor: theme.palette.primary.main,
+  textAlign: 'left',
+  color: theme.palette.text.primary,
+  backgroundColor: theme.palette.adw.fill,
+  border: 'none',
   borderRadius: theme.shape.borderRadius,
-  outline: 'none',
+  outline: `2px solid ${alpha(theme.palette.adw.accent, 0.5)}`,
+  outlineOffset: -2,
 }));
 
 export const TimestampWrap = styled('span')({
@@ -21,20 +33,22 @@ export const TimestampWrap = styled('span')({
   flexShrink: 0,
 });
 
-export const TimestampButton = styled('button')<{ $empty: boolean }>(({ theme, $empty }) => ({
-  width: 82,
-  padding: `${theme.spacing(0.25)} ${theme.spacing(0.5)}`,
-  fontFamily: fontFamilies.mono,
+export const TimestampButton = styled('button')<TimestampButtonProps>(({ theme, $empty }) => ({
+  width: 86,
+  padding: `${theme.spacing(0.5)} ${theme.spacing(0.75)}`,
+  fontFamily: 'inherit',
+  ...numeric,
   fontSize: fontSizes.label,
-  textAlign: 'center',
-  color: $empty ? theme.palette.text.disabled : theme.palette.text.secondary,
+  fontWeight: $empty ? fontWeights.regular : fontWeights.medium,
+  textAlign: 'left',
+  color: $empty ? theme.palette.text.disabled : theme.palette.adw.accent,
   backgroundColor: 'transparent',
-  border: '1px solid transparent',
+  border: 'none',
   borderRadius: theme.shape.borderRadius,
   cursor: 'pointer',
+  transition: transition(['background-color']),
   '&:hover': {
     backgroundColor: theme.palette.action.hover,
-    borderColor: theme.palette.divider,
   },
 }));
 
@@ -50,13 +64,11 @@ const PULSE_SLOT: Record<LinePulseDirection, 'success' | 'error' | 'info'> = {
   now: 'info',
 };
 
-export const TimestampPulse = styled('span')<{ $direction: LinePulseDirection }>(
-  ({ theme, $direction }) => ({
-    position: 'absolute',
-    inset: 0,
-    borderRadius: theme.shape.borderRadius,
-    pointerEvents: 'none',
-    animation: `${flash(theme.palette[PULSE_SLOT[$direction]].main)} 700ms ease-out`,
-    '@media (prefers-reduced-motion: reduce)': { animationDuration: '240ms' },
-  }),
-);
+export const TimestampPulse = styled('span')<TimestampPulseProps>(({ theme, $direction }) => ({
+  position: 'absolute',
+  inset: 0,
+  borderRadius: theme.shape.borderRadius,
+  pointerEvents: 'none',
+  animation: `${flash(theme.palette[PULSE_SLOT[$direction]].main)} 700ms ease-out`,
+  '@media (prefers-reduced-motion: reduce)': { animationDuration: '240ms' },
+}));

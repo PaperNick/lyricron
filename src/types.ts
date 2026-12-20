@@ -6,11 +6,13 @@ export interface LyricLine {
 
 export type LinePulseDirection = 'earlier' | 'later' | 'now';
 
-/** Transient highlight shown on timestamps after an action changes them. */
+/**
+ * Transient highlight shown on timestamps after an action changes them.
+ * @property nonce Bumped per action so repeating one direction retriggers the animation.
+ */
 export interface LinePulse {
   indices: number[];
   direction: LinePulseDirection;
-  /** Bumped per action so repeating one direction retriggers the animation. */
   nonce: number;
 }
 
@@ -19,11 +21,11 @@ export interface SavedProject {
   lines: LyricLine[];
 }
 
-export type MobileTab = 'lyrics' | 'timed';
+export type MobileTab = 'lyrics' | 'timing' | 'preview';
 
-export type AppScreen = 'upload' | 'choose' | 'editor';
+export type AppScreen = 'upload' | 'editor';
 
-export type ExportFormat = 'lrc' | 'srt';
+export type ExportFormat = 'lrc' | 'srt' | 'txt';
 
 /** Availability of lyrics embedded in the loaded audio file's ID3 tags. */
 export type EmbeddedLyricsStatus = 'unsupported' | 'checking' | 'none' | 'available';

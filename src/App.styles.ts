@@ -1,23 +1,9 @@
-import {
-  AppBar,
-  Button,
-  Stack,
-  Tab,
-  Tabs,
-  Toolbar,
-  Typography,
-  alpha,
-  styled,
-} from '@mui/material';
-import EditNoteIcon from '@mui/icons-material/EditNote';
-import FileOpenIcon from '@mui/icons-material/FileOpen';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import SearchIcon from '@mui/icons-material/Search';
-import SubtitlesIcon from '@mui/icons-material/Subtitles';
-import UploadFileIcon from '@mui/icons-material/UploadFile';
+import { Stack, Tab, Tabs, Typography, alpha, styled } from '@mui/material';
 import { BrandMark } from './modules/app/BrandMark';
-import { fontSizes } from './theme/typography';
+import { fontSizes, fontWeights } from './theme/typography';
 import { compactPhone } from './theme/responsive';
+import { CONTENT_MAX_WIDTH, clampedInset, radii, sizes } from './theme';
+import { duration, easing } from './theme/motion';
 
 export const Root = styled('div')(({ theme }) => ({
   height: '100dvh',
@@ -27,54 +13,81 @@ export const Root = styled('div')(({ theme }) => ({
   backgroundColor: theme.palette.background.default,
 }));
 
-export const TopBar = styled(AppBar)(({ theme }) => ({
-  borderBottom: `1px solid ${theme.palette.divider}`,
-}));
-
-export const NavToolbar = styled(Toolbar)(({ theme }) => ({
-  gap: theme.spacing(1),
-  paddingTop: theme.spacing(1),
-  paddingBottom: theme.spacing(1),
-  width: '100%',
-  maxWidth: 1536,
-  marginLeft: 'auto',
-  marginRight: 'auto',
-}));
-
-export const BrandRow = styled('div')(({ theme }) => ({
-  display: 'flex',
+export const HeaderBar = styled('header')(({ theme }) => ({
+  flexShrink: 0,
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
   alignItems: 'center',
   gap: theme.spacing(1),
-  marginRight: theme.spacing(1),
+  minHeight: sizes.headerbar,
+  paddingLeft: clampedInset(6),
+  paddingRight: clampedInset(6),
+  boxSizing: 'border-box',
+  backgroundColor: theme.palette.adw.headerbarBg,
+  borderBottom: `1px solid ${theme.palette.adw.shade}`,
+  color: theme.palette.text.primary,
+}));
+
+export const HeaderStart = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.75),
   minWidth: 0,
 }));
 
+export const HeaderEnd = styled(HeaderStart)({
+  justifyContent: 'flex-end',
+});
+
+export const Linked = styled('div')(({ theme }) => ({
+  display: 'inline-flex',
+  borderRadius: radii.control,
+  backgroundColor: theme.palette.adw.fill,
+  overflow: 'hidden',
+  '& .MuiButtonBase-root': { borderRadius: 0 },
+  '& > * + *': { borderLeft: `1px solid ${theme.palette.adw.shade}` },
+}));
+
+export const WindowTitle = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: theme.spacing(1),
+  minWidth: 0,
+  maxWidth: '100%',
+}));
+
+/** The mark's viewBox is 32 x 40, so at 18 px tall it is 14.4 px wide. */
 export const BrandIcon = styled(BrandMark)({
-  width: 20,
-  height: 20,
+  width: 14.4,
+  height: 18,
   flexShrink: 0,
 });
 
-export const Brand = styled(Typography)({
-  fontWeight: 700,
+export const WindowTitleText = styled('div')({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
   minWidth: 0,
+  lineHeight: 1.2,
   cursor: 'default',
   userSelect: 'none',
 });
 
-export const NewButton = styled(Button)({
-  flexShrink: 0,
+export const Brand = styled('span')({
+  fontSize: fontSizes.ui,
+  fontWeight: fontWeights.heading,
+  whiteSpace: 'nowrap',
 });
 
-export const NavSpacer = styled('div')({
-  flex: 1,
-});
-
-export const NavDivider = styled('div')(({ theme }) => ({
-  borderLeft: `1px solid ${theme.palette.divider}`,
-  height: 28,
-  marginLeft: theme.spacing(0.5),
-  marginRight: theme.spacing(0.5),
+export const Subtitle = styled('span')(({ theme }) => ({
+  maxWidth: 240,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  fontSize: fontSizes.caption,
+  color: theme.palette.text.secondary,
+  [theme.breakpoints.down('md')]: { maxWidth: 140 },
 }));
 
 export const Content = styled('div')({
@@ -97,29 +110,14 @@ export const LoadingScreen = styled('div')(({ theme }) => ({
   color: theme.palette.text.secondary,
 }));
 
-export const SavedProjectNotice = styled('div')(({ theme }) => ({
-  maxWidth: 520,
-  padding: theme.spacing(1.5, 2),
-  borderRadius: theme.shape.borderRadius,
-  border: `1px solid ${theme.palette.divider}`,
-  backgroundColor: theme.palette.background.paper,
-  textAlign: 'center',
-}));
-
+/** Beside the capped column the page matches the panes rather than the window. */
 export const ContentInner = styled('div')(({ theme }) => ({
   flex: 1,
+  backgroundColor: theme.palette.adw.viewBg,
   minHeight: 0,
   width: '100%',
-  maxWidth: 1536,
-  marginLeft: 'auto',
-  marginRight: 'auto',
-  padding: theme.spacing(2),
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.spacing(3),
-  [theme.breakpoints.up('md')]: {
-    padding: theme.spacing(3),
-  },
 }));
 
 export const UploadScreen = styled('div')(({ theme }) => ({
@@ -141,7 +139,7 @@ export const UploadScreen = styled('div')(({ theme }) => ({
     paddingBottom: theme.spacing(2),
   },
   [theme.breakpoints.up('md')]: {
-    gap: theme.spacing(6),
+    gap: theme.spacing(5),
     paddingLeft: theme.spacing(3),
     paddingRight: theme.spacing(3),
     paddingTop: theme.spacing(5),
@@ -154,46 +152,52 @@ export const Hero = styled('div')(({ theme }) => ({
   flexDirection: 'column',
   alignItems: 'center',
   textAlign: 'center',
-  gap: theme.spacing(1.5),
+  gap: theme.spacing(1),
   maxWidth: 720,
   flex: '0 0 auto',
   [compactPhone]: {
-    gap: theme.spacing(1),
+    gap: theme.spacing(0.5),
   },
 }));
 
-export const HeroBrandRow = styled('div')(({ theme }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  gap: theme.spacing(1.5),
-}));
-
-export const HeroBrandIcon = styled(BrandMark)({
-  width: 40,
-  height: 40,
-  flexShrink: 0,
+export const HeroIcon = styled('div')(({ theme }) => ({
+  width: 96,
+  height: 96,
+  marginBottom: theme.spacing(1),
+  borderRadius: '22%',
+  display: 'grid',
+  placeItems: 'center',
+  backgroundColor: theme.palette.primary.main,
+  boxShadow: `0 1px 2px ${alpha('#000', 0.25)}, 0 6px 16px ${alpha(theme.palette.primary.main, 0.35)}`,
+  '& svg': { width: '44%', height: '44%' },
   [compactPhone]: {
-    width: 32,
-    height: 32,
+    width: 64,
+    height: 64,
+    marginBottom: theme.spacing(0.5),
   },
-});
+}));
 
 export const HeroBrand = styled(Typography)(({ theme }) => ({
-  fontWeight: 800,
-  letterSpacing: '-0.02em',
-  color: theme.palette.text.primary,
+  color: theme.palette.text.secondary,
+  fontWeight: fontWeights.heading,
   cursor: 'default',
   userSelect: 'none',
 }));
 
-export const Tagline = styled(Typography)(({ theme }) => ({
-  fontWeight: 600,
-  color: theme.palette.primary.main,
+export const Headline = styled('h1')(({ theme }) => ({
+  margin: 0,
+  maxWidth: '20ch',
+  fontSize: 'clamp(27px, 5vw, 40px)',
+  fontWeight: fontWeights.title,
+  lineHeight: 1.12,
+  letterSpacing: '-0.02em',
+  textWrap: 'balance',
+  '& em': { fontStyle: 'normal', color: theme.palette.adw.accent },
 }));
 
 export const HeroDescription = styled(Typography)(({ theme }) => ({
   color: theme.palette.text.secondary,
-  maxWidth: 560,
+  maxWidth: 520,
 }));
 
 export const PrivacyNote = styled('div')(({ theme }) => ({
@@ -203,17 +207,10 @@ export const PrivacyNote = styled('div')(({ theme }) => ({
   color: theme.palette.text.secondary,
 }));
 
-export const PrivacyIcon = styled(CheckCircleIcon)(({ theme }) => ({
-  fontSize: fontSizes.iconSm,
+export const PrivacyIcon = styled('span')(({ theme }) => ({
+  display: 'inline-flex',
   color: theme.palette.success.main,
 }));
-
-export const CenterRow = styled('div')({
-  display: 'flex',
-  justifyContent: 'center',
-  width: '100%',
-  flex: '0 0 auto',
-});
 
 export const DropzoneArea = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -224,82 +221,50 @@ export const DropzoneArea = styled('div')(({ theme }) => ({
   flex: '0 0 auto',
 }));
 
-export const ChooseScreen = styled('div')(({ theme }) => ({
-  flex: 1,
-  minHeight: 0,
-  width: '100%',
-  display: 'grid',
-  placeItems: 'center',
-  overflowY: 'auto',
-  paddingLeft: theme.spacing(2),
-  paddingRight: theme.spacing(2),
-  paddingTop: theme.spacing(4),
-  paddingBottom: theme.spacing(4),
-  [theme.breakpoints.up('md')]: {
-    paddingLeft: theme.spacing(3),
-    paddingRight: theme.spacing(3),
-    paddingTop: theme.spacing(5),
-    paddingBottom: theme.spacing(5),
-  },
-}));
-
-export const AddLyricsStack = styled(Stack)({
-  alignItems: 'center',
-  width: '100%',
-});
-
-export const AddLyricsTitle = styled(Typography)({
-  fontWeight: 700,
-});
-
-export interface ActionCardsProps {
-  $columns: 2 | 3;
-}
-
-export const ActionCards = styled('div', {
-  shouldForwardProp: (prop) => prop !== '$columns',
-})<ActionCardsProps>(({ theme, $columns }) => ({
-  display: 'grid',
-  justifyContent: 'center',
-  justifyItems: 'center',
-  width: '100%',
-  gap: theme.spacing(3),
-  gridTemplateColumns: '1fr',
-  [theme.breakpoints.up('md')]: {
-    gridTemplateColumns: `repeat(${$columns}, minmax(0, 300px))`,
-  },
-}));
-
-export const MobileLayout = styled('div')(({ theme }) => ({
+export const MobileLayout = styled('div')({
   flex: 1,
   minHeight: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.spacing(1),
-}));
-
-export const MobileTabs = styled(Tabs)({
-  minHeight: 0,
-  '& .MuiTabs-indicator': { height: 3 },
 });
 
-export const MobileTab = styled(Tab)(({ theme }) => ({
+export const MobileTabs = styled(Tabs)(({ theme }) => ({
+  flexShrink: 0,
+  margin: theme.spacing(1, 1.5),
+  padding: 2,
   minHeight: 0,
-  paddingTop: theme.spacing(0.5),
-  paddingBottom: theme.spacing(1.5),
+  borderRadius: radii.control + 2,
+  backgroundColor: theme.palette.adw.fill,
 }));
+
+export const MobileTab = styled(Tab)({
+  minHeight: sizes.small,
+  padding: '3px 12px',
+});
 
 export const PaneArea = styled('div')({
   flex: 1,
   minHeight: 0,
 });
 
+/**
+ * Past the cap the column gets hairline edges, so it reads as intended rather than cut off. Panes
+ * are separated by a hairline rather than floated as cards.
+ */
 export const DesktopGrid = styled('div')(({ theme }) => ({
   flex: 1,
   minHeight: 0,
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
-  gap: theme.spacing(2),
+  width: '100%',
+  maxWidth: CONTENT_MAX_WIDTH,
+  alignSelf: 'center',
+  [`@media (min-width: ${CONTENT_MAX_WIDTH + 1}px)`]: {
+    borderLeft: `1px solid ${theme.palette.adw.shade}`,
+    borderRight: `1px solid ${theme.palette.adw.shade}`,
+    boxSizing: 'border-box',
+  },
+  '& > * + *': { borderLeft: `1px solid ${theme.palette.adw.shade}` },
 }));
 
 export const DropOverlay = styled('div')(({ theme }) => ({
@@ -308,36 +273,21 @@ export const DropOverlay = styled('div')(({ theme }) => ({
   zIndex: theme.zIndex.modal + 1,
   display: 'grid',
   placeItems: 'center',
-  backgroundColor: alpha(theme.palette.background.default, 0.82),
-  border: '3px dashed',
-  borderColor: theme.palette.primary.main,
+  backgroundColor: alpha(theme.palette.background.default, 0.86),
+  boxShadow: `inset 0 0 0 3px ${theme.palette.primary.main}`,
   pointerEvents: 'none',
+  animation: `adw-pop-in ${duration.widget}ms ${easing.outCubic} both`,
 }));
 
 export const OverlayContent = styled(Stack)({
   alignItems: 'center',
 });
 
-export const OverlayIcon = styled(UploadFileIcon)({
-  fontSize: fontSizes.iconLg,
-});
+export const OverlayIcon = styled('span')(({ theme }) => ({
+  display: 'inline-flex',
+  color: theme.palette.adw.accent,
+}));
 
 export const OverlayTitle = styled(Typography)({
-  fontWeight: 700,
-});
-
-export const ManualIcon = styled(EditNoteIcon)({
-  fontSize: fontSizes.iconMd,
-});
-
-export const SearchCardIcon = styled(SearchIcon)({
-  fontSize: fontSizes.iconMd,
-});
-
-export const ImportCardIcon = styled(FileOpenIcon)({
-  fontSize: fontSizes.iconMd,
-});
-
-export const TagsCardIcon = styled(SubtitlesIcon)({
-  fontSize: fontSizes.iconMd,
+  textAlign: 'center',
 });

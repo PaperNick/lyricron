@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+/** Clear everything lives in the main menu (the headerbar's hamburger), as in GNOME apps. */
+async function clearEverything(page: Page) {
+  await page.getByRole('button', { name: 'Main menu' }).click();
+  await page.getByRole('menuitem', { name: 'Clear everything' }).click();
+}
+
 /** Builds an ID3v2.3 USLT (unsynchronized lyrics) frame with UTF-8 text. */
 function usltFrame(text: string): number[] {
   return frame('USLT', [3, ...ascii('eng'), 0, ...new TextEncoder().encode(text)]);
@@ -85,7 +91,7 @@ async function dropFile(
 ): Promise<void> {
   await page.goto('/');
   await page.setInputFiles('input[type="file"][accept*="audio"]', file);
-  await expect(page.getByText('Add lyrics')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
 }
 
 test('offers loading SYLT lyrics from the MP3 tags', async ({ page }) => {
@@ -101,7 +107,7 @@ test('offers loading SYLT lyrics from the MP3 tags', async ({ page }) => {
 
   await tagsCard(page).click();
 
-  await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
   await expect(rawList(page).getByText('First line')).toBeVisible();
   await expect(rawList(page).getByText('Second line')).toBeVisible();
   await expect(page.getByRole('button', { name: '00:05.00' })).toBeVisible();
@@ -139,8 +145,8 @@ test('hides the tags card when the MP3 has no embedded lyrics', async ({ page })
 
   await expect(tagsCard(page)).toHaveCount(0);
 
-  await page.getByText('Enter Manually').click();
-  await expect(page.getByRole('heading', { name: 'Timed lyrics' })).toBeVisible();
+  await page.getByText('Type or paste').click();
+  await expect(page.getByRole('heading', { name: 'Timing' })).toBeVisible();
 });
 
 test('hides the tags card for files that are not MP3s', async ({ page }) => {
@@ -151,9 +157,9 @@ test('hides the tags card for files that are not MP3s', async ({ page }) => {
     buffer: Buffer.alloc(64),
   });
 
-  await expect(page.getByText('Add lyrics')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Load from MP3/ })).toHaveCount(0);
-  await expect(page.getByText('Enter Manually')).toBeVisible();
+  await expect(page.getByText('Type or paste')).toBeVisible();
 });
 
 test('reloads embedded lyrics from the tags after clearing the editor', async ({ page }) => {
@@ -165,12 +171,14 @@ test('reloads embedded lyrics from the tags after clearing the editor', async ({
   await tagsCard(page).click();
   await expect(rawList(page).getByText('First line')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Clear' }).click();
+  await clearEverything(page);
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await dialog.getByRole('button', { name: 'Clear' }).click();
+  await dialog.getByRole('button', { name: 'Clear everything' }).click();
 
-  await expect(page.getByText('Add lyrics')).toBeVisible();
+  // Clearing leaves an empty workspace; Add lyrics is one click away.
+  await page.getByRole('button', { name: 'Add lyrics' }).first().click();
+  await expect(page.getByRole('dialog', { name: 'Add lyrics' })).toBeVisible();
   await tagsCard(page).click();
   await expect(rawList(page).getByText('First line')).toBeVisible();
 });

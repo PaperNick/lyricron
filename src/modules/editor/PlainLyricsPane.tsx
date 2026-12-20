@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@mui/material';
 import type { LyricLine } from '../../types';
+import { Icon } from '../../components/icons/Icon';
+import { EmptyState } from '../../components/EmptyState';
 import { linesToText } from '../../lib/plain';
 import { isLrcText } from '../../lib/lrc';
 import { PaneRoot, PaneScrollArea } from './Pane.styles';
+import { Spacer } from './TimedLyricsPane.styles';
 import { PaneHeader } from './PaneHeader';
 import { useFollowedLine } from './useFollowedLine';
 import {
-  AccentBar,
+  BreakHint,
+  EmptyOverlay,
   Editor,
   GutterNumber,
   LineRow,
@@ -21,8 +26,29 @@ interface Props {
   activeIndex: number;
   nextIndex: number;
   onChange: (value: string) => void;
-  onCopy: () => Promise<boolean>;
   onPasteLrc: (text: string) => void;
+  onAddLyrics: () => void;
+}
+
+function lineCountLabel(count: number): string | undefined {
+  if (count === 0) {
+    return undefined;
+  }
+  return `${count} ${count === 1 ? 'line' : 'lines'}`;
+}
+
+function keepRowInView(container: HTMLElement, row: HTMLElement): void {
+  const top = row.offsetTop;
+  const bottom = top + row.offsetHeight;
+  const viewTop = container.scrollTop;
+  const viewBottom = viewTop + container.clientHeight;
+  if (top < viewTop) {
+    container.scrollTo({ top: Math.max(top - 8, 0), behavior: 'smooth' });
+    return;
+  }
+  if (bottom > viewBottom) {
+    container.scrollTo({ top: bottom - container.clientHeight + 8, behavior: 'smooth' });
+  }
 }
 
 export function PlainLyricsPane({
@@ -31,8 +57,8 @@ export function PlainLyricsPane({
   activeIndex,
   nextIndex,
   onChange,
-  onCopy,
   onPasteLrc,
+  onAddLyrics,
 }: Props) {
   const value = useMemo(() => linesToText(lines), [lines]);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -50,47 +76,56 @@ export function PlainLyricsPane({
       return;
     }
     const row = container.querySelector<HTMLElement>(`[data-line="${hoveredIndex}"]`);
-    if (!row) {
-      return;
-    }
-    const top = row.offsetTop;
-    const bottom = top + row.offsetHeight;
-    const viewTop = container.scrollTop;
-    const viewBottom = viewTop + container.clientHeight;
-    if (top < viewTop) {
-      container.scrollTo({ top: Math.max(top - 8, 0), behavior: 'smooth' });
-    } else if (bottom > viewBottom) {
-      container.scrollTo({ top: bottom - container.clientHeight + 8, behavior: 'smooth' });
+    if (row) {
+      keepRowInView(container, row);
     }
   }, [hoveredIndex]);
 
   return (
-    <PaneRoot variant="outlined">
-      <PaneHeader
-        title="Plain lyrics"
-        copyLabel="Copy plain lyrics"
-        copyTooltip="Copy plain lyrics"
-        copyDisabled={value.trim() === ''}
-        onCopy={onCopy}
-        inset={0.5}
-      />
+    <PaneRoot>
+      <PaneHeader title="Lyrics" meta={lineCountLabel(lines.length)}>
+        <Spacer />
+        <Button
+          variant="text"
+          color="inherit"
+          startIcon={<Icon name="add" />}
+          onClick={onAddLyrics}
+        >
+          Add lyrics
+        </Button>
+      </PaneHeader>
       <PaneScrollArea ref={scrollRef} data-testid="plain-scroll">
+        {lines.length === 0 && !focused && (
+          // Covers the (still reachable) editor until the first keystroke, so an empty project
+          // reads as a clear next step rather than a blank field.
+          <EmptyOverlay>
+            <EmptyState
+              icon="edit"
+              title="No lyrics yet"
+              description="Add them from tags, a file, LRCLIB, or type them in."
+              action={{ label: 'Add lyrics', onClick: onAddLyrics }}
+            />
+          </EmptyOverlay>
+        )}
         <MirrorWrapper>
           <Mirror aria-hidden>
             {lines.map((line, index) => {
-              const isHovered = index === hoveredIndex;
-              const isActive = !isHovered && index === activeIndex;
+              const isActive = index === activeIndex;
+              // The trailing empty line is just the caret waiting for the next one.
+              const showBreakHint =
+                line.text.trim() === '' && !(focused && index === lines.length - 1);
               return (
                 <LineRow
                   key={line.id}
                   data-line={index}
-                  $hovered={isHovered}
+                  $hovered={index === hoveredIndex}
                   $active={isActive}
-                  $focused={focused}
+                  $next={index === nextIndex}
                 >
-                  {isHovered && <AccentBar />}
-                  <GutterNumber $hovered={isHovered}>{index + 1}</GutterNumber>
-                  <MirrorText>{line.text}</MirrorText>
+                  <GutterNumber $active={isActive}>{index + 1}</GutterNumber>
+                  <MirrorText>
+                    {showBreakHint ? <BreakHint>Instrumental break</BreakHint> : line.text}
+                  </MirrorText>
                 </LineRow>
               );
             })}
@@ -109,7 +144,8 @@ export function PlainLyricsPane({
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             spellCheck={false}
-            placeholder="Paste the lyrics here, one line per line…"
+            data-lyrics-editor
+            placeholder="Type or paste the lyrics here, one line per line…"
           />
         </MirrorWrapper>
       </PaneScrollArea>

@@ -38,11 +38,12 @@ interface Props {
   onAlignSelection: () => void;
   onClearSelectionTimes: () => void;
   onHoverLine: (index: number | null) => void;
-  onCopyPlain: () => Promise<boolean>;
-  onCopyTimed: () => Promise<boolean>;
   onPasteLrc: (text: string) => void;
   onAnnotate: () => void;
   onJumpLine: (direction: 1 | -1) => void;
+  onAddLyrics: () => void;
+  onOpenLine: (index: number) => void;
+  onOpenPlayback: () => void;
 }
 
 export function EditorScreen({
@@ -68,11 +69,12 @@ export function EditorScreen({
   onAlignSelection,
   onClearSelectionTimes,
   onHoverLine,
-  onCopyPlain,
-  onCopyTimed,
   onPasteLrc,
   onAnnotate,
   onJumpLine,
+  onAddLyrics,
+  onOpenLine,
+  onOpenPlayback,
 }: Props) {
   const plainPane = (
     <PlainLyricsPane
@@ -81,15 +83,15 @@ export function EditorScreen({
       activeIndex={activeIndex}
       nextIndex={nextIndex}
       onChange={store.setText}
-      onCopy={onCopyPlain}
       onPasteLrc={onPasteLrc}
+      onAddLyrics={onAddLyrics}
     />
   );
 
-  const timedPane = (
+  const renderTimedPane = (forcedView?: 'edit' | 'preview') => (
     <TimedLyricsPane
+      forcedView={forcedView}
       lines={lines}
-      timedLines={timedLines}
       nextIndex={nextIndex}
       activeIndex={activeIndex}
       pulse={pulse}
@@ -100,6 +102,8 @@ export function EditorScreen({
       onShift={onShiftLine}
       onSeekLine={onSeekLine}
       onSetTimeToNow={onSetTimeToNow}
+      onOpenLine={onOpenLine}
+      onAddLyrics={onAddLyrics}
       onShiftSelection={onShiftSelection}
       onAlignSelection={onAlignSelection}
       onClearSelectionTimes={onClearSelectionTimes}
@@ -107,11 +111,12 @@ export function EditorScreen({
       getTime={player.getTime}
       subscribeTime={player.subscribeTime}
       onHoverLine={onHoverLine}
-      onCopy={onCopyTimed}
     />
   );
 
-  const nextLineText = nextIndex === -1 ? null : lines[nextIndex].text.trim() || 'Blank line';
+  const nextIsBreak = nextIndex !== -1 && lines[nextIndex].text.trim() === '';
+  const nextLineText =
+    nextIndex === -1 ? null : nextIsBreak ? 'Instrumental break' : lines[nextIndex].text;
   const markers = useMemo(() => timedLines.map((line) => line.time as number), [timedLines]);
 
   return (
@@ -124,14 +129,19 @@ export function EditorScreen({
             variant="fullWidth"
           >
             <MobileTabButton value="lyrics" label="Lyrics" />
-            <MobileTabButton value="timed" label="Timed" />
+            <MobileTabButton value="timing" label="Timing" />
+            <MobileTabButton value="preview" label="Preview" />
           </MobileTabs>
-          <PaneArea>{mobileTab === 'lyrics' ? plainPane : timedPane}</PaneArea>
+          <PaneArea>
+            {mobileTab === 'lyrics'
+              ? plainPane
+              : renderTimedPane(mobileTab === 'preview' ? 'preview' : 'edit')}
+          </PaneArea>
         </MobileLayout>
       ) : (
         <DesktopGrid>
           {plainPane}
-          {timedPane}
+          {renderTimedPane()}
         </DesktopGrid>
       )}
       <TransportBar
@@ -141,16 +151,16 @@ export function EditorScreen({
         annotateHint={annotateHint}
         isDecoding={isDecoding}
         nextLineText={nextLineText}
+        nextLineIsBreak={nextIsBreak}
+        isEmpty={lines.length === 0}
         getTime={player.getTime}
         subscribeTime={player.subscribeTime}
         duration={player.duration}
         markers={markers}
-        playbackRate={player.playbackRate}
+        onOpenPlayback={onOpenPlayback}
         onToggle={player.toggle}
         onAnnotate={onAnnotate}
         onSeek={player.seek}
-        onRateChange={player.setPlaybackRate}
-        onShiftAll={store.shiftAll}
         onPrevLine={() => onJumpLine(-1)}
         onNextLine={() => onJumpLine(1)}
       />

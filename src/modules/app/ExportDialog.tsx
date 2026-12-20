@@ -1,49 +1,85 @@
-import { DialogContent, IconButton } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import type { ExportFormat } from '../../types';
+import { useMemo, useState } from 'react';
+import { Button, DialogContent, ToggleButton } from '@mui/material';
+import type { ExportFormat, LyricLine } from '../../types';
+import { exportText } from '../../lib/exportText';
+import { useCopiedFeedback } from '../../hooks/useCopiedFeedback';
+import { DialogHeader } from '../../components/DialogHeader';
+import { Icon } from '../../components/icons/Icon';
 import { AppDialog } from './AppDialog';
-import { ActionCard } from './ActionCard';
-import { Header } from './ConfirmDialog.styles';
-import { Cards, LrcIcon, SrtIcon } from './ExportDialog.styles';
+import { Actions, CodePreview, FormatToggle } from './ExportDialog.styles';
 
 interface Props {
   open: boolean;
-  onExport: (format: ExportFormat) => void;
+  lines: LyricLine[];
+  onDownload: (format: ExportFormat) => void;
+  onCopy: (format: ExportFormat) => Promise<boolean>;
   onClose: () => void;
 }
 
-export function ExportDialog({ open, onExport, onClose }: Props) {
+const EMPTY_PREVIEW = 'Add lyrics (and annotate them for LRC or SRT) to export.';
+
+export function ExportDialog({ open, lines, onDownload, onCopy, onClose }: Props) {
+  const [format, setFormat] = useState<ExportFormat>('lrc');
+  const { copied, markCopied } = useCopiedFeedback();
+
+  const preview = useMemo(() => {
+    if (!open) {
+      return '';
+    }
+    return exportText(format, lines);
+  }, [open, format, lines]);
+  const isEmpty = preview.trim() === '';
+
+  const handleCopy = async () => {
+    if (await onCopy(format)) {
+      markCopied();
+    }
+  };
+
   return (
     <AppDialog
       open={open}
       onClose={onClose}
-      maxWidth="md"
+      maxWidth="xs"
       fullWidth
       aria-labelledby="export-dialog-title"
     >
-      <Header id="export-dialog-title">
-        Export lyrics
-        <IconButton onClick={onClose} size="small" aria-label="Close">
-          <CloseIcon />
-        </IconButton>
-      </Header>
-      <DialogContent dividers>
-        <Cards direction={{ xs: 'column', sm: 'row' }} spacing={3}>
-          <ActionCard
-            icon={<LrcIcon color="primary" />}
-            title="LRC"
-            description="Timed lyrics with [mm:ss.xx] timestamps."
-            onClick={() => onExport('lrc')}
-            solidBorder
-          />
-          <ActionCard
-            icon={<SrtIcon color="primary" />}
-            title="SRT"
-            description="Subtitles with numbered lines and end times."
-            onClick={() => onExport('srt')}
-            solidBorder
-          />
-        </Cards>
+      <DialogHeader id="export-dialog-title" title="Export" onClose={onClose} />
+      <DialogContent>
+        <FormatToggle
+          exclusive
+          fullWidth
+          value={format}
+          onChange={(_, value: ExportFormat | null) => {
+            if (value) {
+              setFormat(value);
+            }
+          }}
+          aria-label="Export format"
+        >
+          <ToggleButton value="lrc" aria-label="LRC format">
+            LRC
+          </ToggleButton>
+          <ToggleButton value="srt" aria-label="SRT format">
+            SRT
+          </ToggleButton>
+          <ToggleButton value="txt" aria-label="Plain text format">
+            TXT
+          </ToggleButton>
+        </FormatToggle>
+        <CodePreview tabIndex={0} aria-label="Export preview" data-testid="export-preview">
+          {isEmpty ? EMPTY_PREVIEW : preview}
+        </CodePreview>
+        <Actions>
+          <Button variant="outlined" disabled={isEmpty} onClick={handleCopy}>
+            <Icon name={copied ? 'check' : 'copy'} />
+            {copied ? 'Copied' : 'Copy'}
+          </Button>
+          <Button variant="contained" disabled={isEmpty} onClick={() => onDownload(format)}>
+            <Icon name="save" />
+            Download
+          </Button>
+        </Actions>
       </DialogContent>
     </AppDialog>
   );

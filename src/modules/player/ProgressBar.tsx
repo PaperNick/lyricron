@@ -31,7 +31,7 @@ export function ProgressBar({
   const marks = useMemo(() => markers.map((value) => ({ value })), [markers]);
 
   return (
-    <Root direction="row" spacing={1.5}>
+    <Root direction="row">
       <Time variant="caption">{formatClock(currentTime)}</Time>
       <Seek
         value={Math.min(currentTime, duration || 0)}

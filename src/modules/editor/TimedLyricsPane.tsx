@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ToggleButton } from '@mui/material';
+import { EmptyState } from '../../components/EmptyState';
 import type { LinePulse, LyricLine } from '../../types';
 import type { LineSelection } from './useLineSelection';
 import type { PlaybackClock } from '../../hooks/usePlaybackClock';
@@ -13,9 +14,13 @@ import { Spacer, ToggleGroup } from './TimedLyricsPane.styles';
 
 type TabValue = 'edit' | 'preview';
 
+/**
+ * @property forcedView Pins the view (the narrow layout has a separate Preview tab) and hides the
+ * Edit / Preview toggle.
+ */
 interface Props extends PlaybackClock {
+  forcedView?: TabValue;
   lines: LyricLine[];
-  timedLines: LyricLine[];
   nextIndex: number;
   activeIndex: number;
   pulse: LinePulse | null;
@@ -26,17 +31,18 @@ interface Props extends PlaybackClock {
   onShift: (index: number, delta: number) => void;
   onSeekLine: (index: number) => void;
   onSetTimeToNow: (index: number) => void;
+  onOpenLine: (index: number) => void;
+  onAddLyrics: () => void;
   onShiftSelection: (delta: number) => void;
   onAlignSelection: () => void;
   onClearSelectionTimes: () => void;
   onSeek: (time: number) => void;
   onHoverLine: (index: number | null) => void;
-  onCopy: () => Promise<boolean>;
 }
 
 export function TimedLyricsPane({
+  forcedView,
   lines,
-  timedLines,
   nextIndex,
   activeIndex,
   pulse,
@@ -47,6 +53,8 @@ export function TimedLyricsPane({
   onShift,
   onSeekLine,
   onSetTimeToNow,
+  onOpenLine,
+  onAddLyrics,
   onShiftSelection,
   onAlignSelection,
   onClearSelectionTimes,
@@ -54,14 +62,54 @@ export function TimedLyricsPane({
   getTime,
   subscribeTime,
   onHoverLine,
-  onCopy,
 }: Props) {
   const [tab, setTab] = useState<TabValue>('edit');
   // Selecting lines is an edit-mode action; the remembered tab returns on Esc.
-  const activeTab = selection.isSelecting ? 'edit' : tab;
+  const activeTab = selection.isSelecting ? 'edit' : (forcedView ?? tab);
+
+  const renderBody = () => {
+    if (activeTab !== 'edit') {
+      return (
+        <PreviewPane
+          lines={lines}
+          getTime={getTime}
+          subscribeTime={subscribeTime}
+          onSeek={onSeek}
+          onAddLyrics={onAddLyrics}
+        />
+      );
+    }
+    if (lines.length === 0) {
+      return (
+        <EmptyState
+          icon="clock"
+          title="Nothing to time yet"
+          description="Add lyrics, then press play and Annotate each line as it is sung."
+          action={{ label: 'Add lyrics', onClick: onAddLyrics }}
+        />
+      );
+    }
+    return (
+      <RawLyricsList
+        lines={lines}
+        nextIndex={nextIndex}
+        activeIndex={activeIndex}
+        pulse={pulse}
+        canSetTime={canSetTime}
+        selection={selection}
+        onEditTime={onEditTime}
+        onClearTime={onClearTime}
+        onShift={onShift}
+        onSeekLine={onSeekLine}
+        onSetTimeToNow={onSetTimeToNow}
+        onOpenLine={onOpenLine}
+        onHoverLine={onHoverLine}
+      />
+    );
+  };
 
   return (
-    <PaneRoot variant="outlined">
+    <PaneRoot>
       {selection.isSelecting ? (
         <SelectionToolbar
           count={selection.count}
@@ -73,60 +121,33 @@ export function TimedLyricsPane({
           onDeselect={selection.clear}
         />
       ) : (
-        <PaneHeader
-          title="Timed lyrics"
-          copyLabel="Copy timed lyrics"
-          copyTooltip="Copy timed lyrics (.lrc)"
-          copyDisabled={timedLines.length === 0}
-          onCopy={onCopy}
-          inset={0.5}
-        >
-          <SelectLinesMenu lines={lines} onSelect={selection.selectAll} />
+        <PaneHeader title={activeTab === 'preview' ? 'Preview' : 'Timing'}>
+          {activeTab === 'edit' && <SelectLinesMenu lines={lines} onSelect={selection.selectAll} />}
           <Spacer />
-          <ToggleGroup
-            size="small"
-            exclusive
-            value={tab}
-            onChange={(_, value: TabValue | null) => {
-              if (value) {
-                setTab(value);
-              }
-            }}
-            aria-label="Timed lyrics view"
-          >
-            <ToggleButton value="edit" aria-label="Edit view">
-              Edit
-            </ToggleButton>
-            <ToggleButton value="preview" aria-label="Preview view">
-              Preview
-            </ToggleButton>
-          </ToggleGroup>
+          {!forcedView && (
+            <ToggleGroup
+              size="small"
+              exclusive
+              value={tab}
+              onChange={(_, value: TabValue | null) => {
+                if (value) {
+                  setTab(value);
+                }
+              }}
+              aria-label="Timing view"
+            >
+              <ToggleButton value="edit" aria-label="Edit view">
+                Edit
+              </ToggleButton>
+              <ToggleButton value="preview" aria-label="Preview view">
+                Preview
+              </ToggleButton>
+            </ToggleGroup>
+          )}
         </PaneHeader>
       )}
 
-      {activeTab === 'edit' ? (
-        <RawLyricsList
-          lines={lines}
-          nextIndex={nextIndex}
-          activeIndex={activeIndex}
-          pulse={pulse}
-          canSetTime={canSetTime}
-          selection={selection}
-          onEditTime={onEditTime}
-          onClearTime={onClearTime}
-          onShift={onShift}
-          onSeekLine={onSeekLine}
-          onSetTimeToNow={onSetTimeToNow}
-          onHoverLine={onHoverLine}
-        />
-      ) : (
-        <PreviewPane
-          lines={timedLines}
-          getTime={getTime}
-          subscribeTime={subscribeTime}
-          onSeek={onSeek}
-        />
-      )}
+      {renderBody()}
     </PaneRoot>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Menu, MenuItem, Tooltip } from '@mui/material';
-import PlaylistAddCheckIcon from '@mui/icons-material/PlaylistAddCheck';
+import { Icon } from '../../components/icons/Icon';
 import type { LyricLine } from '../../types';
 import type { LineFilter } from './useLineSelection';
 import { TooltipTarget } from '../../components/TooltipTarget';
@@ -11,7 +11,6 @@ interface Props {
   onSelect: (filter: LineFilter) => void;
 }
 
-/** Idle-header entry point for selecting lines (and select-all shortcuts). */
 export function SelectLinesMenu({ lines, onSelect }: Props) {
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const close = () => setAnchorEl(null);
@@ -28,11 +27,12 @@ export function SelectLinesMenu({ lines, onSelect }: Props) {
         <TooltipTarget>
           <HeaderIconButton
             size="small"
+            className="reveal-on-hover"
             aria-label="Select lines"
             disabled={lines.length === 0}
             onClick={(event) => setAnchorEl(event.currentTarget)}
           >
-            <PlaylistAddCheckIcon sx={{ fontSize: 24 }} />
+            <Icon name="select" />
           </HeaderIconButton>
         </TooltipTarget>
       </Tooltip>

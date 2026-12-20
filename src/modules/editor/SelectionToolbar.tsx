@@ -1,11 +1,7 @@
 import type { ReactElement } from 'react';
 import { Divider, Tooltip, Typography } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import CloseIcon from '@mui/icons-material/Close';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutlined';
-import MyLocationIcon from '@mui/icons-material/MyLocation';
-import RemoveIcon from '@mui/icons-material/Remove';
 import { TooltipTarget } from '../../components/TooltipTarget';
+import { Icon } from '../../components/icons/Icon';
 import { Header, Title } from './Pane.styles';
 import { Spacer } from './TimedLyricsPane.styles';
 import { RowActionButton } from './RawLyricsList.styles';
@@ -20,7 +16,12 @@ interface Props {
   onDeselect: () => void;
 }
 
-function SelectionAction({ title, children }: { title: string; children: ReactElement }) {
+interface SelectionActionProps {
+  title: string;
+  children: ReactElement;
+}
+
+function SelectionAction({ title, children }: SelectionActionProps) {
   return (
     <Tooltip title={title} placement="bottom">
       <TooltipTarget>{children}</TooltipTarget>
@@ -44,27 +45,26 @@ export function SelectionToolbar({
   const hasTimed = timedCount > 0;
 
   return (
-    <Header $inset={0.5} role="toolbar" aria-label="Selected lines actions">
+    <Header $selection role="toolbar" aria-label="Selected lines actions">
       <Title variant="subtitle1" data-testid="selection-count" sx={{ whiteSpace: 'nowrap' }}>
         {count} selected
       </Title>
       {timedCount !== count ? (
         <Typography
           variant="caption"
-          color="text.secondary"
-          sx={{ whiteSpace: 'nowrap', display: { xs: 'none', sm: 'inline' } }}
+          sx={{ whiteSpace: 'nowrap', opacity: 0.8, display: { xs: 'none', sm: 'inline' } }}
         >
           {timedCount} timed
         </Typography>
       ) : null}
       <Spacer />
-      <SelectionAction title="Shift selected −50 ms">
+      <SelectionAction title="Shift selected -50 ms">
         <RowActionButton
           aria-label="Shift selected -50 ms"
           disabled={!hasTimed}
           onClick={() => onShift(-0.05)}
         >
-          <RemoveIcon fontSize="inherit" />
+          <Icon name="remove" />
         </RowActionButton>
       </SelectionAction>
       <SelectionAction title="Shift selected +50 ms">
@@ -73,7 +73,7 @@ export function SelectionToolbar({
           disabled={!hasTimed}
           onClick={() => onShift(0.05)}
         >
-          <AddIcon fontSize="inherit" />
+          <Icon name="add" />
         </RowActionButton>
       </SelectionAction>
       <SelectionAction title="Align first line to current time">
@@ -82,18 +82,18 @@ export function SelectionToolbar({
           disabled={!hasTimed || !canSetTime}
           onClick={onAlignToNow}
         >
-          <MyLocationIcon fontSize="inherit" />
+          <Icon name="clock" />
         </RowActionButton>
       </SelectionAction>
       <SelectionAction title="Clear timestamps">
         <RowActionButton aria-label="Clear timestamps" disabled={!hasTimed} onClick={onClearTimes}>
-          <DeleteOutlineIcon fontSize="inherit" />
+          <Icon name="trash" />
         </RowActionButton>
       </SelectionAction>
       <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
       <SelectionAction title="Deselect (Esc)">
         <RowActionButton aria-label="Deselect lines" onClick={onDeselect}>
-          <CloseIcon fontSize="inherit" />
+          <Icon name="close" />
         </RowActionButton>
       </SelectionAction>
     </Header>

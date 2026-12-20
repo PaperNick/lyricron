@@ -1,35 +1,32 @@
-import { DialogTitle, Stack, Typography, styled } from '@mui/material';
-import { fontFamilies, fontSizes } from '../../theme/typography';
+import { Stack, Typography, styled } from '@mui/material';
+import { fontSizes, fontWeights } from '../../theme/typography';
 
-export const Header = styled(DialogTitle)(({ theme }) => ({
-  display: 'flex',
+export const Row = styled(Stack)(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: theme.spacing(2),
+  minHeight: 44,
+  padding: theme.spacing(0.75, 1.5),
 }));
 
-export const Row = styled(Stack)({
+export const Keys = styled('span')({
+  display: 'inline-flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  justifyContent: 'flex-end',
+  gap: 4,
+  flexShrink: 0,
 });
 
-export const Key = styled('kbd')(({ theme }) => ({
-  padding: `${theme.spacing(0.25)} ${theme.spacing(0.75)}`,
-  fontFamily: fontFamilies.mono,
-  fontSize: fontSizes.label,
-  whiteSpace: 'nowrap',
-  backgroundColor: theme.palette.action.hover,
-  border: '1px solid',
-  borderColor: theme.palette.divider,
-  borderBottomWidth: 2,
-  borderRadius: theme.shape.borderRadius,
-}));
-
 export const Description = styled(Typography)({
-  textAlign: 'right',
+  textAlign: 'left',
+  flex: 1,
+  minWidth: 0,
+  fontSize: fontSizes.ui,
 });
 
 export const GroupTitle = styled(Typography)(({ theme }) => ({
-  fontWeight: 700,
-  color: theme.palette.text.secondary,
+  fontWeight: fontWeights.heading,
+  color: theme.palette.text.primary,
+  padding: theme.spacing(0, 0.5),
 }));

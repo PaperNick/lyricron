@@ -12,22 +12,24 @@ import { hasLyrics, textToLines, uid } from './plain';
  * detects and parses that.
  */
 
+/**
+ * @property timeMs Timestamp exactly as stored in the frame. Format 2 (the common one) is
+ * milliseconds; format 1 (MPEG frames) is passed through unchanged.
+ */
 export interface SyltEntry {
   text: string;
-  /**
-   * Timestamp exactly as stored in the frame. Format 2 (the common one) is
-   * milliseconds; format 1 (MPEG frames) is passed through unchanged.
-   */
   timeMs: number;
 }
 
+/**
+ * @property language Three-letter ID3 language code, e.g. `eng`.
+ * @property entries Present for SYLT.
+ * @property text Present for USLT: plain text or timed LRC, depending on the tagger.
+ */
 export interface EmbeddedLyrics {
   source: 'SYLT' | 'USLT';
-  /** Three-letter ID3 language code, e.g. `eng`. */
   language: string;
-  /** Present for SYLT. */
   entries?: SyltEntry[];
-  /** Present for USLT: plain text or timed LRC, depending on the tagger. */
   text?: string;
 }
 
@@ -132,9 +134,9 @@ function decodeString(bytes: Uint8Array, encoding: number): string {
   }
 }
 
+/** @property next Offset of the first byte after the terminator. */
 interface TerminatedString {
   text: string;
-  /** Offset of the first byte after the terminator. */
   next: number;
 }
 
@@ -161,10 +163,10 @@ function languageCode(payload: Uint8Array, offset: number): string {
     .replaceAll('\0', '');
 }
 
+/** @property contentStart Offset of the first content byte, just past the descriptor. */
 interface TextFrameHeader {
   encoding: number;
   language: string;
-  /** Offset of the first content byte, just past the descriptor. */
   contentStart: number;
 }
 
@@ -393,4 +395,14 @@ export function embeddedLyricsToLines(lyrics: EmbeddedLyrics): LyricLine[] {
     return lrc;
   }
   return textToLines(text.trim());
+}
+
+/** Reads embedded lyrics and returns editor lines, or `null` when the file has none. */
+export async function extractEmbeddedLyricLines(file: Blob): Promise<LyricLine[] | null> {
+  const embedded = await extractEmbeddedLyrics(file);
+  if (!embedded) {
+    return null;
+  }
+  const lines = embeddedLyricsToLines(embedded);
+  return hasLyrics(lines) ? lines : null;
 }

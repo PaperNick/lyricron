@@ -6,6 +6,10 @@ const SHIFT_STEP = 0.05;
 const SEEK_STEP = 5;
 const FINE_SEEK_STEP = 1;
 
+/**
+ * @property activeIndex Index of the highlighted line, or -1 when none is active.
+ * @property isSelecting True while lines are selected for bulk actions.
+ */
 export interface ShortcutHandlers {
   toggle: () => void;
   annotate: () => void;
@@ -17,12 +21,10 @@ export interface ShortcutHandlers {
   seek: (time: number) => void;
   getCurrentTime: () => number;
   showHelp: () => void;
-  /** Index of the highlighted line, or -1 when none is active. */
   activeIndex: number;
   shiftLine: (index: number, delta: number) => void;
   deleteLine: (index: number) => void;
   setTimeToNow: (index: number) => void;
-  /** True while lines are selected for bulk actions. */
   isSelecting: boolean;
   extendSelection: (direction: 1 | -1) => void;
   dismissSelection: () => void;

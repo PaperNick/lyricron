@@ -7,18 +7,12 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
-import type {
-  AppScreen,
-  LinePulse,
-  LinePulseDirection,
-  LyricLine,
-  MobileTab,
-  PendingConfirm,
-} from './types';
+import type { AppScreen, LinePulse, LinePulseDirection, MobileTab, PendingConfirm } from './types';
 import { useAudioPlayer } from './modules/player/useAudioPlayer';
 import { useAnnotationStore } from './modules/editor/useAnnotationStore';
 import { useLineSelection } from './modules/editor/useLineSelection';
 import { useSelectionActions } from './modules/editor/useSelectionActions';
+import { useLineActions } from './modules/editor/useLineActions';
 import { useIsMobile } from './hooks/useIsMobile';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useFileDrop } from './modules/import/useFileDrop';
@@ -26,20 +20,25 @@ import { useBeforeUnload } from './hooks/useBeforeUnload';
 import { useProjectPersistence } from './hooks/useProjectPersistence';
 import { useProjectActions } from './hooks/useProjectActions';
 import { useE2eHandle } from './hooks/useE2eHandle';
-import { useRestoreProjectAudio } from './hooks/useRestoreProjectAudio';
+import { useStoredProjectAudio } from './hooks/useStoredProjectAudio';
+import { useAddLyricsPrompt } from './hooks/useAddLyricsPrompt';
 import { usePlaybackActiveIndex, usePlaybackReached } from './hooks/usePlaybackClock';
 import { hasLyrics } from './lib/plain';
 import { formatClock } from './lib/time';
 import { loadThemeMode, loadSavedProject, saveThemeMode } from './lib/storage';
-import { LrclibSearchDialog } from './modules/import/LrclibSearchDialog';
+import { AddLyricsDialog } from './modules/import/AddLyricsDialog';
 import { ConfirmDialog } from './modules/app/ConfirmDialog';
 import { LrcPasteDialog } from './modules/import/LrcPasteDialog';
 import { KeyboardShortcutsDialog } from './modules/app/KeyboardShortcutsDialog';
 import { ExportDialog } from './modules/app/ExportDialog';
+import { LineDialog } from './modules/editor/LineDialog';
+import { PlaybackDialog } from './modules/player/PlaybackDialog';
+import { Icon } from './components/icons/Icon';
 import { TopBar } from './modules/app/TopBar';
 import { UploadScreen } from './modules/app/UploadScreen';
-import { ChooseScreen } from './modules/app/ChooseScreen';
 import { EditorScreen } from './modules/app/EditorScreen';
+import { SplashScreen } from './modules/app/SplashScreen';
+import { shouldShowSplash } from './modules/app/splashAnimation';
 import {
   Content,
   DropOverlay,
@@ -52,27 +51,26 @@ import {
 import { createAppTheme } from './theme';
 import type { ThemeMode } from './theme';
 
-const RESTART_THRESHOLD_SECONDS = 1;
-
-function lastTimedIndex(lines: LyricLine[]): number {
-  return lines.findLastIndex((line) => line.time !== null);
+function getScreen(hasAudio: boolean): AppScreen {
+  return hasAudio ? 'editor' : 'upload';
 }
 
-function getScreen(hasAudio: boolean, lyricsReady: boolean): AppScreen {
-  if (!hasAudio) {
-    return 'upload';
+function dropTitle(screen: AppScreen, hasContent: boolean): string {
+  if (screen === 'upload') {
+    return 'Drop the file to load it';
   }
-  if (!lyricsReady) {
-    return 'choose';
+  if (hasContent) {
+    return 'Drop media for a new project, or lyrics to replace them';
   }
-  return 'editor';
+  return 'Drop lyrics to import them, or media to change the audio';
 }
 
-const DROP_TITLES: Record<AppScreen, string> = {
-  upload: 'Drop the file to load it',
-  choose: 'Drop the lyrics file to import it',
-  editor: 'Drop media for a new project, or lyrics to replace them',
-};
+function splashStatusText(hasSavedProject: boolean): string {
+  if (hasSavedProject) {
+    return 'Restoring your project…';
+  }
+  return 'Getting things ready…';
+}
 
 export default function App() {
   const [themeMode, setThemeMode] = useState<ThemeMode>(loadThemeMode);
@@ -84,35 +82,31 @@ export default function App() {
     saveThemeMode(themeMode);
   }, [themeMode]);
 
-  const cycleTheme = () =>
-    setThemeMode((current) =>
-      current === 'system' ? 'light' : current === 'light' ? 'dark' : 'system',
-    );
-
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <AppShell themeMode={themeMode} onCycleTheme={cycleTheme} />
+      <AppShell themeMode={themeMode} onThemeChange={setThemeMode} />
     </ThemeProvider>
   );
 }
 
 interface AppShellProps {
   themeMode: ThemeMode;
-  onCycleTheme: () => void;
+  onThemeChange: (mode: ThemeMode) => void;
 }
 
-function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
+function AppShell({ themeMode, onThemeChange }: AppShellProps) {
   const isMobile = useIsMobile();
   const [initialProject] = useState(loadSavedProject);
   const { lines: initialLines, audioName: initialAudioName } = initialProject;
   const audioRef = useRef<HTMLAudioElement>(null);
   const [snackbar, setSnackbar] = useState<string | null>(null);
+  const [splashActive, setSplashActive] = useState(shouldShowSplash);
   const handleFallback = useCallback(() => {
     setSnackbar(
       "This file couldn't be decoded in-browser, so a fallback player is used. Timing may drift on variable-bitrate audio.",
     );
-  }, [setSnackbar]);
+  }, []);
   const player = useAudioPlayer(audioRef, handleFallback);
   const { getTime, subscribeTime, seek, hasStarted } = player;
   const store = useAnnotationStore(initialLines);
@@ -120,8 +114,8 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<MobileTab>('lyrics');
-  const [lyricsReady, setLyricsReady] = useState(() => hasLyrics(initialLines));
-  const [lrclibOpen, setLrclibOpen] = useState(false);
+  const [playbackOpen, setPlaybackOpen] = useState(false);
+  const [lineDialogIndex, setLineDialogIndex] = useState<number | null>(null);
   const [confirmState, setConfirmState] = useState<PendingConfirm | null>(null);
   const [pendingLrcText, setPendingLrcText] = useState<string | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -201,121 +195,28 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     return '';
   }, [nextIndex, hasStarted, canAnnotate, previousTime]);
 
-  const annotate = useCallback(() => {
-    if (nextIndex === -1 || !hasStarted) {
-      return;
-    }
-    const time = getTime();
-    if (time <= previousTime) {
-      return;
-    }
-    store.setTime(nextIndex, time);
-    if (isMobile) {
-      setMobileTab('timed');
-    }
-  }, [nextIndex, hasStarted, getTime, previousTime, store, isMobile]);
-
-  const setTimeToNow = useCallback(
-    (index: number) => {
-      if (!hasStarted) {
-        return;
-      }
-      store.setTime(index, getTime());
-      triggerPulse([index], 'now');
-    },
-    [hasStarted, getTime, store, triggerPulse],
-  );
-
-  const shiftLine = useCallback(
-    (index: number, delta: number) => {
-      const time = store.lines[index]?.time;
-      if (time === null || time === undefined) {
-        return;
-      }
-      const next = Math.max(0, time + delta);
-      if (next === time) {
-        return;
-      }
-      store.setTime(index, next);
-      triggerPulse([index], delta < 0 ? 'earlier' : 'later');
-      // Keep the playhead on the line when a nudge pushes it past it.
-      const current = getTime();
-      if (time <= current && next > current) {
-        seek(next);
-      }
-    },
-    [store, getTime, seek, triggerPulse],
-  );
-
-  const shiftLast = useCallback(
-    (delta: number) => {
-      const index = lastTimedIndex(store.lines);
-      if (index !== -1) {
-        shiftLine(index, delta);
-      }
-    },
-    [store.lines, shiftLine],
-  );
-
-  const deleteLastTime = useCallback(() => {
-    const index = lastTimedIndex(store.lines);
-    if (index !== -1) {
-      store.clearTime(index);
-    }
-  }, [store]);
-
-  const jumpTimedLine = useCallback(
-    (direction: 1 | -1) => {
-      const times = store.lines
-        .filter((line) => line.time !== null)
-        .map((line) => line.time as number);
-      if (times.length === 0) {
-        return;
-      }
-
-      const epsilon = 0.05;
-      const current = getTime();
-
-      if (direction > 0) {
-        const next = times.find((time) => time > current + epsilon);
-        if (next !== undefined) {
-          seek(next);
-        }
-        return;
-      }
-
-      // Find the line currently playing (the last one that started at or before now).
-      let currentLineIndex = -1;
-      for (let lineIndex = 0; lineIndex < times.length; lineIndex++) {
-        if (times[lineIndex] <= current + epsilon) {
-          currentLineIndex = lineIndex;
-        } else {
-          break;
-        }
-      }
-
-      if (currentLineIndex < 0) {
-        seek(0);
-        return;
-      }
-
-      // Just after a line started -> go to the previous line; otherwise restart it.
-      const nearLineStart = current - times[currentLineIndex] < RESTART_THRESHOLD_SECONDS;
-      const targetIndex = nearLineStart ? currentLineIndex - 1 : currentLineIndex;
-      seek(targetIndex >= 0 ? times[targetIndex] : 0);
-    },
-    [store.lines, getTime, seek],
-  );
-
-  const seekToLine = useCallback(
-    (index: number) => {
-      const time = store.lines[index]?.time;
-      if (time !== null && time !== undefined) {
-        seek(time);
-      }
-    },
-    [store.lines, seek],
-  );
+  const {
+    annotate,
+    setTimeToNow,
+    shiftLine,
+    shiftLast,
+    deleteLastTime,
+    jumpTimedLine,
+    seekToLine,
+    playFromLine,
+  } = useLineActions({
+    store,
+    nextIndex,
+    previousTime,
+    hasStarted,
+    isPlaying: player.isPlaying,
+    isMobile,
+    getTime,
+    seek,
+    togglePlay: player.toggle,
+    triggerPulse,
+    setMobileTab,
+  });
 
   useKeyboardShortcuts({
     toggle: player.toggle,
@@ -341,15 +242,14 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
 
   useE2eHandle(player);
 
-  const screen = getScreen(player.fileName !== null, lyricsReady);
+  const screen = getScreen(player.fileName !== null);
 
   const {
     importFile,
     openImport,
     selectLrclib,
     exportLyrics,
-    copyPlain,
-    copyTimed,
+    copyExport,
     applyPastedLrc,
     convertPastedLrc,
     reset,
@@ -364,16 +264,52 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     player,
     screen,
     hasContent,
+    savedAudioName: initialAudioName,
     isMobile,
     importInputRef,
-    setLyricsReady,
     setMobileTab,
     setSnackbar,
     setConfirmState,
     setHoveredIndex,
   });
 
-  const isRestoringAudio = useRestoreProjectAudio(initialAudioName, restoreAudio);
+  const { checking: isRestoringAudio, file: storedAudio } = useStoredProjectAudio(initialAudioName);
+  const {
+    open: addLyricsOpen,
+    show: openAddLyrics,
+    hide: closeAddLyrics,
+  } = useAddLyricsPrompt({
+    fileName: player.fileName,
+    restoring: isRestoringAudio,
+    hasContent,
+  });
+
+  /** Moves the caret into the Lyrics pane (after Add lyrics closes, so focus isn't taken back). */
+  const focusLyricsEditor = useCallback(() => {
+    setMobileTab('lyrics');
+    window.setTimeout(() => {
+      document.querySelector<HTMLTextAreaElement>('[data-lyrics-editor]')?.focus();
+    }, 0);
+  }, [setMobileTab]);
+
+  const openPlayback = useCallback(() => setPlaybackOpen(true), []);
+
+  const handlePlayFromLine = useCallback(
+    (index: number) => {
+      playFromLine(index);
+      setLineDialogIndex(null);
+    },
+    [playFromLine],
+  );
+
+  const handleClearLine = useCallback(
+    (index: number) => {
+      store.clearTime(index);
+      // The button disables itself once the line is untimed, which would strand focus.
+      setLineDialogIndex(null);
+    },
+    [store],
+  );
 
   // Keep the saved audio name while its file is missing so the upload notice
   // still names it; clear it once the project no longer has content.
@@ -384,9 +320,9 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
     if (isRestoringAudio) {
       return;
     }
+    closeAddLyrics();
     handleDroppedFile(file);
   });
-  const dropTitle = DROP_TITLES[screen];
 
   useBeforeUnload(screen === 'editor');
 
@@ -407,20 +343,10 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         <UploadScreen
           fileName={player.fileName}
           savedAudioName={initialAudioName}
+          savedLines={lines}
+          onReopen={storedAudio ? () => restoreAudio(storedAudio) : undefined}
           hasSavedContent={hasContent}
           onFile={loadDroppedFile}
-        />
-      );
-    }
-
-    if (screen === 'choose') {
-      return (
-        <ChooseScreen
-          onManual={() => setLyricsReady(true)}
-          onSearch={() => setLrclibOpen(true)}
-          onImport={openImport}
-          embeddedLyricsStatus={embeddedLyricsStatus}
-          onLoadEmbeddedLyrics={importEmbeddedLyrics}
         />
       );
     }
@@ -449,11 +375,12 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         onAlignSelection={selectionActions.alignToPlayhead}
         onClearSelectionTimes={selectionActions.clearTimes}
         onHoverLine={setHoveredIndex}
-        onCopyPlain={copyPlain}
-        onCopyTimed={copyTimed}
         onPasteLrc={setPendingLrcText}
         onAnnotate={annotate}
         onJumpLine={jumpTimedLine}
+        onAddLyrics={openAddLyrics}
+        onOpenLine={setLineDialogIndex}
+        onOpenPlayback={openPlayback}
       />
     );
   };
@@ -467,7 +394,7 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         screen={screen}
         busy={isRestoringAudio}
         hasContent={hasContent}
-        hasTimedLines={timedLines.length > 0}
+        allTimed={lines.length > 0 && nextIndex === -1}
         canUndo={store.canUndo}
         canRedo={store.canRedo}
         importInputRef={importInputRef}
@@ -475,7 +402,9 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         onUndo={store.undo}
         onRedo={store.redo}
         onShowShortcuts={() => setShortcutsOpen(true)}
-        onCycleTheme={onCycleTheme}
+        onOpenPlayback={openPlayback}
+        onThemeChange={onThemeChange}
+        subtitle={player.fileName}
         onExport={() => setExportOpen(true)}
         onReset={reset}
         onImportFile={importFile}
@@ -500,18 +429,46 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
 
       <ExportDialog
         open={exportOpen}
+        lines={lines}
         onClose={() => setExportOpen(false)}
-        onExport={(format) => {
+        onCopy={copyExport}
+        onDownload={(format) => {
           exportLyrics(format);
           setExportOpen(false);
         }}
       />
 
-      <LrclibSearchDialog
-        open={lrclibOpen}
-        onClose={() => setLrclibOpen(false)}
-        onSelect={selectLrclib}
+      <AddLyricsDialog
+        open={addLyricsOpen && screen === 'editor'}
+        onClose={closeAddLyrics}
         fileName={player.fileName}
+        embeddedLyricsStatus={embeddedLyricsStatus}
+        onLoadEmbeddedLyrics={importEmbeddedLyrics}
+        onSelectLrclib={selectLrclib}
+        onImport={openImport}
+        onManual={focusLyricsEditor}
+      />
+
+      <LineDialog
+        index={lineDialogIndex}
+        line={lineDialogIndex === null ? null : (lines[lineDialogIndex] ?? null)}
+        canSetTime={hasStarted}
+        onClose={() => setLineDialogIndex(null)}
+        onShift={shiftLine}
+        onSetTimeToNow={setTimeToNow}
+        onPlayFrom={handlePlayFromLine}
+        onClear={handleClearLine}
+      />
+
+      <PlaybackDialog
+        open={playbackOpen}
+        onClose={() => setPlaybackOpen(false)}
+        playbackRate={player.playbackRate}
+        onRateChange={player.setPlaybackRate}
+        onShiftAll={store.shiftAll}
+        canUndo={store.canUndo}
+        onUndo={store.undo}
+        hasTimedLines={timedLines.length > 0}
       />
 
       <ConfirmDialog
@@ -548,11 +505,21 @@ function AppShell({ themeMode, onCycleTheme }: AppShellProps) {
         }}
       />
 
+      {splashActive && (
+        <SplashScreen
+          ready={!isRestoringAudio}
+          statusText={splashStatusText(initialAudioName !== null || hasContent)}
+          onDone={() => setSplashActive(false)}
+        />
+      )}
+
       {dragActive && (
         <DropOverlay>
           <OverlayContent spacing={1.5}>
-            <OverlayIcon color="primary" />
-            <OverlayTitle variant="h6">{dropTitle}</OverlayTitle>
+            <OverlayIcon>
+              <Icon name="drag-accept" size={64} />
+            </OverlayIcon>
+            <OverlayTitle variant="h6">{dropTitle(screen, hasContent)}</OverlayTitle>
           </OverlayContent>
         </DropOverlay>
       )}

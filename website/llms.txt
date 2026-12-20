@@ -18,7 +18,7 @@
 ## Development
 
 - [Source code](https://github.com/PaperNick/lyricron): the GitHub repository.
-- [License](https://github.com/PaperNick/lyricron/blob/main/LICENSE): MIT.
+- [License](https://github.com/PaperNick/lyricron/blob/main/LICENSE): GNU General Public License v3.0 or later (GPL-3.0-or-later).
 
 ## Support
 

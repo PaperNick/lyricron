@@ -4,10 +4,10 @@ import { useLatest } from '../../hooks/useLatest';
 
 export type LineFilter = 'all' | 'timed' | 'untimed';
 
+/** @property timedIndices Selected indices whose line has a timestamp. */
 export interface LineSelection {
   selectedIds: ReadonlySet<string>;
   selectedIndices: number[];
-  /** Selected indices whose line has a timestamp. */
   timedIndices: number[];
   count: number;
   timedCount: number;
@@ -20,11 +20,13 @@ export interface LineSelection {
   clear: () => void;
 }
 
+/**
+ * @property anchorId Line the range extension grows from.
+ * @property focusId Line the keyboard extension is currently moving.
+ */
 interface SelectionState {
   ids: Set<string>;
-  /** Line the range extension grows from. */
   anchorId: string | null;
-  /** Line the keyboard extension is currently moving. */
   focusId: string | null;
 }
 

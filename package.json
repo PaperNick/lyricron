@@ -2,6 +2,7 @@
   "name": "lyricron",
   "private": true,
   "version": "0.0.0",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "start": "npm run dev",
@@ -21,7 +22,6 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.4.0",
     "@mui/material": "^9.4.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
@@ -37,6 +37,7 @@
     "prettier": "^3.9.8",
     "typescript": "~6.0.2",
     "vite": "^8.3.0",
+    "vite-plugin-svgr": "^5.2.0",
     "vitest": "^5.0.2"
   }
 }

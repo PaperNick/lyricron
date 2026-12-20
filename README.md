@@ -36,6 +36,10 @@ Lyricron is free and open source. If it saves you time, you can support ongoing 
 - Playwright
 - oxlint
 
+## Design
+
+The interface is based on GNOME and libadwaita. Lyricron is an independent project and is not affiliated with or endorsed by the GNOME Project.
+
 ## Getting started
 
 Requires Node.js (see [`.nvmrc`](./.nvmrc)).
@@ -108,6 +112,12 @@ To customize, copy `.env.example` to `.env` (or `.env.local`) and set any `VITE_
 ## Testing
 
 Unit tests cover the pure logic in `src/lib`, and end-to-end tests drive the full app in a real browser. See the scripts above to run them.
+
+## License
+
+Lyricron is licensed under the [GNU General Public License v3.0 or later](https://www.gnu.org/licenses/gpl-3.0.html) (GPL-3.0-or-later). See [`LICENSE`](./LICENSE).
+
+Copyright (C) 2026 PaperNick.
 
 ## Privacy
 

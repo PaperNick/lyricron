@@ -1,12 +1,17 @@
-import { DialogContent, IconButton, Stack } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
+import { DialogContent, Stack } from '@mui/material';
 import { AppDialog } from './AppDialog';
 import { SHORTCUTS, shortcutLabel } from '../../config/shortcuts';
-import { Description, GroupTitle, Header, Key, Row } from './KeyboardShortcutsDialog.styles';
+import { BoxedList, Keycap } from '../../components/adw.styles';
+import { DialogHeader } from '../../components/DialogHeader';
+import { Description, GroupTitle, Keys, Row } from './KeyboardShortcutsDialog.styles';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+}
+
+interface KeyComboProps {
+  keys: string;
 }
 
 const playPause = shortcutLabel(SHORTCUTS.playPause);
@@ -15,8 +20,8 @@ const undo = shortcutLabel(SHORTCUTS.undo);
 const shiftEarlier = shortcutLabel(SHORTCUTS.shiftEarlier);
 const shiftLater = shortcutLabel(SHORTCUTS.shiftLater);
 const deleteKey = shortcutLabel(SHORTCUTS.delete);
-const deleteActive = `Ctrl/⌘ + ${shortcutLabel(SHORTCUTS.delete)}`;
-const setActive = `Ctrl/⌘ + ${shortcutLabel(SHORTCUTS.annotate)}`;
+const deleteActive = `Ctrl + ${shortcutLabel(SHORTCUTS.delete)}`;
+const setActive = `Ctrl + ${shortcutLabel(SHORTCUTS.annotate)}`;
 const seekBack = shortcutLabel(SHORTCUTS.seekBack);
 const seekForward = shortcutLabel(SHORTCUTS.seekForward);
 const selectUp = shortcutLabel(SHORTCUTS.selectUp);
@@ -39,8 +44,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       [seekForward, 'Seek +5 s'],
       [`Shift + ${seekBack}`, 'Seek -1 s'],
       [`Shift + ${seekForward}`, 'Seek +1 s'],
-      [`Ctrl/⌘ + ${seekBack}`, 'Previous timed line'],
-      [`Ctrl/⌘ + ${seekForward}`, 'Next timed line'],
+      [`Ctrl + ${seekBack}`, 'Previous timed line'],
+      [`Ctrl + ${seekForward}`, 'Next timed line'],
     ],
   },
   {
@@ -55,8 +60,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     shortcuts: [
       [shiftEarlier, 'Shift the last line -50 ms'],
       [shiftLater, 'Shift the last line +50 ms'],
-      [`Ctrl/⌘ + ${shiftEarlier}`, 'Shift the highlighted line -50 ms'],
-      [`Ctrl/⌘ + ${shiftLater}`, 'Shift the highlighted line +50 ms'],
+      [`Ctrl + ${shiftEarlier}`, 'Shift the highlighted line -50 ms'],
+      [`Ctrl + ${shiftLater}`, 'Shift the highlighted line +50 ms'],
       [deleteKey, 'Delete the last timestamp'],
       [deleteActive, "Delete the highlighted line's timestamp"],
     ],
@@ -77,9 +82,9 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     title: 'History',
     shortcuts: [
       [undo, 'Undo'],
-      ['Ctrl/⌘ + Z', 'Undo'],
-      ['Ctrl/⌘ + Shift + Z', 'Redo'],
-      ['Ctrl/⌘ + Y', 'Redo'],
+      ['Ctrl + Z', 'Undo'],
+      ['Ctrl + Shift + Z', 'Redo'],
+      ['Ctrl + Y', 'Redo'],
     ],
   },
   {
@@ -88,6 +93,17 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
   },
 ];
 
+function KeyCombo({ keys }: KeyComboProps) {
+  return (
+    <Keys>
+      {keys.split(' + ').map((key, index) => (
+        <Keycap key={`${key}-${index}`}>{key}</Keycap>
+      ))}
+    </Keys>
+  );
+}
+
+/** 640 x 620 when there is room, otherwise nearly the whole window. */
 export function KeyboardShortcutsDialog({ open, onClose }: Props) {
   return (
     <AppDialog
@@ -95,27 +111,29 @@ export function KeyboardShortcutsDialog({ open, onClose }: Props) {
       onClose={onClose}
       maxWidth="sm"
       fullWidth
-      sx={{ '& .MuiDialog-paper': { maxHeight: { xs: '72vh' } } }}
+      aria-labelledby="shortcuts-dialog-title"
+      sx={{
+        '& .MuiDialog-paper': {
+          maxWidth: 640,
+          height: { xs: '92%', sm: 'min(620px, calc(100% - 32px))' },
+          maxHeight: { xs: '92%', sm: 'calc(100% - 32px)' },
+        },
+      }}
     >
-      <Header>
-        Keyboard shortcuts
-        <IconButton onClick={onClose} size="small" aria-label="Close">
-          <CloseIcon />
-        </IconButton>
-      </Header>
-      <DialogContent dividers>
+      <DialogHeader id="shortcuts-dialog-title" title="Keyboard shortcuts" onClose={onClose} />
+      <DialogContent>
         <Stack spacing={3}>
           {SHORTCUT_GROUPS.map((group) => (
-            <Stack key={group.title} spacing={1.5}>
-              <GroupTitle variant="overline">{group.title}</GroupTitle>
-              {group.shortcuts.map(([keys, description]) => (
-                <Row key={`${group.title}-${keys}`} direction="row" spacing={2}>
-                  <Key>{keys}</Key>
-                  <Description variant="body2" color="text.secondary">
-                    {description}
-                  </Description>
-                </Row>
-              ))}
+            <Stack key={group.title} spacing={1}>
+              <GroupTitle variant="subtitle1">{group.title}</GroupTitle>
+              <BoxedList>
+                {group.shortcuts.map(([keys, description]) => (
+                  <Row key={`${group.title}-${keys}`} direction="row">
+                    <Description variant="body1">{description}</Description>
+                    <KeyCombo keys={keys} />
+                  </Row>
+                ))}
+              </BoxedList>
             </Stack>
           ))}
         </Stack>
