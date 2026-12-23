@@ -154,7 +154,7 @@ export const HeroIcon = styled('div')(({ theme }) => ({
   placeItems: 'center',
   backgroundColor: theme.palette.primary.main,
   boxShadow: `0 1px 2px ${alpha('#000', 0.25)}, 0 6px 16px ${alpha(theme.palette.primary.main, 0.35)}`,
-  '& svg': { width: '44%', height: '44%' },
+  '& svg': { width: '50%', height: '62.5%' },
 }));
 
 export const HeroBrand = styled(Typography)(({ theme }) => ({
