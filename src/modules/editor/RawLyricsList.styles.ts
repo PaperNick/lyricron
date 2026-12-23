@@ -84,12 +84,12 @@ export const Row = styled(RowSurface, {
   };
 });
 
-/** Hovering shows the rail in the pane's margin; selecting gives it a slot inside the row. */
+/** Hovering keeps the rail and its glow inside the pane margin; selecting moves it into the row. */
 export const SelectRail = styled('div', {
   shouldForwardProp: (prop) => prop !== '$selecting',
 })<SelectRailProps>(({ $selecting }) => ({
   position: 'absolute',
-  left: $selecting ? 12 : -11,
+  left: $selecting ? 12 : -7,
   top: '50%',
   transform: 'translateY(-50%)',
   width: 20,
