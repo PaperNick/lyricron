@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import type { LinePulseDirection } from '../../types';
 import type { AnnotationStore } from './useAnnotationStore';
 import type { LineSelection } from './useLineSelection';
 
@@ -10,7 +9,7 @@ interface SelectionActionsOptions {
   getCurrentTime: () => number;
   hasStarted: boolean;
   seek: (time: number) => void;
-  triggerPulse: (indices: number[], direction: LinePulseDirection) => void;
+  triggerPulse: (indices: number[]) => void;
   notify: (message: string) => void;
 }
 
@@ -47,7 +46,7 @@ export function useSelectionActions({
         : null;
 
       store.shiftLines(timed, delta);
-      triggerPulse(timed, delta < 0 ? 'earlier' : 'later');
+      triggerPulse(timed);
 
       if (activeTime === null) {
         return;
@@ -77,7 +76,7 @@ export function useSelectionActions({
       return;
     }
     store.shiftLines(timed, delta);
-    triggerPulse(timed, 'now');
+    triggerPulse(timed);
   }, [hasStarted, selection, store, getCurrentTime, triggerPulse]);
 
   const clearTimes = useCallback(() => {

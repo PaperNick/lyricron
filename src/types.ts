@@ -4,15 +4,12 @@ export interface LyricLine {
   time: number | null;
 }
 
-export type LinePulseDirection = 'earlier' | 'later' | 'now';
-
 /**
  * Transient highlight shown on timestamps after an action changes them.
- * @property nonce Bumped per action so repeating one direction retriggers the animation.
+ * @property nonce Bumped per action so repeating an action retriggers the animation.
  */
 export interface LinePulse {
   indices: number[];
-  direction: LinePulseDirection;
   nonce: number;
 }
 

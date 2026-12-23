@@ -8,6 +8,10 @@ export const easing = {
   in: 'cubic-bezier(0.55, 0.055, 0.675, 0.19)',
 } as const;
 
+/**
+ * Shared duration tokens. A freshly changed timestamp's tint fades over `timestampPulse`; the app
+ * clears the pulse after the same time.
+ */
 export const duration = {
   widget: 200,
   popover: 150,
@@ -16,6 +20,7 @@ export const duration = {
   toast: 200,
   banner: 250,
   lyric: 300,
+  timestampPulse: 900,
 } as const;
 
 export function transition(properties: string[], ms: number = duration.widget): string {

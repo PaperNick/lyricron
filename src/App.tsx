@@ -7,7 +7,7 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
-import type { AppScreen, LinePulse, LinePulseDirection, MobileTab, PendingConfirm } from './types';
+import type { AppScreen, MobileTab, PendingConfirm } from './types';
 import { useAudioPlayer } from './modules/player/useAudioPlayer';
 import { useAnnotationStore } from './modules/editor/useAnnotationStore';
 import { useLineSelection } from './modules/editor/useLineSelection';
@@ -23,6 +23,7 @@ import { useE2eHandle } from './hooks/useE2eHandle';
 import { useStoredProjectAudio } from './hooks/useStoredProjectAudio';
 import { useAddLyricsPrompt } from './hooks/useAddLyricsPrompt';
 import { usePlaybackActiveIndex, usePlaybackReached } from './hooks/usePlaybackClock';
+import { useLinePulse } from './hooks/useLinePulse';
 import { hasLyrics } from './lib/plain';
 import { formatClock } from './lib/time';
 import { loadThemeMode, loadSavedProject, saveThemeMode } from './lib/storage';
@@ -119,21 +120,8 @@ function AppShell({ themeMode, onThemeChange }: AppShellProps) {
   const [confirmState, setConfirmState] = useState<PendingConfirm | null>(null);
   const [pendingLrcText, setPendingLrcText] = useState<string | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [pulse, setPulse] = useState<LinePulse | null>(null);
-  const pulseTimer = useRef<number | undefined>(undefined);
   const importInputRef = useRef<HTMLInputElement>(null);
-
-  const triggerPulse = useCallback((indices: number[], direction: LinePulseDirection) => {
-    setPulse((current) => ({
-      indices,
-      direction,
-      nonce: (current?.nonce ?? 0) + 1,
-    }));
-    window.clearTimeout(pulseTimer.current);
-    pulseTimer.current = window.setTimeout(() => setPulse(null), 700);
-  }, []);
-
-  useEffect(() => () => window.clearTimeout(pulseTimer.current), []);
+  const { pulse, triggerPulse } = useLinePulse();
 
   const { lines } = store;
   const selection = useLineSelection(lines);

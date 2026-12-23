@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { LinePulseDirection, LyricLine, MobileTab } from '../../types';
+import type { LyricLine, MobileTab } from '../../types';
 import type { AnnotationStore } from './useAnnotationStore';
 
 const RESTART_THRESHOLD_SECONDS = 1;
@@ -20,7 +20,7 @@ interface LineActionsOptions {
   getTime: () => number;
   seek: (time: number) => void;
   togglePlay: () => void;
-  triggerPulse: (indices: number[], direction: LinePulseDirection) => void;
+  triggerPulse: (indices: number[]) => void;
   setMobileTab: Dispatch<SetStateAction<MobileTab>>;
 }
 
@@ -73,7 +73,7 @@ export function useLineActions({
         return;
       }
       store.setTime(index, getTime());
-      triggerPulse([index], 'now');
+      triggerPulse([index]);
     },
     [hasStarted, getTime, store, triggerPulse],
   );
@@ -89,7 +89,7 @@ export function useLineActions({
         return;
       }
       store.setTime(index, next);
-      triggerPulse([index], delta < 0 ? 'earlier' : 'later');
+      triggerPulse([index]);
       // Keep the playhead on the line when a nudge pushes it past it.
       const current = getTime();
       if (time <= current && next > current) {

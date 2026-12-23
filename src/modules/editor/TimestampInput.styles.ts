@@ -1,15 +1,10 @@
 import { alpha, styled } from '@mui/material';
 import { keyframes } from '@emotion/react';
-import type { LinePulseDirection } from '../../types';
 import { fontSizes, fontWeights, numeric } from '../../theme/typography';
-import { transition } from '../../theme/motion';
+import { duration, transition } from '../../theme/motion';
 
 interface TimestampButtonProps {
   $empty: boolean;
-}
-
-interface TimestampPulseProps {
-  $direction: LinePulseDirection;
 }
 
 export const TimestampField = styled('input')(({ theme }) => ({
@@ -54,21 +49,15 @@ export const TimestampButton = styled('button')<TimestampButtonProps>(({ theme, 
 
 const flash = (color: string) =>
   keyframes({
-    from: { backgroundColor: alpha(color, 0.5) },
+    from: { backgroundColor: alpha(color, 0.25) },
     to: { backgroundColor: alpha(color, 0) },
   });
 
-const PULSE_SLOT: Record<LinePulseDirection, 'success' | 'error' | 'info'> = {
-  later: 'success',
-  earlier: 'error',
-  now: 'info',
-};
-
-export const TimestampPulse = styled('span')<TimestampPulseProps>(({ theme, $direction }) => ({
+/** A fresh timestamp gets a soft blue tint that fades over the shared pulse duration. */
+export const TimestampPulse = styled('span')(({ theme }) => ({
   position: 'absolute',
   inset: 0,
   borderRadius: theme.shape.borderRadius,
   pointerEvents: 'none',
-  animation: `${flash(theme.palette[PULSE_SLOT[$direction]].main)} 700ms ease-out`,
-  '@media (prefers-reduced-motion: reduce)': { animationDuration: '240ms' },
+  animation: `${flash(theme.palette.info.main)} ${duration.timestampPulse}ms ease-out`,
 }));
