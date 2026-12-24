@@ -106,7 +106,7 @@ function buttonVariantStyles({
     color: color === 'error' ? c.destructive : 'inherit',
     backgroundColor: c.fill,
     border: 'none',
-    '&:hover': { backgroundColor: c.fillHover, border: 'none' },
+    '&:hover': { backgroundColor: c.fillHover },
     '&:active': { backgroundColor: c.fillActive },
   };
 }

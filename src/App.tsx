@@ -456,8 +456,6 @@ function AppShell({ themeMode, onThemeChange }: AppShellProps) {
         playbackRate={player.playbackRate}
         onRateChange={player.setPlaybackRate}
         onShiftAll={store.shiftAll}
-        canUndo={store.canUndo}
-        onUndo={store.undo}
         hasTimedLines={timedLines.length > 0}
       />
 

@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react';
 import { Button, DialogContent } from '@mui/material';
 import { Linked } from '../../App.styles';
+import { PLAYBACK_DIALOG_TITLE } from '../../config/ui';
 import { BoxedList, RowBody, RowSubtitle, RowTitle } from '../../components/adw.styles';
 import { DialogHeader } from '../../components/DialogHeader';
 import { Icon } from '../../components/icons/Icon';
+import type { IconName } from '../../components/icons/Icon';
 import { AppDialog } from '../app/AppDialog';
 import { RateValue, StaticRow } from './PlaybackDialog.styles';
 
@@ -13,7 +16,53 @@ const SHIFT_SECONDS = 0.05;
 
 function changeRate(rate: number, delta: number): number {
   const next = Math.round((rate + delta) * 100) / 100;
-  return Math.min(Math.max(next, MIN_RATE), MAX_RATE);
+  if (next < MIN_RATE) {
+    return MIN_RATE;
+  }
+  if (next > MAX_RATE) {
+    return MAX_RATE;
+  }
+  return next;
+}
+
+interface SettingRowProps {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}
+
+function SettingRow({ title, subtitle, children }: SettingRowProps) {
+  return (
+    <StaticRow>
+      <RowBody>
+        <RowTitle>{title}</RowTitle>
+        <RowSubtitle>{subtitle}</RowSubtitle>
+      </RowBody>
+      <Linked>{children}</Linked>
+    </StaticRow>
+  );
+}
+
+interface AdjustButtonProps {
+  icon: IconName;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+  children?: ReactNode;
+}
+
+function AdjustButton({ icon, label, onClick, disabled = false, children }: AdjustButtonProps) {
+  return (
+    <Button
+      variant="outlined"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      startIcon={<Icon name={icon} />}
+    >
+      {children}
+    </Button>
+  );
 }
 
 interface Props {
@@ -23,8 +72,6 @@ interface Props {
   onRateChange: (rate: number) => void;
   onShiftAll: (delta: number) => void;
   hasTimedLines: boolean;
-  canUndo: boolean;
-  onUndo: () => void;
 }
 
 export function PlaybackDialog({
@@ -34,9 +81,9 @@ export function PlaybackDialog({
   onRateChange,
   onShiftAll,
   hasTimedLines,
-  canUndo,
-  onUndo,
 }: Props) {
+  const adjustRate = (delta: number) => onRateChange(changeRate(playbackRate, delta));
+
   return (
     <AppDialog
       open={open}
@@ -45,72 +92,42 @@ export function PlaybackDialog({
       fullWidth
       aria-labelledby="playback-dialog-title"
     >
-      <DialogHeader id="playback-dialog-title" title="Playback & timing" onClose={onClose} />
+      <DialogHeader id="playback-dialog-title" title={PLAYBACK_DIALOG_TITLE} onClose={onClose} />
       <DialogContent>
         <BoxedList>
-          <StaticRow>
-            <RowBody>
-              <RowTitle>Speed</RowTitle>
-              <RowSubtitle>Slow down to catch fast lines</RowSubtitle>
-            </RowBody>
-            <Linked>
-              <Button
-                variant="outlined"
-                aria-label="Decrease speed"
-                disabled={playbackRate <= MIN_RATE}
-                onClick={() => onRateChange(changeRate(playbackRate, -RATE_STEP))}
-                startIcon={<Icon name="remove" />}
-              ></Button>
-              <RateValue data-testid="playback-rate">{Math.round(playbackRate * 100)}%</RateValue>
-              <Button
-                variant="outlined"
-                aria-label="Increase speed"
-                disabled={playbackRate >= MAX_RATE}
-                onClick={() => onRateChange(changeRate(playbackRate, RATE_STEP))}
-                startIcon={<Icon name="add" />}
-              ></Button>
-            </Linked>
-          </StaticRow>
-          <StaticRow>
-            <RowBody>
-              <RowTitle>Shift all lines</RowTitle>
-              <RowSubtitle>Move every timestamp earlier or later</RowSubtitle>
-            </RowBody>
-            <Linked>
-              <Button
-                variant="outlined"
-                aria-label="Shift all 50 ms earlier"
-                disabled={!hasTimedLines}
-                onClick={() => onShiftAll(-SHIFT_SECONDS)}
-                startIcon={<Icon name="remove" />}
-              >
-                50 ms
-              </Button>
-              <Button
-                variant="outlined"
-                aria-label="Shift all 50 ms later"
-                disabled={!hasTimedLines}
-                onClick={() => onShiftAll(SHIFT_SECONDS)}
-                startIcon={<Icon name="add" />}
-              >
-                50 ms
-              </Button>
-            </Linked>
-          </StaticRow>
-          <StaticRow>
-            <RowBody>
-              <RowTitle>History</RowTitle>
-              <RowSubtitle>Undo the last change</RowSubtitle>
-            </RowBody>
-            <Button
-              variant="outlined"
-              disabled={!canUndo}
-              onClick={onUndo}
-              startIcon={<Icon name="undo" />}
+          <SettingRow title="Speed" subtitle="Slow down to catch fast lines">
+            <AdjustButton
+              icon="remove"
+              label="Decrease speed"
+              disabled={playbackRate <= MIN_RATE}
+              onClick={() => adjustRate(-RATE_STEP)}
+            />
+            <RateValue data-testid="playback-rate">{Math.round(playbackRate * 100)}%</RateValue>
+            <AdjustButton
+              icon="add"
+              label="Increase speed"
+              disabled={playbackRate >= MAX_RATE}
+              onClick={() => adjustRate(RATE_STEP)}
+            />
+          </SettingRow>
+          <SettingRow title="Shift all lines" subtitle="Move every timestamp earlier or later">
+            <AdjustButton
+              icon="remove"
+              label="Shift all 50 ms earlier"
+              disabled={!hasTimedLines}
+              onClick={() => onShiftAll(-SHIFT_SECONDS)}
             >
-              Undo
-            </Button>
-          </StaticRow>
+              50 ms
+            </AdjustButton>
+            <AdjustButton
+              icon="add"
+              label="Shift all 50 ms later"
+              disabled={!hasTimedLines}
+              onClick={() => onShiftAll(SHIFT_SECONDS)}
+            >
+              50 ms
+            </AdjustButton>
+          </SettingRow>
         </BoxedList>
       </DialogContent>
     </AppDialog>

@@ -109,7 +109,7 @@ async function currentTime(page: Page) {
 }
 
 async function play(page: Page) {
-  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.waitForTimeout(1200);
 }
 
@@ -861,7 +861,7 @@ test.describe('lyricron', () => {
 
   test('changes playback speed in 5% steps', async ({ page }) => {
     await loadAudio(page);
-    await page.getByRole('button', { name: 'Speed and timing' }).click();
+    await page.getByRole('button', { name: 'Playback & timing' }).click();
     const rate = page.getByTestId('playback-rate');
     await expect(rate).toHaveText('100%');
 
@@ -1239,7 +1239,7 @@ test.describe('lyricron', () => {
     await field.fill('00:05.00');
     await field.press('Enter');
 
-    await page.getByRole('button', { name: 'Speed and timing' }).click();
+    await page.getByRole('button', { name: 'Playback & timing' }).click();
     await page.getByRole('button', { name: 'Shift all 50 ms earlier' }).click();
     await expect(stampButtons(page).first()).toHaveText('00:04.95');
 
@@ -1265,10 +1265,10 @@ test.describe('lyricron', () => {
     await page.locator('textarea:not([readonly])').blur();
 
     await page.keyboard.press('Space');
-    await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
 
     await page.keyboard.press('Space');
-    await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   });
 
   test('annotates with the Enter key', async ({ page }) => {

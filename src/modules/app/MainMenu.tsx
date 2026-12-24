@@ -10,38 +10,34 @@ import {
 } from '@mui/material';
 import type { AppScreen } from '../../types';
 import type { ThemeMode } from '../../theme';
+import { PLAYBACK_DIALOG_TITLE } from '../../config/ui';
 import { Icon } from '../../components/icons/Icon';
 import type { IconName } from '../../components/icons/Icon';
 import { StyleRow, Swatch } from './TopBar.styles';
 
-const THEME_LABELS: Record<ThemeMode, string> = {
-  system: 'Theme: System',
-  light: 'Theme: Light',
-  dark: 'Theme: Dark',
+const THEME_NAMES: Record<ThemeMode, string> = {
+  system: 'System',
+  light: 'Light',
+  dark: 'Dark',
 };
 
 const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark'];
 
-/**
- * @property disabled MenuList passes `autoFocus`/`tabIndex`/`disabled` to its children; none
- * belong on the <li>.
- */
 interface StyleSwitcherProps {
   themeMode: ThemeMode;
   onThemeChange: (mode: ThemeMode) => void;
-  disabled?: boolean;
 }
 
-/** Picks System / Light / Dark. `disabled` only keeps the menu from focusing this row first. */
+/** Picks System / Light / Dark. */
 function StyleSwitcher({ themeMode, onThemeChange }: StyleSwitcherProps) {
   return (
     <StyleRow role="group" aria-label="Style">
       {THEME_MODES.map((mode) => (
-        <Tooltip key={mode} title={THEME_LABELS[mode].replace('Theme: ', '')}>
+        <Tooltip key={mode} title={THEME_NAMES[mode]}>
           <Swatch
             type="button"
             $mode={mode}
-            aria-label={THEME_LABELS[mode]}
+            aria-label={`Theme: ${THEME_NAMES[mode]}`}
             aria-pressed={themeMode === mode}
             onClick={() => onThemeChange(mode)}
           >
@@ -146,7 +142,7 @@ export function MainMenu({
         </IconButton>
       </Tooltip>
       <Menu anchorEl={menuAnchor} open={menuAnchor !== null} onClose={closeMenu}>
-        <StyleSwitcher disabled themeMode={themeMode} onThemeChange={onThemeChange} />
+        <StyleSwitcher themeMode={themeMode} onThemeChange={onThemeChange} />
         <Divider />
         <MenuAction
           icon="add"
@@ -161,14 +157,12 @@ export function MainMenu({
           disabled={busy || !canUndo}
           onClick={() => runMenuAction(onUndo)}
         />
-        {isMobile && (
-          <MenuAction
-            icon="redo"
-            label="Redo"
-            disabled={busy || !canRedo}
-            onClick={() => runMenuAction(onRedo)}
-          />
-        )}
+        <MenuAction
+          icon="redo"
+          label="Redo"
+          disabled={busy || !canRedo}
+          onClick={() => runMenuAction(onRedo)}
+        />
         <MenuAction
           icon="keyboard"
           label="Keyboard shortcuts"
@@ -176,7 +170,7 @@ export function MainMenu({
         />
         <MenuAction
           icon="settings"
-          label="Speed & shift all"
+          label={PLAYBACK_DIALOG_TITLE}
           disabled={editorActionDisabled}
           onClick={() => runMenuAction(onOpenPlayback)}
         />

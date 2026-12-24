@@ -4,6 +4,7 @@ import { ProgressBar } from './ProgressBar';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import type { PlaybackClock } from '../../hooks/usePlaybackClock';
 import { SHORTCUTS, shortcutLabel } from '../../config/shortcuts';
+import { PLAYBACK_DIALOG_TITLE } from '../../config/ui';
 import { TooltipTarget } from '../../components/TooltipTarget';
 import {
   AnnotateButton,
@@ -138,8 +139,8 @@ export function TransportBar({
 
         <AnnotateWrap>
           {!isMobile && (
-            <Tooltip title="Playback & timing">
-              <IconButton onClick={onOpenPlayback} aria-label="Speed and timing">
+            <Tooltip title={PLAYBACK_DIALOG_TITLE}>
+              <IconButton onClick={onOpenPlayback} aria-label={PLAYBACK_DIALOG_TITLE}>
                 <Icon name="settings" />
               </IconButton>
             </Tooltip>

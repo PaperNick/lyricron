@@ -143,7 +143,7 @@ test.describe('mobile layout', () => {
     await loadAudio(page);
     await page.locator('textarea:not([readonly])').first().fill('Line one\nLine two\nLine three');
 
-    await page.getByRole('button', { name: 'Play' }).click();
+    await page.getByRole('button', { name: 'Play', exact: true }).click();
     await page.waitForTimeout(1200);
     await page.getByRole('button', { name: 'Annotate' }).click();
 
