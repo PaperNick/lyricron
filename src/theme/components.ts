@@ -337,7 +337,7 @@ export function createComponentOverrides(
           boxShadow: isDark
             ? `0 0 0 1px ${c.shade}, 0 4px 24px rgba(0, 0, 0, 0.45)`
             : `0 0 0 1px ${c.cardRing}, 0 2px 14px rgba(0, 0, 0, 0.15)`,
-          animation: `adw-pop-in ${duration.popover}ms ${easing.outCubic} both`,
+          animation: `adw-pop-in ${duration.popover}ms ${easing.outCubic} backwards`,
           minWidth: 160,
         },
       },
@@ -416,7 +416,10 @@ export function createComponentOverrides(
     },
 
     MuiSnackbar: {
-      defaultProps: { slots: { transition: Fade } },
+      defaultProps: {
+        slots: { transition: Fade },
+        transitionDuration: duration.toast,
+      },
     },
     MuiSnackbarContent: {
       styleOverrides: {
@@ -429,7 +432,7 @@ export function createComponentOverrides(
           fontSize: fontSizes.ui,
           fontWeight: fontWeights.medium,
           boxShadow: '0 1px 4px rgba(0, 0, 0, 0.3)',
-          animation: `adw-toast-in ${duration.toast}ms ${easing.outCubic} both`,
+          animation: `adw-toast-in ${duration.toast}ms ${easing.outCubic} backwards`,
         },
         message: { padding: '4px 0' },
       },

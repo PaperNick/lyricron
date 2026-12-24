@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Divider,
   IconButton,
@@ -14,6 +13,7 @@ import { PLAYBACK_DIALOG_TITLE } from '../../config/ui';
 import { Icon } from '../../components/icons/Icon';
 import type { IconName } from '../../components/icons/Icon';
 import { StyleRow, Swatch } from './TopBar.styles';
+import { useDeferredMenu } from './useDeferredMenu';
 
 const THEME_NAMES: Record<ThemeMode, string> = {
   system: 'System',
@@ -120,12 +120,7 @@ export function MainMenu({
   onThemeChange,
   onReset,
 }: Props) {
-  const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
-  const closeMenu = () => setMenuAnchor(null);
-  const runMenuAction = (action: () => void) => {
-    closeMenu();
-    action();
-  };
+  const { anchorEl, open, openMenu, closeMenu, runAfterClose, handleExited } = useDeferredMenu();
   const inEditor = screen === 'editor';
   const editorActionDisabled = busy || !inEditor;
   const newProjectDisabled = busy || (screen === 'upload' && !hasContent);
@@ -134,52 +129,57 @@ export function MainMenu({
     <>
       <Tooltip title="Main menu">
         <IconButton
-          onClick={(event) => setMenuAnchor(event.currentTarget)}
+          onClick={openMenu}
           aria-label={isMobile ? 'More actions' : 'Main menu'}
           aria-haspopup="menu"
         >
           <Icon name="menu" />
         </IconButton>
       </Tooltip>
-      <Menu anchorEl={menuAnchor} open={menuAnchor !== null} onClose={closeMenu}>
+      <Menu
+        anchorEl={anchorEl}
+        open={open}
+        onClose={closeMenu}
+        slotProps={{ transition: { onExited: handleExited } }}
+      >
         <StyleSwitcher themeMode={themeMode} onThemeChange={onThemeChange} />
         <Divider />
         <MenuAction
           icon="add"
           label="New project"
           disabled={newProjectDisabled}
-          onClick={() => runMenuAction(onNew)}
+          onClick={() => runAfterClose(onNew)}
           emphasis
         />
         <MenuAction
           icon="undo"
           label="Undo"
           disabled={busy || !canUndo}
-          onClick={() => runMenuAction(onUndo)}
+          onClick={() => runAfterClose(onUndo)}
         />
         <MenuAction
           icon="redo"
           label="Redo"
           disabled={busy || !canRedo}
-          onClick={() => runMenuAction(onRedo)}
+          onClick={() => runAfterClose(onRedo)}
         />
         <MenuAction
           icon="keyboard"
           label="Keyboard shortcuts"
-          onClick={() => runMenuAction(onShowShortcuts)}
+          onClick={() => runAfterClose(onShowShortcuts)}
         />
         <MenuAction
           icon="settings"
           label={PLAYBACK_DIALOG_TITLE}
           disabled={editorActionDisabled}
-          onClick={() => runMenuAction(onOpenPlayback)}
+          onClick={() => runAfterClose(onOpenPlayback)}
         />
         <Divider />
         <MenuAction
           icon="clear-all"
           label="Clear everything"
           disabled={editorActionDisabled}
-          onClick={() => runMenuAction(onReset)}
+          onClick={() => runAfterClose(onReset)}
           destructive
         />
       </Menu>
